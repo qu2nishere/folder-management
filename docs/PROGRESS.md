@@ -31,6 +31,20 @@
 
 ## Nhật ký phiên làm việc
 
+### 09/12/2026 (Phiên 9) — Mô tả Markdown cho Dự án/Công việc, Hộp thoại Công việc rộng rãi & Cài đặt Ngôn ngữ (vi/en)
+- **Kế hoạch**: [docs/plan/2026-12-09/markdown-description-and-i18n.md](./plan/2026-12-09/markdown-description-and-i18n.md)
+- **Đã làm**:
+  - Thêm bộ phân tích & hiển thị Markdown thuần React an toàn (`src/shared/domain/markdown.ts`, `MarkdownView.tsx`, `MarkdownEditor.tsx`) hỗ trợ tiêu đề, danh sách/checklist, in đậm/nghiêng, code block, bảng, blockquote và liên kết `http`/`https` (không dùng `dangerouslySetInnerHTML`); nâng giới hạn mô tả dự án & công việc lên 50.000 ký tự và giữ nguyên thụt dòng khi dán file `.md`.
+  - Bổ sung tab **Mô tả** ở vị trí đầu tiên (mặc định khi mở dự án) trong `ProjectDetailView.tsx` kèm trình chỉnh sửa Markdown trực tiếp (`Viết` / `Chia đôi` / `Xem trước`).
+  - Mở rộng `TaskFormModal.tsx` (`max-w-4xl`), `ProjectFormModal.tsx` (`max-w-3xl`), `TaskDetailModal.tsx` (`max-w-3xl`) và `Modal.tsx` (cuộn mượt `max-h-[90vh]`) để dán nguyên file `.md` thoáng mắt và hiển thị đúng định dạng.
+  - Xây dựng hệ thống đa ngôn ngữ `src/renderer/lib/i18n.tsx` (`vi` / `en`), bỏ toàn bộ đóng mở ngoặc tiếng Anh khi ở chế độ Tiếng Việt, bổ sung mục cài đặt **Ngôn ngữ** trong `SettingsView.tsx` lưu bền vững vào SQLite `settings`.
+- **Test results**:
+  - `npm run typecheck`: **PASS** (0 errors)
+  - `npm run build`: **PASS** (renderer bundle `493.79 kB`)
+  - `npm run test:unit`: **PASS** (37/37 tests trên 7 files)
+  - `npm run test:integration`: **PASS** (14/14 tests trên 6 files)
+  - `npm run test:e2e`: **PASS** (7/7 Playwright Electron E2E suites)
+
 ### 09/12/2026 (Phiên 8) — Giao diện Cozy Workspace + RPG & Sidebar 2 cụm co giãn
 - **Kế hoạch**: [docs/plan/2026-12-09/cozy-rpg-theme-and-resizable-sidebar.md](./plan/2026-12-09/cozy-rpg-theme-and-resizable-sidebar.md)
 - **Đã làm**:
