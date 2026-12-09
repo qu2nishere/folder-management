@@ -1,6 +1,10 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   Calendar,
   CheckSquare,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
   FolderKanban,
   FolderOpen,
   LayoutDashboard,
@@ -20,6 +24,26 @@ export type NavSection =
   | 'resources'
   | 'calendar'
   | 'settings';
+
+const SIDEBAR_STORAGE_KEY = 'project_hub_sidebar_width';
+const DEFAULT_WIDTH = 252;
+const COMPACT_WIDTH = 72;
+const COMPACT_THRESHOLD = 132;
+const MIN_EXPANDED_WIDTH = 188;
+const MAX_WIDTH = 400;
+
+function readInitialSidebarWidth(): number {
+  try {
+    const raw = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
+    if (!raw) return DEFAULT_WIDTH;
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed)) return DEFAULT_WIDTH;
+    if (parsed <= COMPACT_THRESHOLD) return COMPACT_WIDTH;
+    return Math.min(MAX_WIDTH, Math.max(MIN_EXPANDED_WIDTH, Math.round(parsed)));
+  } catch {
+    return DEFAULT_WIDTH;
+  }
+}
 
 interface SidebarProps {
   activeSection: NavSection;
@@ -42,152 +66,353 @@ export function Sidebar({
   onSelectProject,
   onToggleTheme,
 }: SidebarProps) {
+  const [width, setWidth] = useState<number>(() => readInitialSidebarWidth());
+  const [isResizing, setIsResizing] = useState(false);
+  const lastExpandedWidthRef = useRef<number>(
+    width > COMPACT_THRESHOLD ? width : DEFAULT_WIDTH,
+  );
+
+  const isCompact = width <= COMPACT_THRESHOLD;
+
+  useEffect(() => {
+    if (width > COMPACT_THRESHOLD) {
+      lastExpandedWidthRef.current = width;
+    }
+    try {
+      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(width));
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
+  }, [width]);
+
+  useEffect(() => {
+    if (!isResizing) return;
+
+    const handleMove = (event: MouseEvent) => {
+      const nextX = event.clientX;
+      if (nextX < COMPACT_THRESHOLD) {
+        setWidth(COMPACT_WIDTH);
+      } else {
+        const clamped = Math.min(
+          MAX_WIDTH,
+          Math.max(MIN_EXPANDED_WIDTH, Math.round(nextX)),
+        );
+        setWidth(clamped);
+      }
+    };
+
+    const handleUp = () => {
+      setIsResizing(false);
+    };
+
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    window.addEventListener('mousemove', handleMove);
+    window.addEventListener('mouseup', handleUp);
+
+    return () => {
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      window.removeEventListener('mousemove', handleMove);
+      window.removeEventListener('mouseup', handleUp);
+    };
+  }, [isResizing]);
+
+  function handleToggleCompact() {
+    if (isCompact) {
+      setWidth(lastExpandedWidthRef.current || DEFAULT_WIDTH);
+    } else {
+      setWidth(COMPACT_WIDTH);
+    }
+  }
+
   const navBtnClass = (active: boolean) =>
-    `flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
+    `group flex w-full items-center rounded-xl text-left text-sm font-medium transition ${
+      isCompact ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'
+    } ${
       active
-        ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+        ? 'border border-cozy-sage/45 bg-cozy-sage/18 text-cozy-forest shadow-2xs dark:border-cozy-sage/40 dark:bg-cozy-sage/20 dark:text-cozy-cream'
+        : 'border border-transparent text-slate-700 hover:bg-cozy-sand/55 hover:text-cozy-forest dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-cozy-cream'
     }`;
 
   return (
-    <aside className="flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex h-14 items-center gap-2.5 border-b border-slate-200 px-4 dark:border-slate-800">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs">
-          <FolderKanban className="h-4 w-4" />
-        </div>
-        <div>
-          <p className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            PROJECT HUB
-          </p>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            v0.1 • Full Offline
-          </p>
-        </div>
-      </div>
-
-      <nav className="flex-1 space-y-6 overflow-y-auto p-3" aria-label="Điều hướng chính">
-        <div className="space-y-1">
-          <button
-            type="button"
-            onClick={() => onSelectSection('dashboard')}
-            className={navBtnClass(activeSection === 'dashboard' && !selectedProjectId)}
-          >
-            <LayoutDashboard className="h-4 w-4 shrink-0" />
-            <span>Tổng quan (Dashboard)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectSection('daily-plan')}
-            className={navBtnClass(activeSection === 'daily-plan')}
-          >
-            <ListChecks className="h-4 w-4 shrink-0" />
-            <span>Kế hoạch ngày (Daily Plan)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectSection('projects')}
-            className={navBtnClass(activeSection === 'projects' && !selectedProjectId)}
-          >
-            <FolderKanban className="h-4 w-4 shrink-0" />
-            <span>Dự án (Projects)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectSection('tasks')}
-            className={navBtnClass(activeSection === 'tasks')}
-          >
-            <CheckSquare className="h-4 w-4 shrink-0" />
-            <span>Công việc (Tasks)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectSection('resources')}
-            className={navBtnClass(activeSection === 'resources')}
-          >
-            <FolderOpen className="h-4 w-4 shrink-0" />
-            <span>Tài nguyên (Resources)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectSection('calendar')}
-            className={navBtnClass(activeSection === 'calendar')}
-          >
-            <Calendar className="h-4 w-4 shrink-0" />
-            <span>Lịch (Calendar)</span>
-          </button>
-        </div>
-
-        <div>
-          <div className="mb-2 flex items-center gap-1.5 px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500">
-            <Pin className="h-3 w-3" />
-            <span>Dự án đã ghim</span>
+    <aside
+      data-testid="app-sidebar"
+      style={{ width: `${width}px` }}
+      className={`relative flex shrink-0 flex-col border-r border-cozy-sand bg-[#FAF6EE] dark:border-slate-800 dark:bg-[#232C27] ${
+        isResizing ? '' : 'transition-[width] duration-150 ease-out'
+      }`}
+    >
+      {/* Brand header */}
+      <div
+        className={`flex h-14 items-center border-b border-cozy-sand/90 dark:border-slate-800 ${
+          isCompact ? 'justify-center px-2' : 'justify-between px-3.5'
+        }`}
+      >
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-cozy-gold/40 bg-cozy-forest text-cozy-gold shadow-xs dark:bg-cozy-gold/15">
+            <Compass className="h-4 w-4" />
           </div>
-
-          {pinnedProjects.length === 0 ? (
-            <p className="px-3 text-xs text-slate-400 dark:text-slate-500">
-              Chưa có dự án nào được ghim
-            </p>
-          ) : (
-            <ul className="space-y-1">
-              {pinnedProjects.map((project) => {
-                const isSelected = selectedProjectId === project.id;
-                return (
-                  <li key={project.id}>
-                    <button
-                      type="button"
-                      onClick={() => onSelectProject(project.id)}
-                      className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left text-sm transition ${
-                        isSelected
-                          ? 'bg-blue-50 font-medium text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                          : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: project.color ?? '#2563eb' }}
-                      />
-                      <span className="truncate">{project.name}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+          {!isCompact && (
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold tracking-tight text-cozy-forest dark:text-cozy-cream">
+                PROJECT HUB
+              </p>
+              <p className="truncate text-[11px] font-medium text-cozy-gold">
+                Life Adventure • Offline
+              </p>
+            </div>
           )}
         </div>
+
+        {!isCompact && (
+          <button
+            type="button"
+            onClick={handleToggleCompact}
+            title="Thu gọn thanh bên"
+            aria-label="Thu gọn thanh bên"
+            className="rounded-lg p-1 text-slate-500 transition hover:bg-cozy-sand/60 hover:text-cozy-forest dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-cozy-cream"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      {isCompact && (
+        <div className="flex justify-center border-b border-cozy-sand/60 py-1.5 dark:border-slate-800/80">
+          <button
+            type="button"
+            onClick={handleToggleCompact}
+            title="Mở rộng thanh bên"
+            aria-label="Mở rộng thanh bên"
+            className="rounded-lg p-1 text-slate-500 transition hover:bg-cozy-sand/60 hover:text-cozy-forest dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-cozy-cream"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      <nav
+        className="flex-1 space-y-4 overflow-y-auto p-3"
+        aria-label="Điều hướng chính"
+      >
+        {/* Cụm 1: Tổng quan & Lịch */}
+        <section
+          data-testid="sidebar-group-overview"
+          aria-label="Cụm tổng quan và lịch"
+          className="rounded-2xl border border-cozy-sand/85 bg-cozy-cream/70 p-1.5 dark:border-slate-800 dark:bg-[#1E2622]/75"
+        >
+          {!isCompact && (
+            <p className="px-2.5 pt-1 pb-1.5 text-[10px] font-bold tracking-wider text-cozy-gold uppercase">
+              Tổng quan & Lịch
+            </p>
+          )}
+          <div className="space-y-1">
+            <button
+              type="button"
+              title="Tổng quan (Dashboard)"
+              onClick={() => onSelectSection('dashboard')}
+              className={navBtnClass(
+                activeSection === 'dashboard' && !selectedProjectId,
+              )}
+            >
+              <LayoutDashboard className="h-4 w-4 shrink-0 text-cozy-sage" />
+              <span className={isCompact ? 'sr-only' : 'truncate'}>
+                Tổng quan (Dashboard)
+              </span>
+            </button>
+
+            <button
+              type="button"
+              title="Lịch (Calendar)"
+              onClick={() => onSelectSection('calendar')}
+              className={navBtnClass(activeSection === 'calendar')}
+            >
+              <Calendar className="h-4 w-4 shrink-0 text-cozy-gold" />
+              <span className={isCompact ? 'sr-only' : 'truncate'}>
+                Lịch (Calendar)
+              </span>
+            </button>
+          </div>
+        </section>
+
+        {/* Cụm 2: Các chức năng làm việc còn lại */}
+        <section
+          data-testid="sidebar-group-workspace"
+          aria-label="Cụm không gian làm việc"
+          className="rounded-2xl border border-cozy-sand/85 bg-cozy-cream/70 p-1.5 dark:border-slate-800 dark:bg-[#1E2622]/75"
+        >
+          {!isCompact && (
+            <p className="px-2.5 pt-1 pb-1.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+              Không gian làm việc
+            </p>
+          )}
+          <div className="space-y-1">
+            <button
+              type="button"
+              title="Kế hoạch ngày (Daily Plan)"
+              onClick={() => onSelectSection('daily-plan')}
+              className={navBtnClass(activeSection === 'daily-plan')}
+            >
+              <ListChecks className="h-4 w-4 shrink-0 text-cozy-sage" />
+              <span className={isCompact ? 'sr-only' : 'truncate'}>
+                Kế hoạch ngày (Daily Plan)
+              </span>
+            </button>
+
+            <button
+              type="button"
+              title="Dự án (Projects)"
+              onClick={() => onSelectSection('projects')}
+              className={navBtnClass(
+                activeSection === 'projects' && !selectedProjectId,
+              )}
+            >
+              <FolderKanban className="h-4 w-4 shrink-0 text-cozy-sage" />
+              <span className={isCompact ? 'sr-only' : 'truncate'}>
+                Dự án (Projects)
+              </span>
+            </button>
+
+            <button
+              type="button"
+              title="Công việc (Tasks)"
+              onClick={() => onSelectSection('tasks')}
+              className={navBtnClass(activeSection === 'tasks')}
+            >
+              <CheckSquare className="h-4 w-4 shrink-0 text-cozy-sage" />
+              <span className={isCompact ? 'sr-only' : 'truncate'}>
+                Công việc (Tasks)
+              </span>
+            </button>
+
+            <button
+              type="button"
+              title="Tài nguyên (Resources)"
+              onClick={() => onSelectSection('resources')}
+              className={navBtnClass(activeSection === 'resources')}
+            >
+              <FolderOpen className="h-4 w-4 shrink-0 text-cozy-gold" />
+              <span className={isCompact ? 'sr-only' : 'truncate'}>
+                Tài nguyên (Resources)
+              </span>
+            </button>
+          </div>
+        </section>
+
+        {/* Pinned Projects */}
+        {!isCompact && (
+          <div className="pt-1">
+            <div className="mb-2 flex items-center gap-1.5 px-2.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+              <Pin className="h-3 w-3 text-cozy-gold" />
+              <span>Dự án đã ghim</span>
+            </div>
+
+            {pinnedProjects.length === 0 ? (
+              <p className="px-2.5 text-xs text-slate-400 dark:text-slate-500">
+                Chưa có dự án nào được ghim
+              </p>
+            ) : (
+              <ul className="space-y-1">
+                {pinnedProjects.map((project) => {
+                  const isSelected = selectedProjectId === project.id;
+                  return (
+                    <li key={project.id}>
+                      <button
+                        type="button"
+                        onClick={() => onSelectProject(project.id)}
+                        className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm transition ${
+                          isSelected
+                            ? 'bg-cozy-sage/18 font-semibold text-cozy-forest dark:bg-cozy-sage/20 dark:text-cozy-cream'
+                            : 'text-slate-700 hover:bg-cozy-sand/55 dark:text-slate-300 dark:hover:bg-slate-800/80'
+                        }`}
+                      >
+                        <span
+                          className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-cozy-sand/60 dark:ring-slate-700"
+                          style={{ backgroundColor: project.color ?? '#86A789' }}
+                        />
+                        <span className="truncate">{project.name}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        )}
       </nav>
 
-      <div className="space-y-1 border-t border-slate-200 p-3 dark:border-slate-800">
+      {/* Footer: Settings & Theme */}
+      <div className="space-y-1 border-t border-cozy-sand/90 p-3 dark:border-slate-800">
         <button
           type="button"
+          title="Cài đặt (Settings)"
           onClick={() => onSelectSection('settings')}
           className={navBtnClass(activeSection === 'settings')}
         >
           <Settings className="h-4 w-4 shrink-0" />
-          <span>Cài đặt (Settings)</span>
+          <span className={isCompact ? 'sr-only' : 'truncate'}>
+            Cài đặt (Settings)
+          </span>
         </button>
 
         <button
           type="button"
+          title={resolvedDark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
           onClick={onToggleTheme}
-          className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+          className={`flex w-full items-center rounded-xl text-xs font-medium text-slate-600 transition hover:bg-cozy-sand/55 hover:text-cozy-forest dark:text-slate-300 dark:hover:bg-slate-800 ${
+            isCompact ? 'justify-center px-2 py-2' : 'justify-between px-3 py-2'
+          }`}
         >
-          <span className="flex items-center gap-2">
+          <span className="flex min-w-0 items-center gap-2">
             {resolvedDark ? (
-              <Sun className="h-4 w-4 text-amber-400" />
+              <Sun className="h-4 w-4 shrink-0 text-cozy-gold" />
             ) : (
-              <Moon className="h-4 w-4 text-slate-500" />
+              <Moon className="h-4 w-4 shrink-0 text-cozy-forest" />
             )}
-            <span>{resolvedDark ? 'Chế độ sáng' : 'Chế độ tối'}</span>
+            <span className={isCompact ? 'sr-only' : 'truncate'}>
+              {resolvedDark ? 'Chế độ sáng' : 'Chế độ tối'}
+            </span>
           </span>
-          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] uppercase dark:bg-slate-800">
-            {theme}
-          </span>
+          {!isCompact && (
+            <span className="shrink-0 rounded-md border border-cozy-sand bg-cozy-cream px-1.5 py-0.5 text-[10px] font-semibold text-cozy-forest uppercase dark:border-slate-700 dark:bg-slate-800 dark:text-cozy-gold">
+              {theme}
+            </span>
+          )}
         </button>
+      </div>
+
+      {/* Drag-to-resize handle on right edge */}
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Kéo để co giãn thanh bên"
+        aria-valuemin={COMPACT_WIDTH}
+        aria-valuemax={MAX_WIDTH}
+        aria-valuenow={width}
+        data-testid="sidebar-resize-handle"
+        title="Kéo trái/phải để co giãn (nháy đúp để đặt lại mặc định)"
+        onMouseDown={(e) => {
+          e.preventDefault();
+          setIsResizing(true);
+        }}
+        onDoubleClick={() => setWidth(DEFAULT_WIDTH)}
+        className={`group absolute top-0 right-0 z-20 flex h-full w-2 translate-x-1/2 cursor-col-resize items-center justify-center`}
+      >
+        <div
+          className={`h-full w-0.5 transition-colors ${
+            isResizing
+              ? 'bg-cozy-gold'
+              : 'bg-transparent group-hover:bg-cozy-sage'
+          }`}
+        />
+        <span
+          className={`pointer-events-none absolute top-1/2 h-8 w-1.5 -translate-y-1/2 rounded-full transition-opacity ${
+            isResizing
+              ? 'bg-cozy-gold opacity-100'
+              : 'bg-cozy-sage/80 opacity-0 group-hover:opacity-100'
+          }`}
+        />
       </div>
     </aside>
   );
