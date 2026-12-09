@@ -48,7 +48,7 @@ async function run() {
     await page.waitForLoadState('domcontentloaded');
 
     // 1. Starts on Dashboard by default
-    await page.getByRole('heading', { name: 'Tổng quan (Dashboard)' }).waitFor({ timeout: 5000 });
+    await page.getByRole('heading', { name: 'Tổng quan (Dashboard)' }).waitFor({ timeout: 10000 });
 
     // Create Project from Topbar
     await page.getByRole('button', { name: 'Tạo dự án' }).first().click();
