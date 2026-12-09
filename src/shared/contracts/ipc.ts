@@ -1,4 +1,6 @@
 import type {
+  BackupExportInput,
+  BackupImportInput,
   CheckResourceInput,
   CreateCategoryInput,
   CreateMilestoneInput,
@@ -22,9 +24,13 @@ import type {
   UpdateProjectInput,
   UpdateResourceInput,
   UpdateScheduleInput,
+  UpdateSettingsInput,
   UpdateTaskInput,
 } from '../schemas';
 import type {
+  AppSettings,
+  BackupExportResult,
+  BackupImportResult,
   Category,
   DashboardSummary,
   Milestone,
@@ -97,6 +103,11 @@ export const IPC_CHANNELS = {
   SCHEDULES_UPDATE: 'schedules:update',
   SCHEDULES_DELETE: 'schedules:delete',
   DASHBOARD_GET_SUMMARY: 'dashboard:getSummary',
+  SETTINGS_GET: 'settings:get',
+  SETTINGS_UPDATE: 'settings:update',
+  SETTINGS_OPEN_DATA_DIR: 'settings:openDataDir',
+  BACKUP_EXPORT: 'backup:export',
+  BACKUP_IMPORT: 'backup:import',
 } as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS];
@@ -172,5 +183,14 @@ export interface ProjectHubApi {
   };
   dashboard: {
     getSummary(input?: DashboardSummaryInput): Promise<ApiResult<DashboardSummary>>;
+  };
+  settings: {
+    get(): Promise<ApiResult<AppSettings>>;
+    update(input: UpdateSettingsInput): Promise<ApiResult<AppSettings>>;
+    openDataDir(): Promise<ApiResult<{ path: string }>>;
+  };
+  backup: {
+    export(input?: BackupExportInput): Promise<ApiResult<BackupExportResult>>;
+    import(input?: BackupImportInput): Promise<ApiResult<BackupImportResult>>;
   };
 }

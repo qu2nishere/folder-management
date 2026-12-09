@@ -200,3 +200,29 @@ export interface CalendarEvent {
   priority?: TaskPriority;
 }
 
+export const THEME_PREFERENCES = ['light', 'dark', 'system'] as const;
+
+export type ThemePreference = (typeof THEME_PREFERENCES)[number];
+
+export interface AppSettings {
+  theme: ThemePreference;
+  dataDir: string;
+  dbPath: string;
+  appVersion: string;
+  lastBackupAt: string | null;
+}
+
+export interface BackupExportResult {
+  canceled: boolean;
+  path: string | null;
+  exportedAt: string | null;
+}
+
+export interface BackupImportResult {
+  canceled: boolean;
+  restoredFrom: string | null;
+  preRestoreBackupPath: string | null;
+  restoredAt: string | null;
+}
+
+

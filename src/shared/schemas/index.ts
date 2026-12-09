@@ -1,3 +1,4 @@
+export * from './backup.schema';
 export * from './category.schema';
 export * from './common';
 export * from './dashboard.schema';
@@ -6,4 +7,5 @@ export * from './note.schema';
 export * from './project.schema';
 export * from './resource.schema';
 export * from './schedule.schema';
+export * from './settings.schema';
 export * from './task.schema';
