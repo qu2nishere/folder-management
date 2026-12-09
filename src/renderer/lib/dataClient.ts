@@ -49,6 +49,7 @@ export const dataClient: ProjectHubApi = {
     delete: (id) => resolveTransport().resources.delete(id),
     pick: (input) => resolveTransport().resources.pick(input),
     open: (id) => resolveTransport().resources.open(id),
+    openBatch: (input) => resolveTransport().resources.openBatch(input),
     reveal: (id) => resolveTransport().resources.reveal(id),
     check: (input) => resolveTransport().resources.check(input),
     attachToTask: (input) => resolveTransport().resources.attachToTask(input),
@@ -96,5 +97,8 @@ export const dataClient: ProjectHubApi = {
   backup: {
     export: (input) => resolveTransport().backup.export(input),
     import: (input) => resolveTransport().backup.import(input),
+  },
+  app: {
+    onQuickAccessOpen: (callback) => resolveTransport().app.onQuickAccessOpen(callback),
   },
 };

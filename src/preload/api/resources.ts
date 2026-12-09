@@ -3,6 +3,7 @@ import { IPC_CHANNELS, type ProjectHubApi } from '@shared/contracts';
 import type {
   CheckResourceInput,
   CreateResourceInput,
+  OpenBatchResourcesInput,
   PickResourceInput,
   ResourceListFilterInput,
   TaskResourceLinkInput,
@@ -20,6 +21,8 @@ export const resourcesApi: ProjectHubApi['resources'] = {
   pick: (input: PickResourceInput) =>
     ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_PICK, input),
   open: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_OPEN, id),
+  openBatch: (input: OpenBatchResourcesInput) =>
+    ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_OPEN_BATCH, input),
   reveal: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_REVEAL, id),
   check: (input: CheckResourceInput) =>
     ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_CHECK, input),

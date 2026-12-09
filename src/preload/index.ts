@@ -1,5 +1,6 @@
 import { contextBridge } from 'electron';
 import type { ProjectHubApi } from '@shared/contracts';
+import { appEventsApi } from './api/app';
 import { backupApi } from './api/backup';
 import { categoriesApi } from './api/categories';
 import { dashboardApi } from './api/dashboard';
@@ -22,6 +23,7 @@ const api: ProjectHubApi = {
   dashboard: dashboardApi,
   settings: settingsApi,
   backup: backupApi,
+  app: appEventsApi,
 };
 
 contextBridge.exposeInMainWorld('api', api);

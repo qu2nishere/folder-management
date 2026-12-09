@@ -4,6 +4,7 @@ import { IPC_CHANNELS } from '@shared/contracts';
 import type {
   CheckResourceInput,
   CreateResourceInput,
+  OpenBatchResourcesInput,
   PickResourceInput,
   ResourceListFilterInput,
   TaskResourceLinkInput,
@@ -46,6 +47,12 @@ export function registerResourceIpc(
 
   registerSecureHandler(IPC_CHANNELS.RESOURCES_OPEN, senderConfig, (id: string) =>
     resourceService.open(id),
+  );
+
+  registerSecureHandler(
+    IPC_CHANNELS.RESOURCES_OPEN_BATCH,
+    senderConfig,
+    (input: OpenBatchResourcesInput) => resourceService.openBatch(input),
   );
 
   registerSecureHandler(IPC_CHANNELS.RESOURCES_REVEAL, senderConfig, (id: string) =>

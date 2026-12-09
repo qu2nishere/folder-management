@@ -3,9 +3,11 @@ import { app, BrowserWindow } from 'electron';
 import { createElectronBackupDialogAdapter } from '@main/adapters/backup';
 import { createElectronFilesystemAdapter } from '@main/adapters/filesystem';
 import { createElectronShellAdapter } from '@main/adapters/shell';
+import { createElectronShortcutAdapter } from '@main/adapters/shortcut';
 import { createMainWindow } from '@main/app/createMainWindow';
 import { DatabaseContext } from '@main/database';
 import { registerAllIpcHandlers } from '@main/ipc';
+import { IPC_CHANNELS } from '@shared/contracts';
 import {
   CategoryRepository,
   MilestoneRepository,
@@ -31,6 +33,7 @@ import {
 
 let mainWindow: BrowserWindow | null = null;
 let dbContext: DatabaseContext | null = null;
+let settingsServiceRef: SettingsService | null = null;
 
 function resolvePaths() {
   const distDir = path.resolve(__dirname, '..');
@@ -66,6 +69,7 @@ function bootstrap(): void {
   const fsAdapter = createElectronFilesystemAdapter(() => mainWindow);
   const shellAdapter = createElectronShellAdapter();
   const backupDialogAdapter = createElectronBackupDialogAdapter(() => mainWindow);
+  const shortcutAdapter = createElectronShortcutAdapter();
 
   const projectService = new ProjectService(projectRepo, fsAdapter, shellAdapter);
   const resourceService = new ResourceService(
@@ -93,10 +97,16 @@ function bootstrap(): void {
     resourceRepo,
     scheduleRepo,
   );
-  const settingsService = new SettingsService(settingsRepo, shellAdapter, {
-    dbPath,
-    appVersion: app.getVersion(),
-  });
+  const settingsService = new SettingsService(
+    settingsRepo,
+    shellAdapter,
+    {
+      dbPath,
+      appVersion: app.getVersion(),
+    },
+    shortcutAdapter,
+  );
+  settingsServiceRef = settingsService;
   const backupService = new BackupService(
     dbContext,
     settingsService,
@@ -128,6 +138,19 @@ function bootstrap(): void {
 
   openWindow();
 
+  settingsService.initializeShortcut(() => {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      openWindow();
+    }
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) {
+      mainWindow.restore();
+    }
+    mainWindow.show();
+    mainWindow.focus();
+    mainWindow.webContents.send(IPC_CHANNELS.APP_QUICK_ACCESS_TRIGGERED);
+  });
+
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       openWindow();
@@ -141,6 +164,10 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
   }
+});
+
+app.on('will-quit', () => {
+  settingsServiceRef?.disposeShortcut();
 });
 
 app.on('before-quit', () => {
