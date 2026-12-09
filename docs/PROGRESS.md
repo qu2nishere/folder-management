@@ -29,7 +29,8 @@
 ### 09/12/2026 — Khởi tạo cấu trúc thư mục
 - **Đã làm**:
   - Đọc `PROJECT_HUB_PDD_v0.1.md` và thiết lập cây thư mục đầy đủ cho `src/main`, `src/preload`, `src/renderer`, `src/shared`, `tests`, `docs`, `build`, `scripts`.
-  - Tạo `README.md`, `.gitignore`, `docs/PROGRESS.md`, `docs/DECISIONS.md`.
+  - Tạo `README.md`, `.gitignore`, `AGENTS.md` (quy trình AI agent, quy ước tạo nhánh & commit), `docs/PROGRESS.md`, `docs/DECISIONS.md` (kèm `DEC-008` chuẩn bị cho sync/mobile).
+  - Tạo kế hoạch triển khai đầu tiên tại `docs/plan/2026-12-09/phase-0-foundation-and-project-resource.md`.
 - **Đang làm**: Chờ xác nhận các quyết định kỹ thuật mở trước khi scaffold code Phase 0.
 - **Blockers**: Chưa chốt một số lựa chọn trong PDD mục 17 (styling, phạm vi task độc lập, v.v.).
 - **Next steps**:

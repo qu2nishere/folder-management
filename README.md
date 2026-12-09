@@ -10,11 +10,14 @@
 ```text
 folder-management/
 ├── PROJECT_HUB_PDD_v0.1.md        # Tài liệu thiết kế dự án (PDD v0.1)
+├── AGENTS.md                      # Hướng dẫn cho AI coding agent (quy trình, Git branch & commit)
 ├── README.md                      # Tổng quan & bản đồ cấu trúc dự án
 ├── .gitignore                     # Loại trừ build, dependencies, file DB cục bộ
 ├── docs/
 │   ├── PROGRESS.md                # Tiến độ các phase (0 -> 6), blockers, test results
-│   └── DECISIONS.md               # Quyết định kiến trúc (ADR) & các câu hỏi mở
+│   ├── DECISIONS.md               # Quyết định kiến trúc (ADR) & các câu hỏi mở
+│   └── plan/
+│       └── YYYY-MM-DD/            # Kế hoạch triển khai chi tiết theo ngày & từng tính năng/phase
 ├── build/                         # Tài nguyên đóng gói installer Windows (electron-builder)
 ├── scripts/                       # Script hỗ trợ dev/build (rebuild native SQLite, smoke test)
 ├── src/

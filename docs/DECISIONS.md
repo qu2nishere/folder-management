@@ -5,16 +5,16 @@
 
 ## 1. Đề xuất kỹ thuật đang chờ xác nhận
 
-| ID | Hạng mục | Đề xuất hiện tại (PDD v0.1) | Trạng thái | Ghi chú |
+| ID | Hạng mục | Quyết định | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| DEC-001 | Tên sản phẩm | Project Hub | Proposed | Cần xác nhận tên chính thức, logo, bảng màu |
-| DEC-002 | Desktop runtime | Electron | Proposed | Hỗ trợ React & OS tốt; cần kiểm tra rebuild native SQLite khi đóng gói |
-| DEC-003 | Frontend | React + TypeScript + Vite | Proposed | State: React state + Zustand khi cần shared state |
-| DEC-004 | Styling | Tailwind CSS hoặc CSS Modules | Open | Chưa chốt lựa chọn cụ thể & UI component library |
-| DEC-005 | Database | SQLite (`better-sqlite3`) | Proposed | Lưu trong `app.getPath('userData')`, bật `PRAGMA foreign_keys = ON` |
-| DEC-006 | Validation & Testing | Zod + Vitest + Playwright | Proposed | Unit + Integration (SQLite tạm) + E2E Electron |
-| DEC-007 | Packaging | `electron-builder` (Windows) | Proposed | Mục tiêu cài đặt trên máy Windows sạch không có môi trường dev |
-| DEC-008 | Mở rộng đăng nhập & Mobile (tương lai) | Giữ MVP offline trên Windows; chuẩn bị nền móng sync-ready ngay từ Phase 0 (UUID, soft-delete, tách API adapter) | Planned (Future) | Thay `INTEGER PRIMARY KEY` (PDD v0.1 mục 9) bằng `UUID` để tránh trùng ID khi sync nhiều thiết bị; xem chi tiết mục 4 |
+| DEC-001 | Tên sản phẩm | Project Hub | Proposed | Có thể đổi tên chính thức, logo, bảng màu sau |
+| DEC-002 | Desktop runtime | Electron | Approved | Hỗ trợ React & OS tốt; rebuild native SQLite khi đóng gói |
+| DEC-003 | Frontend | React + TypeScript + Vite | Approved | State: React state + Zustand khi cần shared state |
+| DEC-004 | Styling | Tailwind CSS | Approved | Đã chốt ngày 09/12/2026; hỗ trợ light/dark theme và desktop layout |
+| DEC-005 | Database | SQLite (`better-sqlite3`) | Approved | Lưu trong `app.getPath('userData')`, bật `PRAGMA foreign_keys = ON`, WAL |
+| DEC-006 | Validation & Testing | Zod + Vitest + Playwright | Approved | Unit + Integration (SQLite tạm) + E2E Electron |
+| DEC-007 | Packaging | `electron-builder` (Windows) | Approved | Mục tiêu cài đặt trên máy Windows sạch không có môi trường dev |
+| DEC-008 | Mở rộng đăng nhập & Mobile (tương lai) | Giữ MVP offline trên Windows; áp dụng nền móng sync-ready ngay từ Phase 0 (UUID, `deleted_at`, `device_id`, tách API adapter) | Approved (Foundation) / Planned (Sync) | Đã chốt ngày 09/12/2026: dùng `UUID` (`TEXT PRIMARY KEY`) thay `INTEGER PRIMARY KEY`; xem chi tiết mục 4 |
 
 ## 2. Câu hỏi sản phẩm & nghiệp vụ còn mở (PDD mục 17)
 
