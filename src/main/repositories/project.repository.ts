@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { calculateProgressFromCounts } from '@shared/domain';
 import type { ProjectListFilter } from '@shared/schemas';
 import type { Project, ProjectStatus } from '@shared/types';
 
@@ -16,9 +17,14 @@ interface ProjectRow {
   updated_at: string;
   deleted_at: string | null;
   resource_count?: number;
+  done_tasks?: number;
+  total_valid_tasks?: number;
 }
 
 function mapProjectRow(row: ProjectRow): Project {
+  const hasProgressCounts =
+    typeof row.done_tasks === 'number' && typeof row.total_valid_tasks === 'number';
+
   return {
     id: row.id,
     name: row.name,
@@ -33,6 +39,9 @@ function mapProjectRow(row: ProjectRow): Project {
     updatedAt: row.updated_at,
     deletedAt: row.deleted_at,
     resourceCount: typeof row.resource_count === 'number' ? row.resource_count : undefined,
+    progress: hasProgressCounts
+      ? calculateProgressFromCounts(row.done_tasks!, row.total_valid_tasks!)
+      : undefined,
   };
 }
 
@@ -100,7 +109,17 @@ export class ProjectRepository {
           SELECT COUNT(*)
           FROM resources r
           WHERE r.project_id = p.id AND r.deleted_at IS NULL
-        ) AS resource_count
+        ) AS resource_count,
+        (
+          SELECT COUNT(*)
+          FROM tasks t
+          WHERE t.project_id = p.id AND t.deleted_at IS NULL AND t.status = 'DONE'
+        ) AS done_tasks,
+        (
+          SELECT COUNT(*)
+          FROM tasks t
+          WHERE t.project_id = p.id AND t.deleted_at IS NULL AND t.status != 'CANCELLED'
+        ) AS total_valid_tasks
       FROM projects p
       WHERE ${conditions.join(' AND ')}
       ORDER BY p.is_pinned DESC, ${sortColumn} ${sortDirection}
@@ -120,7 +139,17 @@ export class ProjectRepository {
             SELECT COUNT(*)
             FROM resources r
             WHERE r.project_id = p.id AND r.deleted_at IS NULL
-          ) AS resource_count
+          ) AS resource_count,
+          (
+            SELECT COUNT(*)
+            FROM tasks t
+            WHERE t.project_id = p.id AND t.deleted_at IS NULL AND t.status = 'DONE'
+          ) AS done_tasks,
+          (
+            SELECT COUNT(*)
+            FROM tasks t
+            WHERE t.project_id = p.id AND t.deleted_at IS NULL AND t.status != 'CANCELLED'
+          ) AS total_valid_tasks
         FROM projects p
         WHERE p.id = ? AND p.deleted_at IS NULL
       `,
