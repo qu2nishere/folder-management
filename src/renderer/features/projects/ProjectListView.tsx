@@ -236,12 +236,6 @@ export function ProjectListView({
                   </span>
                 </div>
 
-                {project.description && (
-                  <p className="mt-3 line-clamp-2 text-xs text-slate-600 dark:text-slate-400">
-                    {project.description}
-                  </p>
-                )}
-
                 {project.rootPath && (
                   <p
                     title={project.rootPath}
