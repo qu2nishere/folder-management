@@ -2,27 +2,37 @@ import type {
   CheckResourceInput,
   CreateCategoryInput,
   CreateMilestoneInput,
+  CreateNoteInput,
   CreateProjectInput,
   CreateResourceInput,
+  CreateScheduleInput,
   CreateTaskInput,
+  DashboardSummaryInput,
   MilestoneListFilterInput,
+  NoteListFilterInput,
   PickResourceInput,
   ProjectListFilterInput,
   ResourceListFilterInput,
+  ScheduleListFilterInput,
   TaskListFilterInput,
   TaskResourceLinkInput,
   UpdateCategoryInput,
   UpdateMilestoneInput,
+  UpdateNoteInput,
   UpdateProjectInput,
   UpdateResourceInput,
+  UpdateScheduleInput,
   UpdateTaskInput,
 } from '../schemas';
 import type {
   Category,
+  DashboardSummary,
   Milestone,
+  Note,
   Project,
   Resource,
   ResourceAvailability,
+  Schedule,
   Task,
   TaskDetail,
 } from '../types';
@@ -78,6 +88,15 @@ export const IPC_CHANNELS = {
   CATEGORIES_CREATE: 'categories:create',
   CATEGORIES_UPDATE: 'categories:update',
   CATEGORIES_DELETE: 'categories:delete',
+  NOTES_LIST: 'notes:list',
+  NOTES_CREATE: 'notes:create',
+  NOTES_UPDATE: 'notes:update',
+  NOTES_DELETE: 'notes:delete',
+  SCHEDULES_LIST: 'schedules:list',
+  SCHEDULES_CREATE: 'schedules:create',
+  SCHEDULES_UPDATE: 'schedules:update',
+  SCHEDULES_DELETE: 'schedules:delete',
+  DASHBOARD_GET_SUMMARY: 'dashboard:getSummary',
 } as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS];
@@ -128,7 +147,7 @@ export interface ProjectHubApi {
     delete(id: string): Promise<ApiResult<{ id: string }>>;
   };
   milestones: {
-    list(filter: MilestoneListFilterInput): Promise<ApiResult<Milestone[]>>;
+    list(filter?: MilestoneListFilterInput): Promise<ApiResult<Milestone[]>>;
     create(input: CreateMilestoneInput): Promise<ApiResult<Milestone>>;
     update(input: UpdateMilestoneInput): Promise<ApiResult<Milestone>>;
     delete(id: string): Promise<ApiResult<{ id: string }>>;
@@ -138,5 +157,20 @@ export interface ProjectHubApi {
     create(input: CreateCategoryInput): Promise<ApiResult<Category>>;
     update(input: UpdateCategoryInput): Promise<ApiResult<Category>>;
     delete(id: string): Promise<ApiResult<{ id: string }>>;
+  };
+  notes: {
+    list(filter: NoteListFilterInput): Promise<ApiResult<Note[]>>;
+    create(input: CreateNoteInput): Promise<ApiResult<Note>>;
+    update(input: UpdateNoteInput): Promise<ApiResult<Note>>;
+    delete(id: string): Promise<ApiResult<{ id: string }>>;
+  };
+  schedules: {
+    list(filter?: ScheduleListFilterInput): Promise<ApiResult<Schedule[]>>;
+    create(input: CreateScheduleInput): Promise<ApiResult<Schedule>>;
+    update(input: UpdateScheduleInput): Promise<ApiResult<Schedule>>;
+    delete(id: string): Promise<ApiResult<{ id: string }>>;
+  };
+  dashboard: {
+    getSummary(input?: DashboardSummaryInput): Promise<ApiResult<DashboardSummary>>;
   };
 }

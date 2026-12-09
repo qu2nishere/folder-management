@@ -138,3 +138,65 @@ export interface Task {
 export interface TaskDetail extends Task {
   resources: Resource[];
 }
+
+export interface Note {
+  id: string;
+  projectId: string;
+  title: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface Schedule {
+  id: string;
+  projectId: string | null;
+  title: string;
+  description: string | null;
+  startAt: string;
+  endAt: string;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface UpcomingDeadlineItem {
+  kind: 'TASK' | 'MILESTONE';
+  id: string;
+  title: string;
+  dueDate: string;
+  projectId: string | null;
+  status: TaskStatus | MilestoneStatus;
+  priority?: TaskPriority;
+}
+
+export interface DashboardSummary {
+  counts: {
+    activeProjects: number;
+    todayTasks: number;
+    overdueTasks: number;
+    completedTasks: number;
+  };
+  recentProjects: Project[];
+  todayTasks: Task[];
+  overdueTasks: Task[];
+  upcomingDeadlines: UpcomingDeadlineItem[];
+  upcomingSchedules: Schedule[];
+  quickAccessResources: Resource[];
+}
+
+export type CalendarEventKind = 'TASK' | 'MILESTONE' | 'SCHEDULE';
+
+export interface CalendarEvent {
+  kind: CalendarEventKind;
+  id: string;
+  dateKey: string;
+  title: string;
+  projectId: string | null;
+  startAt?: string;
+  endAt?: string;
+  status?: TaskStatus | MilestoneStatus;
+  priority?: TaskPriority;
+}
+

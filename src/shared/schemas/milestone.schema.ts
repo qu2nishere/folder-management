@@ -8,9 +8,12 @@ export const milestoneIdSchema = z.object({
   id: z.string().uuid('Milestone ID không hợp lệ'),
 });
 
-export const milestoneListFilterSchema = z.object({
-  projectId: z.string().uuid('Project ID không hợp lệ'),
-});
+export const milestoneListFilterSchema = z
+  .object({
+    projectId: z.string().uuid('Project ID không hợp lệ').optional(),
+  })
+  .optional()
+  .default({});
 
 export const createMilestoneSchema = z.object({
   projectId: z.string().uuid('Project ID không hợp lệ'),
