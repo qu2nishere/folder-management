@@ -229,3 +229,84 @@ export function parseMarkdownInline(text: string): MarkdownInlineToken[] {
 
   return tokens;
 }
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderInlineToSafeHtml(text: string): string {
+  return parseMarkdownInline(text)
+    .map((token) => {
+      switch (token.type) {
+        case 'code':
+          return `<code>${escapeHtml(token.value)}</code>`;
+        case 'bold':
+          return `<strong>${escapeHtml(token.value)}</strong>`;
+        case 'italic':
+          return `<em>${escapeHtml(token.value)}</em>`;
+        case 'strike':
+          return `<del>${escapeHtml(token.value)}</del>`;
+        case 'link':
+          return `<a href="${escapeHtml(token.href)}">${escapeHtml(token.label)}</a>`;
+        default:
+          return escapeHtml(token.value);
+      }
+    })
+    .join('');
+}
+
+/**
+ * Converts a Markdown document into strictly escaped, allowlisted rich HTML
+ * suitable for inserting into the WYSIWYG description editor.
+ */
+export function markdownToSafeHtml(source: string): string {
+  const blocks = parseMarkdownBlocks(source);
+  return blocks
+    .map((block) => {
+      switch (block.type) {
+        case 'heading':
+          return `<h${block.level}>${renderInlineToSafeHtml(block.text)}</h${block.level}>`;
+        case 'code':
+          return `<pre><code>${escapeHtml(block.content)}</code></pre>`;
+        case 'blockquote':
+          return `<blockquote>${block.lines.map((l) => `<p>${renderInlineToSafeHtml(l)}</p>`).join('')}</blockquote>`;
+        case 'hr':
+          return '<hr />';
+        case 'table': {
+          const head = block.headers
+            .map((h) => `<th>${renderInlineToSafeHtml(h)}</th>`)
+            .join('');
+          const body = block.rows
+            .map(
+              (row) =>
+                `<tr>${row.map((c) => `<td>${renderInlineToSafeHtml(c)}</td>`).join('')}</tr>`,
+            )
+            .join('');
+          return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+        }
+        case 'list': {
+          const tag = block.ordered ? 'ol' : 'ul';
+          const items = block.items
+            .map((item) => {
+              const prefix =
+                item.checked === true
+                  ? '☑ '
+                  : item.checked === false
+                    ? '☐ '
+                    : '';
+              return `<li>${prefix}${renderInlineToSafeHtml(item.text)}</li>`;
+            })
+            .join('');
+          return `<${tag}>${items}</${tag}>`;
+        }
+        case 'paragraph':
+          return `<p>${block.lines.map((l) => renderInlineToSafeHtml(l)).join('<br />')}</p>`;
+      }
+    })
+    .join('');
+}

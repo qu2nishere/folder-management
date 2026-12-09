@@ -35,6 +35,10 @@ import {
   TaskService,
 } from '@main/services';
 
+if (process.env.PROJECT_HUB_USER_DATA) {
+  app.setPath('userData', process.env.PROJECT_HUB_USER_DATA);
+}
+
 let mainWindow: BrowserWindow | null = null;
 let dbContext: DatabaseContext | null = null;
 let settingsServiceRef: SettingsService | null = null;
