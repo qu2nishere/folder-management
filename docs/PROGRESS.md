@@ -15,6 +15,7 @@
 - [x] Triển khai **Phase 3 (Dashboard, Calendar, Schedules & Project Notes)**.
 - [x] Triển khai **Phase 4 — MVP Release (Settings, Backup/Restore có rollback & Windows NSIS Installer)**.
 - [x] Triển khai **Phase 5 — Productivity (Kanban, Quick Access `Ctrl+K`, Global Shortcut & Workspace Launcher)**.
+- [x] Triển khai **Phase 6 — Integrations (Git Read-Only, Daily Planning & Relative Path)** — hoàn tất toàn bộ Roadmap PDD v0.1.
 
 ## Roadmap theo Phase
 
@@ -26,9 +27,29 @@
 | **Phase 3 — Dashboard & Calendar** | Dashboard summary, Today/Overdue, Calendar month view, schedules, notes | Dữ liệu đồng nhất giữa Dashboard, Projects, Tasks, Calendar | **Hoàn thành** |
 | **Phase 4 — MVP Release** | Backup/restore an toàn, light/dark/system theme, unit/integration/E2E tests, Windows installer | Cài và chạy trên Windows sạch, không mất dữ liệu | **Hoàn thành (chờ cài thử `.exe` trên máy Windows sạch)** |
 | **Phase 5 — Productivity** | Kanban, Quick Access (command palette), global shortcut, workspace launcher | Mở nhanh tài nguyên, xử lý shortcut conflict | **Hoàn thành** |
-| **Phase 6 — Integrations** | Git read-only (branch/dirty), daily planning, relative path | Git read-only không commit/push; kế hoạch ngày chỉnh sửa được | Chưa bắt đầu |
+| **Phase 6 — Integrations** | Git read-only (branch/dirty), daily planning, relative path | Git read-only không commit/push; kế hoạch ngày chỉnh sửa được | **Hoàn thành** |
 
 ## Nhật ký phiên làm việc
+
+### 09/12/2026 (Phiên 7) — Hoàn tất Phase 6 (Integrations: Git Read-Only, Daily Planning & Relative Path)
+- **Chi tiết đầy đủ**: [docs/plan/2026-12-09/progress-phase-6.md](./plan/2026-12-09/progress-phase-6.md)
+- **Đã làm**:
+  - Thêm migration `006_daily_plans_and_relative_path.sql` (`resources.is_relative` và bảng `daily_plan_items`), bộ helper `relativePath.ts` (chặn path traversal `..`), và chức năng chuyển hàng loạt tài nguyên trong `project.rootPath` sang đường dẫn tương đối (`resources:convertToRelative`).
+  - Triển khai **Git Integration (Read-Only)** (`src/shared/domain/git.ts`, `src/main/adapters/git/index.ts`, `GitService`, `GitStatusBadge`) sử dụng `execFile('git', ['status', '--porcelain=v1', '--branch'])` không shell interpolation, timeout 4s, hiển thị branch & Clean/Dirty trên Project Detail Header và resource `GIT_LOCAL`.
+  - Xây dựng màn hình **Kế hoạch ngày (Daily Planning)** (`DailyPlanRepository`, `DailyPlanService`, `DailyPlanningView`) chọn danh sách ưu tiên theo ngày, sắp xếp `↑`/`↓`, ghi chú inline, tick hoàn thành, thêm nhanh task Hôm nay & Quá hạn mà **không tự đổi `due_date` gốc**; gắn lối tắt trên Sidebar và Dashboard.
+  - Viết đầy đủ Unit, SQLite Integration (gồm test Git repo thật và test di chuyển thư mục dự án với Relative Path) và Playwright Electron E2E test cho Phase 6.
+- **Đang làm**: Hoàn tất toàn bộ **Phase 0 → Phase 6** theo [PROJECT_HUB_PDD_v0.1.md](../PROJECT_HUB_PDD_v0.1.md).
+- **Blockers / Lưu ý chưa xác minh tự động**:
+  - Smoke test thủ công trên Windows thật (mở Windows Explorer thật, thử Global Shortcut từ ngoài app, và chạy lại `npm.cmd run dist:win` để đóng gói bản cài đặt `.exe` mới nhất chứa Phase 5 & Phase 6).
+- **Next steps**:
+  1. Chạy `npm.cmd run dist:win` nếu muốn xuất bộ cài `Project-Hub-Setup-0.1.0.exe` mới nhất gồm đủ Phase 0 → Phase 6.
+  2. (Tùy chọn tương lai theo `DEC-008`) Mở rộng đồng bộ đa thiết bị / Web / Mobile trên nền UUID + `deleted_at` + `dataClient` đã chuẩn bị sẵn.
+- **Test results**:
+  - `npm run typecheck`: **PASS** (0 errors)
+  - `npm run build`: **PASS**
+  - `npm run test:unit`: **PASS** (30/30 tests trên 5 files)
+  - `npm run test:integration`: **PASS** (14/14 SQLite integration tests trên 6 files)
+  - `npm run test:e2e`: **PASS** (6/6 Playwright Electron E2E suites)
 
 ### 09/12/2026 (Phiên 6) — Triển khai Phase 5 (Productivity)
 - **Chi tiết đầy đủ**: [docs/plan/2026-12-09/progress-phase-5.md](./plan/2026-12-09/progress-phase-5.md)

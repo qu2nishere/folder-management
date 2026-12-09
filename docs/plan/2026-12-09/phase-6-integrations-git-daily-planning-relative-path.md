@@ -1,7 +1,7 @@
 # Plan 06 — Phase 6: Integrations (Git Read-Only, Daily Planning & Relative Path)
 
 > **Ngày lập**: 2026-12-09  
-> **Trạng thái**: In Progress  
+> **Trạng thái**: Completed — xem báo cáo kết quả tại [progress-phase-6.md](./progress-phase-6.md)  
 > **Tham chiếu**: [PROJECT_HUB_PDD_v0.1.md](../../../PROJECT_HUB_PDD_v0.1.md) (Mục 1, 4, 7.3, 13, 16) | [DECISIONS.md](../../DECISIONS.md) | [Phase 5 Progress](./progress-phase-5.md)  
 > **Nhánh Git dự kiến**:
 > - `feat/phase6-integrations` (chia atomic commits theo từng hạng mục: `shared`, `db`, `git-adapter`, `relative-path`, `daily-planning`, `ui`, `tests`, `docs`)
@@ -23,9 +23,9 @@ Hoàn thiện giai đoạn cuối cùng trong Roadmap của [PROJECT_HUB_PDD_v0.
 
 ## 2. Xác nhận nhanh phạm vi trước khi triển khai
 
-- [ ] **Git Read-Only**: Chỉ dùng `execFile('git', [...], { cwd, timeout: 4000, windowsHide: true })` (không `shell: true`), hiển thị branch hiện tại, trạng thái `Clean / Dirty`, số file thay đổi/untracked và ahead/behind trên resource loại `GIT_LOCAL` và trên Header Project Detail nếu `rootPath` là repo Git.
-- [ ] **Daily Planning**: Lưu danh sách ưu tiên theo ngày (`daily_plan_items`) cho phép thêm/bớt/sắp xếp thứ tự/ghi chú/tick hoàn thành ngay, **không bao giờ tự thay đổi `tasks.due_date`**.
-- [ ] **Relative Path**: Cho phép lưu đường dẫn tương đối (`is_relative = 1`) khi tài nguyên nằm trong `project.rootPath`, kèm nút chuyển đổi nhanh hàng loạt cho các tài nguyên đã có; chặn path traversal thoát ra ngoài `rootPath`.
+- [x] **Git Read-Only**: Chỉ dùng `execFile('git', [...], { cwd, timeout: 4000, windowsHide: true })` (không `shell: true`), hiển thị branch hiện tại, trạng thái `Clean / Dirty`, số file thay đổi/untracked và ahead/behind trên resource loại `GIT_LOCAL` và trên Header Project Detail nếu `rootPath` là repo Git.
+- [x] **Daily Planning**: Lưu danh sách ưu tiên theo ngày (`daily_plan_items`) cho phép thêm/bớt/sắp xếp thứ tự/ghi chú/tick hoàn thành ngay, **không bao giờ tự thay đổi `tasks.due_date`**.
+- [x] **Relative Path**: Cho phép lưu đường dẫn tương đối (`is_relative = 1`) khi tài nguyên nằm trong `project.rootPath`, kèm nút chuyển đổi nhanh hàng loạt cho các tài nguyên đã có; chặn path traversal thoát ra ngoài `rootPath`.
 
 ---
 
@@ -166,8 +166,8 @@ ALTER TABLE resources
 
 ## 7. Tiêu chí hoàn thành (Definition of Done)
 
-- [ ] Migration `006_daily_plans_and_relative_path.sql` chạy mượt trên cả DB mới lẫn DB có sẵn dữ liệu Phase 0–5.
-- [ ] **Git Integration** hoàn toàn read-only (`execFile` không shell interpolation, có timeout), hiển thị đúng branch & Clean/Dirty, không tự commit/push và không quét toàn ổ đĩa.
-- [ ] **Daily Planning** tổng hợp task hôm nay/quá hạn, cho phép thêm/bớt/sắp xếp ưu tiên/ghi chú/tick hoàn thành, lưu bền vững và **không tự ý sửa `due_date`** của task.
-- [ ] **Relative Path** lưu tương đối theo `project.rootPath`, chặn path traversal, và tự động giải quyết đúng vị trí mới khi người dùng di chuyển thư mục gốc dự án.
-- [ ] Toàn bộ `typecheck`, `build`, `test:unit`, `test:integration` và **6/6** bộ `test:e2e` đều pass 100%.
+- [x] Migration `006_daily_plans_and_relative_path.sql` chạy mượt trên cả DB mới lẫn DB có sẵn dữ liệu Phase 0–5.
+- [x] **Git Integration** hoàn toàn read-only (`execFile` không shell interpolation, có timeout), hiển thị đúng branch & Clean/Dirty, không tự commit/push và không quét toàn ổ đĩa.
+- [x] **Daily Planning** tổng hợp task hôm nay/quá hạn, cho phép thêm/bớt/sắp xếp ưu tiên/ghi chú/tick hoàn thành, lưu bền vững và **không tự ý sửa `due_date`** của task.
+- [x] **Relative Path** lưu tương đối theo `project.rootPath`, chặn path traversal, và tự động giải quyết đúng vị trí mới khi người dùng di chuyển thư mục gốc dự án.
+- [x] Toàn bộ `typecheck`, `build`, `test:unit`, `test:integration` và **6/6** bộ `test:e2e` đều pass 100%.
