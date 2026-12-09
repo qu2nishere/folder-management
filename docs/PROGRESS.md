@@ -7,17 +7,17 @@
 
 - [x] Xác định concept và nhóm tính năng (PDD v0.1).
 - [x] Soạn thiết kế sơ bộ và roadmap.
-- [x] Tạo cấu trúc thư mục dự án và tài liệu theo dõi (`README.md`, `docs/PROGRESS.md`, `docs/DECISIONS.md`).
-- [ ] Xác nhận stack kỹ thuật và phạm vi MVP (xem [DECISIONS.md](./DECISIONS.md)).
-- [ ] Khởi tạo repository, `package.json` và môi trường phát triển.
-- [ ] Triển khai Phase 0.
+- [x] Tạo cấu trúc thư mục dự án và tài liệu theo dõi (`README.md`, `AGENTS.md`, `docs/PROGRESS.md`, `docs/DECISIONS.md`).
+- [x] Xác nhận stack kỹ thuật và phạm vi MVP (`DEC-002` → `DEC-008` trong [DECISIONS.md](./DECISIONS.md)).
+- [x] Khởi tạo repository, `package.json` và môi trường phát triển.
+- [x] Triển khai **Phase 0 (Foundation)** và **Phase 1 (Project & Resource vertical slice)**.
 
 ## Roadmap theo Phase
 
 | Phase | Phạm vi chính | Điều kiện hoàn thành | Trạng thái |
 |---|---|---|---|
-| **Phase 0 — Foundation** | Scaffold Electron/React/TS/Vite, SQLite + migrations, IPC an toàn, layout chính | App chạy, DB tồn tại sau restart, IPC chặn sender/payload sai | Chưa bắt đầu |
-| **Phase 1 — Project & Resource** | Project CRUD, root folder, Resource CRUD, file/folder picker, open/reveal/check/relink | Tạo project và mở folder/file thật trên Windows; xử lý missing path | Chưa bắt đầu |
+| **Phase 0 — Foundation** | Scaffold Electron/React/TS/Vite/Tailwind, SQLite + migrations (UUID), IPC an toàn, layout chính | App chạy, DB tồn tại sau restart, IPC chặn sender/payload sai | **Hoàn thành** |
+| **Phase 1 — Project & Resource** | Project CRUD, root folder, Resource CRUD, file/folder picker, open/reveal/check/relink | Tạo project và mở folder/file; xử lý missing path & relink; không xóa file gốc | **Hoàn thành (chờ smoke test thủ công Explorer thật)** |
 | **Phase 2 — Task Management** | Task CRUD, category, priority, deadline, Task Context, milestone, progress | Lọc Today/Upcoming/Overdue đúng, progress chính xác, ràng buộc cùng project | Chưa bắt đầu |
 | **Phase 3 — Dashboard & Calendar** | Dashboard summary, Today/Overdue, Calendar month view, schedules, notes | Dữ liệu đồng nhất giữa Dashboard, Projects, Tasks, Calendar | Chưa bắt đầu |
 | **Phase 4 — MVP Release** | Backup/restore an toàn, light/dark theme, unit/integration/E2E tests, Windows installer | Cài và chạy trên Windows sạch, không mất dữ liệu | Chưa bắt đầu |
@@ -26,15 +26,29 @@
 
 ## Nhật ký phiên làm việc
 
-### 09/12/2026 — Khởi tạo cấu trúc thư mục
+### 09/12/2026 (Phiên 2) — Triển khai Phase 0 & Phase 1 (Project → Resource → Open Explorer)
+- **Chi tiết đầy đủ**: [docs/plan/2026-12-09/progress.md](./plan/2026-12-09/progress.md)
+- **Đã làm**:
+  - Chốt `DEC-002` → `DEC-008` (Tailwind CSS, Electron 40.10.6, React 19, TypeScript, Vite 8, `better-sqlite3` 13.2.0, Zod 4, Vitest 5, Playwright Electron, `UUID` + `deleted_at` + `device_id`).
+  - Scaffold đầy đủ build pipeline (`esbuild` bundle main/preload hỗ trợ `sandbox: true`, Vite + Tailwind v4 cho renderer).
+  - Triển khai tầng `src/shared/` (types, security constants, Zod schemas, 15 IPC contracts), SQLite connection + migration `001_initial_projects_resources.sql`.
+  - Triển khai bảo mật `SEC-001` (sender validation, window navigation guards, chặn URL scheme ngoài `http`/`https` và chặn file thực thi nguy hiểm) và nguyên tắc `DATA-001` (không xóa file gốc).
+  - Triển khai đầy đủ Project CRUD, Root Folder, Project Detail, Resource CRUD/Picker/Open/Reveal/Copy/Pin/Check/Relink UI kèm light/dark theme.
+  - Viết và chạy pass toàn bộ Unit, Integration (SQLite thật) và Electron E2E tests.
+- **Đang làm**: Hoàn tất Phase 0–1; chuẩn bị sang Phase 2.
+- **Blockers / Lưu ý chưa xác minh tự động**:
+  - Smoke test mở Windows Explorer & file/URL thật trên desktop Windows cần người dùng xác minh trực tiếp bằng `npm run dev` (E2E hiện dùng `PROJECT_HUB_E2E_MOCK_OS=1` sau khi đã chạy đủ bước kiểm tra bảo mật và filesystem thật).
+- **Next steps**:
+  1. Smoke test thủ công `npm run dev` trên Windows (chọn folder thật, bấm `Open Root Folder`, `Explorer`, đổi tên folder và thử `Relink`).
+  2. Lập kế hoạch và triển khai **Phase 2 — Task Management** (`tasks`, `milestones`, `categories`, `task_resources`).
+- **Test results**:
+  - `npm run typecheck`: **PASS** (0 errors)
+  - `npm run build`: **PASS**
+  - `npm run test:unit`: **PASS** (8/8 tests)
+  - `npm run test:integration`: **PASS** (2/2 SQLite integration tests)
+  - `npm run test:e2e`: **PASS** (Playwright Electron E2E full flow)
+
+### 09/12/2026 (Phiên 1) — Khởi tạo cấu trúc thư mục & kế hoạch
 - **Đã làm**:
   - Đọc `PROJECT_HUB_PDD_v0.1.md` và thiết lập cây thư mục đầy đủ cho `src/main`, `src/preload`, `src/renderer`, `src/shared`, `tests`, `docs`, `build`, `scripts`.
-  - Tạo `README.md`, `.gitignore`, `AGENTS.md` (quy trình AI agent, quy ước tạo nhánh & commit), `docs/PROGRESS.md`, `docs/DECISIONS.md` (kèm `DEC-008` chuẩn bị cho sync/mobile).
-  - Tạo kế hoạch triển khai đầu tiên tại `docs/plan/2026-12-09/phase-0-foundation-and-project-resource.md`.
-- **Đang làm**: Chờ xác nhận các quyết định kỹ thuật mở trước khi scaffold code Phase 0.
-- **Blockers**: Chưa chốt một số lựa chọn trong PDD mục 17 (styling, phạm vi task độc lập, v.v.).
-- **Next steps**:
-  1. Chốt stack đề xuất và phạm vi MVP trong `docs/DECISIONS.md`.
-  2. Khởi tạo dự án Electron + React + TypeScript + Vite (`package.json`, `tsconfig.json`).
-  3. Bắt đầu Phase 0 (SQLite connection, migration đầu tiên, preload/IPC security boundary).
-- **Test results**: Chưa có source code để chạy kiểm thử.
+  - Tạo `README.md`, `.gitignore`, `AGENTS.md`, `docs/PROGRESS.md`, `docs/DECISIONS.md` (kèm `DEC-008`), và kế hoạch đầu tiên tại `docs/plan/2026-12-09/phase-0-foundation-and-project-resource.md`.

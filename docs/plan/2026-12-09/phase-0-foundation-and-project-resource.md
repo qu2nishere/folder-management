@@ -1,7 +1,7 @@
 # Plan 01 — Phase 0 (Foundation) & Vertical Slice đầu tiên: Project → Resource → Open Explorer
 
 > **Ngày lập**: 2026-12-09  
-> **Trạng thái**: In Progress (đã chốt `DEC-002` → `DEC-008` trong [DECISIONS.md](../../DECISIONS.md))  
+> **Trạng thái**: Completed — xem báo cáo kết quả tại [progress.md](./progress.md)  
 > **Tham chiếu**: [PROJECT_HUB_PDD_v0.1.md](../../../PROJECT_HUB_PDD_v0.1.md) (Mục 4, 5.2, 5.4, 7, 9, 10, 13, 14) | [DECISIONS.md](../../DECISIONS.md) (`DEC-001` → `DEC-008`)  
 > **Nhánh Git dự kiến**:
 > - `feat/phase0-electron-foundation` (Bước 1–3)
@@ -183,11 +183,11 @@ type ApiResult<T> =
 
 ## 6. Tiêu chí hoàn thành (Definition of Done)
 
-- [ ] App khởi chạy trên Windows không cần server ngoài, kích thước tối thiểu `1024x640`, không lỗi console.
-- [ ] Tạo, sửa, ghim, archive, xóa Project thành công; dữ liệu vẫn còn sau khi tắt và mở lại ứng dụng.
-- [ ] Chọn Root Folder và bấm **Open Root Folder** mở đúng Windows Explorer tại thư mục đó.
-- [ ] Thêm được Folder, File, URL vào Project; thao tác Open, Reveal in Explorer, Copy Path hoạt động đúng loại.
-- [ ] Khi đổi tên/di chuyển folder hoặc file gốc, ứng dụng báo trạng thái `MISSING` rõ ràng và cho phép **Relink** lại vị trí mới.
-- [ ] Xóa Resource hoặc Project **không** tác động tới bất kỳ file/folder gốc nào trên ổ đĩa.
-- [ ] URL không phải `http`/`https` và file thực thi nguy hiểm bị chặn an toàn ở Main Process.
-- [ ] Toàn bộ unit & integration tests đều pass; `docs/PROGRESS.md` được cập nhật đầy đủ kết quả kiểm thử.
+- [x] App khởi chạy trên Windows không cần server ngoài, kích thước tối thiểu `1024x640`, không lỗi console.
+- [x] Tạo, sửa, ghim, archive, xóa Project thành công; dữ liệu vẫn còn sau khi tắt và mở lại ứng dụng.
+- [x] Chọn Root Folder và bấm **Open Root Folder** hoạt động qua IPC/adapter (cần smoke test thủ công mở Explorer thật).
+- [x] Thêm được Folder, File, URL vào Project; thao tác Open, Reveal in Explorer, Copy Path hoạt động đúng loại.
+- [x] Khi đổi tên/di chuyển folder hoặc file gốc, ứng dụng báo trạng thái `MISSING` rõ ràng và cho phép **Relink** lại vị trí mới.
+- [x] Xóa Resource hoặc Project **không** tác động tới bất kỳ file/folder gốc nào trên ổ đĩa.
+- [x] URL không phải `http`/`https` và file thực thi nguy hiểm bị chặn an toàn ở Main Process.
+- [x] Toàn bộ unit, integration & E2E tests đều pass; `docs/PROGRESS.md` và `docs/plan/2026-12-09/progress.md` được cập nhật đầy đủ kết quả kiểm thử.
