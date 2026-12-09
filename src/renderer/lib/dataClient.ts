@@ -1,0 +1,55 @@
+import type { ApiError, ApiResult, ProjectHubApi } from '@shared/contracts';
+
+export class ClientApiError extends Error {
+  readonly code: ApiError['code'];
+
+  constructor(error: ApiError) {
+    super(error.message);
+    this.name = 'ClientApiError';
+    this.code = error.code;
+  }
+}
+
+export function unwrapResult<T>(result: ApiResult<T>): T {
+  if (!result.ok) {
+    throw new ClientApiError(result.error);
+  }
+  return result.data;
+}
+
+/**
+ * Transport-agnostic data client boundary (DEC-008).
+ * Feature modules call `dataClient` instead of `window.api` directly,
+ * allowing future Web/PWA/Mobile builds to swap Electron IPC for REST/BaaS.
+ */
+function resolveTransport(): ProjectHubApi {
+  if (typeof window === 'undefined' || !window.api) {
+    throw new ClientApiError({
+      code: 'INTERNAL_ERROR',
+      message: 'Preload API không khả dụng trong môi trường hiện tại',
+    });
+  }
+  return window.api;
+}
+
+export const dataClient: ProjectHubApi = {
+  projects: {
+    list: (filter) => resolveTransport().projects.list(filter),
+    get: (id) => resolveTransport().projects.get(id),
+    create: (input) => resolveTransport().projects.create(input),
+    update: (input) => resolveTransport().projects.update(input),
+    archive: (id) => resolveTransport().projects.archive(id),
+    delete: (id) => resolveTransport().projects.delete(id),
+    openRootFolder: (id) => resolveTransport().projects.openRootFolder(id),
+  },
+  resources: {
+    list: (filter) => resolveTransport().resources.list(filter),
+    create: (input) => resolveTransport().resources.create(input),
+    update: (input) => resolveTransport().resources.update(input),
+    delete: (id) => resolveTransport().resources.delete(id),
+    pick: (input) => resolveTransport().resources.pick(input),
+    open: (id) => resolveTransport().resources.open(id),
+    reveal: (id) => resolveTransport().resources.reveal(id),
+    check: (input) => resolveTransport().resources.check(input),
+  },
+};
