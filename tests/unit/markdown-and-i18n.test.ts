@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   isSafeMarkdownHref,
+  markdownToSafeHtml,
   parseMarkdownBlocks,
   parseMarkdownInline,
 } from '@shared/domain';
@@ -95,6 +96,28 @@ describe('Markdown Parser & Safe Rendering Domain', () => {
     expect(parsedTask.description).toBe(
       '  - Keep leading spaces\n    - Nested item',
     );
+  });
+
+  it('converts Markdown files to escaped safe HTML (headings, bold, tables, checklists) and neutralizes script tags', () => {
+    const md = [
+      '# Spec <script>alert(1)</script>',
+      '',
+      'Normal **bold** and `code`.',
+      '',
+      '- [x] Done item',
+      '',
+      '| Col A | Col B |',
+      '| --- | --- |',
+      '| One | Two |',
+    ].join('\n');
+
+    const html = markdownToSafeHtml(md);
+    expect(html).toContain('<h1>Spec &lt;script&gt;alert(1)&lt;/script&gt;</h1>');
+    expect(html).toContain('<strong>bold</strong>');
+    expect(html).toContain('<code>code</code>');
+    expect(html).toContain('<li>☑ Done item</li>');
+    expect(html).toContain('<table><thead><tr><th>Col A</th><th>Col B</th></tr></thead><tbody><tr><td>One</td><td>Two</td></tr></tbody></table>');
+    expect(html).not.toContain('<script>');
   });
 
   it('validates language setting values (vi | en)', () => {
