@@ -19,7 +19,9 @@ import { TaskDetailModal } from '@renderer/features/tasks/TaskDetailModal';
 import { TaskFormModal } from '@renderer/features/tasks/TaskFormModal';
 import { TaskListPanel } from '@renderer/features/tasks/TaskListPanel';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
+import { LanguageProvider, TRANSLATIONS } from '@renderer/lib/i18n';
 import type {
+  AppLanguage,
   Category,
   Milestone,
   Note,
@@ -41,8 +43,19 @@ function readInitialTheme(): ThemePreference {
   return 'light';
 }
 
+function readInitialLanguage(): AppLanguage {
+  try {
+    const saved = window.localStorage.getItem('project-hub-language');
+    if (saved === 'vi' || saved === 'en') return saved;
+  } catch {
+    // Ignore storage error
+  }
+  return 'vi';
+}
+
 export function App() {
   const [theme, setTheme] = useState<ThemePreference>(readInitialTheme);
+  const [language, setLanguage] = useState<AppLanguage>(readInitialLanguage);
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() =>
     typeof window !== 'undefined' && window.matchMedia
       ? window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -51,7 +64,7 @@ export function App() {
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [projectDetailInitialTab, setProjectDetailInitialTab] =
-    useState<ProjectDetailTab>('resources');
+    useState<ProjectDetailTab>('description');
   const [initialTaskView, setInitialTaskView] = useState<TaskView>('ALL');
   const [dashboardRefreshToken, setDashboardRefreshToken] = useState(0);
 
@@ -125,6 +138,7 @@ export function App() {
         const persisted = unwrapResult(await dataClient.settings.get());
         if (!cancelled) {
           setTheme(persisted.theme);
+          setLanguage(persisted.language);
         }
       } catch {
         // Fallback to localStorage preference
@@ -144,6 +158,15 @@ export function App() {
       // Ignore storage error
     }
   }, [theme, resolvedDark]);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    try {
+      window.localStorage.setItem('project-hub-language', language);
+    } catch {
+      // Ignore storage error
+    }
+  }, [language]);
 
   useEffect(() => {
     const handleShortcuts = (event: KeyboardEvent) => {
@@ -321,7 +344,7 @@ export function App() {
 
   function openProjectDetail(
     projectId: string,
-    tab: ProjectDetailTab = 'resources',
+    tab: ProjectDetailTab = 'description',
   ) {
     setActiveSection('projects');
     setProjectDetailInitialTab(tab);
@@ -391,25 +414,26 @@ export function App() {
     notify('success', `Đã mở thư mục gốc của "${project.name}"`);
   }
 
+  const dict = TRANSLATIONS[language];
+
   const searchPlaceholder =
     activeSection === 'resources'
-      ? 'Tìm tài nguyên theo tên, đường dẫn, URL... (Ctrl+K)'
+      ? dict.searchPlaceholderResources
       : activeSection === 'tasks'
-        ? 'Tìm công việc theo tiêu đề hoặc mô tả... (Ctrl+K)'
-        : activeSection === 'calendar'
-          ? 'Tìm kiếm nhanh... (Ctrl+K)'
-          : selectedProject
-            ? 'Tìm trong dự án hiện tại... (Ctrl+K)'
-            : 'Tìm dự án theo tên hoặc mô tả... (Ctrl+K)';
+        ? dict.searchPlaceholderTasks
+        : selectedProject
+          ? dict.searchPlaceholderProject
+          : dict.searchPlaceholderDefault;
 
   const primaryActionLabel =
     activeSection === 'tasks'
-      ? 'Tạo công việc'
+      ? dict.actionNewTask
       : activeSection === 'calendar'
-        ? 'Thêm lịch'
-        : 'Tạo dự án';
+        ? dict.actionNewEvent
+        : dict.actionNewProject;
 
   return (
+    <LanguageProvider language={language} onLanguageChange={setLanguage}>
     <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <Sidebar
         activeSection={activeSection}
@@ -423,7 +447,7 @@ export function App() {
           setSearch('');
           if (section === 'tasks') setInitialTaskView('ALL');
         }}
-        onSelectProject={(projectId) => openProjectDetail(projectId, 'resources')}
+        onSelectProject={(projectId) => openProjectDetail(projectId, 'description')}
         onToggleTheme={() => {
           const next: ThemePreference = resolvedDark ? 'light' : 'dark';
           setTheme(next);
@@ -537,7 +561,9 @@ export function App() {
           ) : activeSection === 'settings' ? (
             <SettingsView
               theme={theme}
+              language={language}
               onThemeChange={setTheme}
+              onLanguageChange={setLanguage}
               onRestored={() => {
                 setSelectedProjectId(null);
                 void loadProjects();
@@ -565,10 +591,12 @@ export function App() {
             <div className="space-y-5">
               <div>
                 <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-                  Công việc (Tasks)
+                  {dict.tasksHeading}
                 </h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                  Quản lý công việc theo dự án và việc cá nhân độc lập, theo dõi deadline và mở nhanh tài nguyên gắn kèm.
+                  {language === 'en'
+                    ? 'Manage project tasks and standalone personal tasks, track due dates, and open linked resources.'
+                    : 'Quản lý công việc theo dự án và việc cá nhân độc lập, theo dõi hạn hoàn thành và mở nhanh tài nguyên gắn kèm.'}
                 </p>
               </div>
               <TaskListPanel
@@ -590,10 +618,12 @@ export function App() {
             <div className="space-y-5">
               <div>
                 <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-                  Tất cả tài nguyên
+                  {language === 'en' ? 'All Resources' : 'Tất cả tài nguyên'}
                 </h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                  Truy cập nhanh thư mục, tệp tin, workspace và URL trên mọi dự án.
+                  {language === 'en'
+                    ? 'Quickly open folders, files, workspaces, and links across every project.'
+                    : 'Truy cập nhanh thư mục, tệp tin, không gian làm việc và liên kết trên mọi dự án.'}
                 </p>
               </div>
               <ResourceListPanel
@@ -627,7 +657,7 @@ export function App() {
                 setEditingProject(null);
                 setProjectModalOpen(true);
               }}
-              onOpenProject={(project) => openProjectDetail(project.id, 'resources')}
+              onOpenProject={(project) => openProjectDetail(project.id, 'description')}
               onEditProject={(project) => {
                 setEditingProject(project);
                 setProjectModalOpen(true);
@@ -673,7 +703,7 @@ export function App() {
       <QuickAccessPalette
         open={quickAccessOpen}
         onClose={() => setQuickAccessOpen(false)}
-        onOpenProject={(projectId) => openProjectDetail(projectId, 'resources')}
+        onOpenProject={(projectId) => openProjectDetail(projectId, 'description')}
         onOpenTask={(taskId) => setQuickTaskId(taskId)}
         onNotify={notify}
       />
@@ -707,5 +737,6 @@ export function App() {
 
       <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
     </div>
+    </LanguageProvider>
   );
 }

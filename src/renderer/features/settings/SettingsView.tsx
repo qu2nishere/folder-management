@@ -6,6 +6,7 @@ import {
   Database,
   Download,
   FolderOpen,
+  Globe,
   Keyboard,
   Monitor,
   Moon,
@@ -16,39 +17,31 @@ import {
 import { ConfirmDialog } from '@renderer/components/ui/ConfirmDialog';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
 import { formatLocalDateTime } from '@renderer/lib/format';
+import { useI18n } from '@renderer/lib/i18n';
 import {
   formatAcceleratorForDisplay,
   SHORTCUT_PRESETS,
 } from '@shared/domain';
-import type { AppSettings, ThemePreference } from '@shared/types';
+import type { AppLanguage, AppSettings, ThemePreference } from '@shared/types';
 
 interface SettingsViewProps {
   theme: ThemePreference;
+  language: AppLanguage;
   onThemeChange: (nextTheme: ThemePreference) => void;
+  onLanguageChange: (nextLang: AppLanguage) => void;
   onRestored: () => void;
   onNotify: (kind: 'success' | 'error' | 'info', text: string) => void;
 }
 
-const THEME_OPTIONS: Array<{
-  value: ThemePreference;
-  label: string;
-  desc: string;
-}> = [
-  { value: 'light', label: 'Sáng (Light)', desc: 'Giao diện sáng rõ nét cho ban ngày' },
-  { value: 'dark', label: 'Tối (Dark)', desc: 'Giảm chói mắt khi làm việc buổi tối' },
-  {
-    value: 'system',
-    label: 'Theo hệ thống',
-    desc: 'Tự động khớp chế độ sáng/tối của Windows',
-  },
-];
-
 export function SettingsView({
   theme,
+  language,
   onThemeChange,
+  onLanguageChange,
   onRestored,
   onNotify,
 }: SettingsViewProps) {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -84,11 +77,33 @@ export function SettingsView({
       const updated = unwrapResult(await dataClient.settings.update({ theme: next }));
       setSettings(updated);
       onThemeChange(updated.theme);
-      onNotify('success', 'Đã lưu cài đặt giao diện');
+      onNotify(
+        'success',
+        language === 'en' ? 'Appearance preference saved' : 'Đã lưu cài đặt giao diện',
+      );
     } catch (err) {
       onNotify(
         'error',
         err instanceof Error ? err.message : 'Không thể cập nhật giao diện',
+      );
+    }
+  }
+
+  async function handleSelectLanguage(next: AppLanguage) {
+    try {
+      const updated = unwrapResult(
+        await dataClient.settings.update({ language: next }),
+      );
+      setSettings(updated);
+      onLanguageChange(updated.language);
+      onNotify(
+        'success',
+        next === 'en' ? 'Language switched to English' : 'Đã chuyển sang Tiếng Việt',
+      );
+    } catch (err) {
+      onNotify(
+        'error',
+        err instanceof Error ? err.message : 'Không thể cập nhật ngôn ngữ',
       );
     }
   }
@@ -166,6 +181,7 @@ export function SettingsView({
       const freshSettings = unwrapResult(await dataClient.settings.get());
       setSettings(freshSettings);
       onThemeChange(freshSettings.theme);
+      onLanguageChange(freshSettings.language);
       onRestored();
       onNotify(
         'success',
@@ -181,14 +197,53 @@ export function SettingsView({
     }
   }
 
+  const themeOptions: Array<{
+    value: ThemePreference;
+    label: string;
+    desc: string;
+  }> = [
+    {
+      value: 'light',
+      label: t('settingsThemeLight'),
+      desc: t('settingsThemeLightDesc'),
+    },
+    {
+      value: 'dark',
+      label: t('settingsThemeDark'),
+      desc: t('settingsThemeDarkDesc'),
+    },
+    {
+      value: 'system',
+      label: t('settingsThemeSystem'),
+      desc: t('settingsThemeSystemDesc'),
+    },
+  ];
+
+  const languageOptions: Array<{
+    value: AppLanguage;
+    label: string;
+    desc: string;
+  }> = [
+    {
+      value: 'vi',
+      label: 'Tiếng Việt',
+      desc: 'Hiển thị thuần tiếng Việt cho toàn bộ ứng dụng',
+    },
+    {
+      value: 'en',
+      label: 'English',
+      desc: 'Display the entire workspace in English',
+    },
+  ];
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-          Cài đặt (Settings)
+          {t('settingsHeading')}
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Quản lý giao diện, thư mục dữ liệu cục bộ và sao lưu / khôi phục cơ sở dữ liệu SQLite.
+          {t('settingsSubtitle')}
         </p>
       </div>
 
@@ -198,17 +253,57 @@ export function SettingsView({
         </div>
       )}
 
+      {/* Language section */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2">
+          <Globe className="h-4 w-4 text-cozy-sage" />
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {t('settingsLanguageTitle')}
+          </h2>
+        </div>
+        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          {t('settingsLanguageDesc')}
+        </p>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {languageOptions.map((opt) => {
+            const active = language === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                data-testid={`language-option-${opt.value}`}
+                aria-pressed={active}
+                onClick={() => void handleSelectLanguage(opt.value)}
+                className={`flex flex-col items-start gap-1 rounded-xl border p-3.5 text-left transition ${
+                  active
+                    ? 'border-blue-600 bg-blue-50/70 ring-1 ring-blue-600 dark:border-cozy-sage dark:bg-cozy-sage/15 dark:ring-cozy-sage'
+                    : 'border-slate-200 hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700'
+                }`}
+              >
+                <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  {opt.label}
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {opt.desc}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Theme section */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-          Giao diện (Theme)
+          {t('settingsThemeTitle')}
         </h2>
         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-          Lựa chọn giao diện được lưu trực tiếp trong cơ sở dữ liệu ứng dụng.
+          {t('settingsThemeDesc')}
         </p>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {THEME_OPTIONS.map((opt) => {
+          {themeOptions.map((opt) => {
             const active = theme === opt.value;
             const Icon =
               opt.value === 'light' ? Sun : opt.value === 'dark' ? Moon : Monitor;
@@ -250,7 +345,7 @@ export function SettingsView({
           <div className="flex items-center gap-2">
             <Keyboard className="h-4 w-4 text-blue-600" />
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Phím tắt toàn cục (Global Shortcut)
+              {t('settingsShortcutTitle')}
             </h2>
           </div>
 
@@ -354,7 +449,7 @@ export function SettingsView({
         <div className="flex items-center gap-2">
           <Database className="h-4 w-4 text-blue-600" />
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Dữ liệu cục bộ (Offline SQLite)
+            {t('settingsDataDirTitle')}
           </h2>
         </div>
 
@@ -408,7 +503,7 @@ export function SettingsView({
       {/* Backup & Restore section */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-          Sao lưu & Khôi phục (Backup & Restore)
+          {t('settingsBackupTitle')}
         </h2>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
           Sử dụng SQLite Online Backup API để tạo bản snapshot nhất quán (an toàn khi đang chạy WAL).
