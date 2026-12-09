@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  Award,
   Calendar,
   CheckCircle2,
   Circle,
   Clock,
+  Compass,
   ExternalLink,
   FileText,
   Flag,
@@ -16,6 +18,9 @@ import {
   Layers,
   ListChecks,
   Pin,
+  ScrollText,
+  Sparkles,
+  Trees,
 } from 'lucide-react';
 import {
   ProgressBar,
@@ -26,8 +31,11 @@ import { TaskDetailModal } from '@renderer/features/tasks/TaskDetailModal';
 import { TaskFormModal } from '@renderer/features/tasks/TaskFormModal';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
 import {
+  DEFAULT_RPG_SKILLS,
+  calculateRpgProfile,
   formatLocalTimeRange,
   getLocalTodayIso,
+  getTaskXpReward,
   toLocalDateKey,
 } from '@shared/domain';
 import type {
@@ -50,7 +58,10 @@ interface DashboardViewProps {
   onNavigateTasks: (view: TaskView) => void;
   onNavigateCalendar: () => void;
   onNavigateDailyPlan: () => void;
-  onOpenProject: (projectId: string, initialTab?: 'resources' | 'tasks' | 'milestones' | 'notes' | 'overview') => void;
+  onOpenProject: (
+    projectId: string,
+    initialTab?: 'resources' | 'tasks' | 'milestones' | 'notes' | 'overview',
+  ) => void;
   onDataChanged: () => void;
   onNotify: (kind: 'success' | 'error' | 'info', text: string) => void;
 }
@@ -58,15 +69,15 @@ interface DashboardViewProps {
 function ResourceMiniIcon({ type }: { type: ResourceType }) {
   switch (type) {
     case 'FOLDER':
-      return <Folder className="h-4 w-4 text-amber-500" />;
+      return <Folder className="h-4 w-4 text-cozy-gold" />;
     case 'FILE':
-      return <FileText className="h-4 w-4 text-blue-500" />;
+      return <FileText className="h-4 w-4 text-cozy-sage" />;
     case 'WORKSPACE':
-      return <Layers className="h-4 w-4 text-violet-500" />;
+      return <Layers className="h-4 w-4 text-amber-600 dark:text-cozy-gold" />;
     case 'GIT_LOCAL':
-      return <FolderGit2 className="h-4 w-4 text-orange-500" />;
+      return <FolderGit2 className="h-4 w-4 text-orange-600 dark:text-orange-400" />;
     case 'URL':
-      return <Globe className="h-4 w-4 text-emerald-500" />;
+      return <Globe className="h-4 w-4 text-emerald-600 dark:text-cozy-sage" />;
   }
 }
 
@@ -83,8 +94,10 @@ export function DashboardView({
   onNotify,
 }: DashboardViewProps) {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [allTasks, setAllTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [seedingSkills, setSeedingSkills] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [editingTask, setEditingTask] = useState<TaskDetail | null>(null);
 
@@ -94,12 +107,16 @@ export function DashboardView({
     setLoading(true);
     setError(null);
     try {
-      const data = unwrapResult(
-        await dataClient.dashboard.getSummary({ localToday, upcomingDays: 14 }),
-      );
-      setSummary(data);
+      const [dashboardData, tasksList] = await Promise.all([
+        dataClient.dashboard.getSummary({ localToday, upcomingDays: 14 }),
+        dataClient.tasks.list({}),
+      ]);
+      setSummary(unwrapResult(dashboardData));
+      setAllTasks(unwrapResult(tasksList));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không thể tải dữ liệu Dashboard');
+      setError(
+        err instanceof Error ? err.message : 'Không thể tải dữ liệu Dashboard',
+      );
     } finally {
       setLoading(false);
     }
@@ -115,6 +132,11 @@ export function DashboardView({
     return map;
   }, [projects]);
 
+  const rpg = useMemo(
+    () => calculateRpgProfile(allTasks, categories, localToday),
+    [allTasks, categories, localToday],
+  );
+
   async function handleQuickCompleteTask(task: Task) {
     try {
       unwrapResult(
@@ -123,13 +145,16 @@ export function DashboardView({
           status: 'DONE',
         }),
       );
-      onNotify('success', `Đã hoàn thành "${task.title}"`);
+      const reward = getTaskXpReward(task.priority);
+      onNotify('success', `Đã hoàn thành "${task.title}" (+${reward} XP)`);
       await loadSummary();
       onDataChanged();
     } catch (err) {
       onNotify(
         'error',
-        err instanceof Error ? err.message : 'Không thể cập nhật trạng thái công việc',
+        err instanceof Error
+          ? err.message
+          : 'Không thể cập nhật trạng thái công việc',
       );
     }
   }
@@ -143,20 +168,48 @@ export function DashboardView({
     onNotify('success', `Đã mở "${resource.name}"`);
   }
 
+  async function handleSeedStarterSkills() {
+    setSeedingSkills(true);
+    try {
+      let created = 0;
+      for (const seed of DEFAULT_RPG_SKILLS) {
+        const res = await dataClient.categories.create({
+          name: seed.name,
+          color: seed.color,
+        });
+        if (res.ok) created += 1;
+      }
+      onNotify(
+        'success',
+        `Đã mở khóa ${created} nhánh kỹ năng trong Skill Tree!`,
+      );
+      onDataChanged();
+      await loadSummary();
+    } catch (err) {
+      onNotify(
+        'error',
+        err instanceof Error ? err.message : 'Không thể khởi tạo Skill Tree',
+      );
+    } finally {
+      setSeedingSkills(false);
+    }
+  }
+
   if (loading && !summary) {
     return (
       <div className="space-y-6">
+        <div className="h-36 animate-pulse rounded-2xl border border-cozy-sand bg-white dark:border-slate-800 dark:bg-slate-900" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="h-24 animate-pulse rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+              className="h-24 animate-pulse rounded-2xl border border-cozy-sand bg-white dark:border-slate-800 dark:bg-slate-900"
             />
           ))}
         </div>
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <div className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-white lg:col-span-2 dark:border-slate-800 dark:bg-slate-900" />
-          <div className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" />
+          <div className="h-64 animate-pulse rounded-2xl border border-cozy-sand bg-white lg:col-span-2 dark:border-slate-800 dark:bg-slate-900" />
+          <div className="h-64 animate-pulse rounded-2xl border border-cozy-sand bg-white dark:border-slate-800 dark:bg-slate-900" />
         </div>
       </div>
     );
@@ -181,25 +234,102 @@ export function DashboardView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-            Tổng quan (Dashboard)
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Ngày hôm nay: <span className="font-medium text-slate-700 dark:text-slate-200">{localToday}</span> — Mọi số liệu đồng bộ trực tiếp từ dữ liệu dự án, công việc và lịch.
-          </p>
+      {/* Cozy Workspace + RPG Hero Banner */}
+      <section
+        data-testid="rpg-hero-banner"
+        className="relative overflow-hidden rounded-2xl border border-cozy-sand bg-gradient-to-br from-[#FAF6EE] via-cozy-cream to-[#EFE8D8] p-5 shadow-2xs dark:border-slate-800 dark:from-[#26312B] dark:via-[#222B26] dark:to-[#1C2420]"
+      >
+        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 rounded-full border border-cozy-gold/40 bg-cozy-gold/12 px-3 py-1 text-xs font-semibold text-amber-800 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
+              <Compass className="h-3.5 w-3.5" />
+              <span>Life Adventure</span>
+              <span className="opacity-60">•</span>
+              <span className="font-normal italic">Every day is a new quest.</span>
+            </div>
+
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h1 className="text-xl font-bold tracking-tight text-cozy-forest dark:text-cozy-cream">
+                Tổng quan (Dashboard)
+              </h1>
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Hôm nay: <strong className="text-cozy-forest dark:text-cozy-cream">{localToday}</strong>
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={onNavigateDailyPlan}
+                data-testid="dashboard-open-daily-plan"
+                className="inline-flex items-center gap-2 rounded-xl border border-cozy-sage/45 bg-cozy-sage/18 px-3.5 py-2 text-xs font-semibold text-cozy-forest transition hover:bg-cozy-sage/28 dark:border-cozy-sage/40 dark:bg-cozy-sage/20 dark:text-cozy-cream dark:hover:bg-cozy-sage/30"
+              >
+                <ListChecks className="h-4 w-4 text-blue-600 dark:text-cozy-sage" />
+                <span>Lập Kế hoạch ngày</span>
+              </button>
+
+              <span
+                data-testid="rpg-daily-xp"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-cozy-gold/45 bg-white/80 px-3 py-2 text-xs font-semibold text-amber-800 dark:border-cozy-gold/30 dark:bg-slate-900/70 dark:text-cozy-gold"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-cozy-gold" />
+                <span>Daily XP earned: {rpg.dailyXpEarned}</span>
+              </span>
+            </div>
+          </div>
+
+          {/* RPG Adventurer Level & XP Card */}
+          <div
+            data-testid="rpg-level-card"
+            className="w-full max-w-md rounded-2xl border border-cozy-gold/35 bg-cozy-forest p-4 text-cozy-cream shadow-sm dark:border-cozy-gold/30 dark:bg-[#19211D]"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cozy-gold/45 bg-cozy-gold/18 text-cozy-gold">
+                  <Award className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-medium tracking-wider text-cozy-sand/80 uppercase">
+                    Adventurer Status
+                  </p>
+                  <p className="text-sm font-bold text-cozy-cream">
+                    Level {rpg.level} — {rpg.rankTitle}
+                  </p>
+                </div>
+              </div>
+
+              <div className="text-right">
+                <p className="font-mono text-xs font-bold text-cozy-gold">
+                  {rpg.xpInCurrentLevel} / {rpg.xpForNextLevel} XP
+                </p>
+                <p className="text-[11px] text-cozy-sand/75">
+                  Tổng {rpg.totalXp} XP
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-3 space-y-1">
+              <div
+                role="progressbar"
+                aria-label="Tiến độ kinh nghiệm cấp độ"
+                aria-valuenow={rpg.levelProgressPercent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="h-2.5 w-full overflow-hidden rounded-full bg-white/12"
+              >
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-cozy-sage to-cozy-gold transition-all duration-300"
+                  style={{ width: `${Math.max(rpg.levelProgressPercent, rpg.totalXp > 0 ? 4 : 0)}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-cozy-sand/75">
+                <span>{rpg.completedQuestsCount} quests hoàn thành</span>
+                <span>Còn {rpg.xpForNextLevel - rpg.xpInCurrentLevel} XP lên Lv.{rpg.level + 1}</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={onNavigateDailyPlan}
-          data-testid="dashboard-open-daily-plan"
-          className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-950"
-        >
-          <ListChecks className="h-4 w-4" />
-          Lập Kế hoạch ngày
-        </button>
-      </div>
+      </section>
 
       {/* 4 clickable KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -207,17 +337,17 @@ export function DashboardView({
           type="button"
           data-testid="kpi-active-projects"
           onClick={() => onNavigateProjects('IN_PROGRESS')}
-          className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-left shadow-2xs transition hover:border-blue-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-800"
+          className="group flex items-center justify-between rounded-2xl border border-cozy-sand bg-white p-4 text-left shadow-2xs transition hover:border-cozy-sage hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-cozy-sage/70"
         >
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Dự án đang hoạt động
             </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
+            <p className="mt-1 text-2xl font-bold text-cozy-forest dark:text-cozy-cream">
               {summary.counts.activeProjects}
             </p>
           </div>
-          <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600 transition group-hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-400">
+          <div className="rounded-xl bg-cozy-sage/18 p-2.5 text-blue-600 transition group-hover:bg-cozy-sage/28 dark:bg-cozy-sage/20 dark:text-cozy-sage">
             <FolderKanban className="h-5 w-5" />
           </div>
         </button>
@@ -226,17 +356,17 @@ export function DashboardView({
           type="button"
           data-testid="kpi-today-tasks"
           onClick={() => onNavigateTasks('TODAY')}
-          className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-left shadow-2xs transition hover:border-sky-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-800"
+          className="group flex items-center justify-between rounded-2xl border border-cozy-sand bg-white p-4 text-left shadow-2xs transition hover:border-cozy-gold hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-cozy-gold/70"
         >
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Task hôm nay
             </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
+            <p className="mt-1 text-2xl font-bold text-cozy-forest dark:text-cozy-cream">
               {summary.counts.todayTasks}
             </p>
           </div>
-          <div className="rounded-xl bg-sky-50 p-2.5 text-sky-600 transition group-hover:bg-sky-100 dark:bg-sky-950/60 dark:text-sky-400">
+          <div className="rounded-xl bg-cozy-gold/18 p-2.5 text-amber-700 transition group-hover:bg-cozy-gold/28 dark:bg-cozy-gold/20 dark:text-cozy-gold">
             <Clock className="h-5 w-5" />
           </div>
         </button>
@@ -245,10 +375,10 @@ export function DashboardView({
           type="button"
           data-testid="kpi-overdue-tasks"
           onClick={() => onNavigateTasks('OVERDUE')}
-          className={`group flex items-center justify-between rounded-xl border bg-white p-4 text-left shadow-2xs transition hover:shadow-sm dark:bg-slate-900 ${
+          className={`group flex items-center justify-between rounded-2xl border bg-white p-4 text-left shadow-2xs transition hover:shadow-sm dark:bg-slate-900 ${
             summary.counts.overdueTasks > 0
-              ? 'border-red-200 hover:border-red-300 dark:border-red-900/70 dark:hover:border-red-800'
-              : 'border-slate-200 hover:border-slate-300 dark:border-slate-800'
+              ? 'border-red-300/80 hover:border-red-400 dark:border-red-900/70 dark:hover:border-red-800'
+              : 'border-cozy-sand hover:border-cozy-gold dark:border-slate-800'
           }`}
         >
           <div>
@@ -259,7 +389,7 @@ export function DashboardView({
               className={`mt-1 text-2xl font-bold ${
                 summary.counts.overdueTasks > 0
                   ? 'text-red-600 dark:text-red-400'
-                  : 'text-slate-900 dark:text-slate-100'
+                  : 'text-cozy-forest dark:text-cozy-cream'
               }`}
             >
               {summary.counts.overdueTasks}
@@ -274,35 +404,122 @@ export function DashboardView({
           type="button"
           data-testid="kpi-completed-tasks"
           onClick={() => onNavigateTasks('COMPLETED')}
-          className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-left shadow-2xs transition hover:border-emerald-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-800"
+          className="group flex items-center justify-between rounded-2xl border border-cozy-sand bg-white p-4 text-left shadow-2xs transition hover:border-cozy-sage hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-cozy-sage/70"
         >
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Task hoàn thành
             </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
+            <p className="mt-1 text-2xl font-bold text-cozy-forest dark:text-cozy-cream">
               {summary.counts.completedTasks}
             </p>
           </div>
-          <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600 transition group-hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-400">
+          <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600 transition group-hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-cozy-sage">
             <CheckCircle2 className="h-5 w-5" />
           </div>
         </button>
       </div>
 
-      {/* Main 2-column grid matching PDD Section 6 */}
+      {/* Main 2-column Cozy RPG Workspace Grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        {/* Left 2 cols: Recent Projects + Quick Access */}
+        {/* Left 2 cols: Daily Quests + Recent Projects + Quick Access */}
         <div className="space-y-5 lg:col-span-2">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          {/* Daily Quests (Focus Today & Overdue Tasks with XP rewards) */}
+          <section
+            data-testid="rpg-daily-quests"
+            className="rounded-2xl border border-cozy-sand bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ScrollText className="h-4 w-4 text-cozy-gold" />
+                <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
+                  Daily Quests — Cần xử lý hôm nay & quá hạn
+                </h2>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="rounded-full border border-cozy-gold/40 bg-cozy-gold/12 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-cozy-gold">
+                  +{rpg.dailyXpEarned} XP hôm nay
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTasks('TODAY')}
+                  className="text-xs font-medium text-blue-600 hover:underline dark:text-cozy-sage"
+                >
+                  Mở Tasks
+                </button>
+              </div>
+            </div>
+
+            {focusTasks.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-cozy-sand bg-cozy-cream/55 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400">
+                Tuyệt vời! Bạn đã hoàn tất mọi nhiệm vụ hôm nay và không có quest nào quá hạn.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {focusTasks.slice(0, 8).map((task) => {
+                  const overdue =
+                    task.dueDate !== null && task.dueDate < localToday;
+                  const xpReward = getTaskXpReward(task.priority);
+                  return (
+                    <li
+                      key={task.id}
+                      className={`flex items-start justify-between gap-3 rounded-xl border p-3 transition ${
+                        overdue
+                          ? 'border-red-200 bg-red-50/40 dark:border-red-900/60 dark:bg-red-950/20'
+                          : 'border-cozy-sand/90 bg-cozy-cream/45 hover:border-cozy-sage/70 dark:border-slate-800 dark:bg-slate-950/45'
+                      }`}
+                    >
+                      <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => handleQuickCompleteTask(task)}
+                          aria-label={`Hoàn thành nhanh ${task.title}`}
+                          className="mt-0.5 shrink-0 text-slate-400 transition hover:text-emerald-600 dark:hover:text-cozy-sage"
+                        >
+                          <Circle className="h-4 w-4" />
+                        </button>
+                        <div className="min-w-0 flex-1">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedTaskId(task.id)}
+                            className="block truncate text-left text-xs font-semibold text-cozy-forest hover:text-blue-600 dark:text-cozy-cream dark:hover:text-cozy-sage"
+                          >
+                            {task.title}
+                          </button>
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                            <TaskPriorityBadge priority={task.priority} />
+                            {overdue ? (
+                              <span className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                                Quá hạn • {task.dueDate}
+                              </span>
+                            ) : (
+                              <span className="text-[11px] text-slate-500">
+                                Hôm nay
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <span className="shrink-0 rounded-full border border-cozy-gold/45 bg-amber-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-800 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
+                        +{xpReward} XP
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section className="rounded-2xl border border-cozy-sand bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
                 Dự án gần đây & tiến độ
               </h2>
               <button
                 type="button"
                 onClick={() => onNavigateProjects('ALL')}
-                className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+                className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-cozy-sage"
               >
                 <span>Xem tất cả</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -310,7 +527,7 @@ export function DashboardView({
             </div>
 
             {summary.recentProjects.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+              <p className="rounded-xl border border-dashed border-cozy-sand px-4 py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
                 Chưa có dự án nào. Nhấn nút "Tạo dự án" ở góc trên để bắt đầu.
               </p>
             ) : (
@@ -320,21 +537,21 @@ export function DashboardView({
                     key={project.id}
                     type="button"
                     onClick={() => onOpenProject(project.id)}
-                    className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-blue-300 hover:bg-slate-50/50 dark:border-slate-800 dark:hover:border-blue-800 dark:hover:bg-slate-800/40"
+                    className="flex flex-col justify-between gap-3 rounded-xl border border-cozy-sand/90 bg-cozy-cream/35 p-4 text-left transition hover:border-cozy-sage hover:bg-cozy-cream/70 dark:border-slate-800 dark:bg-slate-950/35 dark:hover:border-cozy-sage/70 dark:hover:bg-slate-800/40"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
                           <span
                             className="h-2.5 w-2.5 shrink-0 rounded-full"
-                            style={{ backgroundColor: project.color ?? '#2563eb' }}
+                            style={{ backgroundColor: project.color ?? '#86A789' }}
                           />
-                          <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          <span className="truncate text-sm font-semibold text-cozy-forest dark:text-cozy-cream">
                             {project.name}
                           </span>
                         </div>
                         {project.isPinned && (
-                          <Pin className="h-3.5 w-3.5 shrink-0 text-blue-500" />
+                          <Pin className="h-3.5 w-3.5 shrink-0 text-cozy-gold" />
                         )}
                       </div>
                       <div className="flex items-center gap-2">
@@ -351,18 +568,18 @@ export function DashboardView({
             )}
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <section className="rounded-2xl border border-cozy-sand bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
                 Quick Access — Tài nguyên mở nhanh
               </h2>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
                 Ưu tiên tài nguyên đã ghim
               </span>
             </div>
 
             {summary.quickAccessResources.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+              <p className="rounded-xl border border-dashed border-cozy-sand px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
                 Chưa có tài nguyên nào. Hãy thêm thư mục, tệp tin hoặc URL trong dự án của bạn.
               </p>
             ) : (
@@ -374,12 +591,12 @@ export function DashboardView({
                       key={resource.id}
                       type="button"
                       onClick={() => handleQuickOpenResource(resource)}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-left transition hover:border-blue-300 hover:bg-blue-50/40 dark:border-slate-800 dark:hover:border-blue-800 dark:hover:bg-blue-950/30"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-cozy-sand/90 bg-cozy-cream/35 px-3 py-2.5 text-left transition hover:border-cozy-sage hover:bg-cozy-sage/10 dark:border-slate-800 dark:bg-slate-950/35 dark:hover:border-cozy-sage/70"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <ResourceMiniIcon type={resource.type} />
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                          <p className="truncate text-xs font-semibold text-cozy-forest dark:text-cozy-cream">
                             {resource.name}
                           </p>
                           <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
@@ -396,84 +613,99 @@ export function DashboardView({
           </section>
         </div>
 
-        {/* Right col: Today & Overdue Tasks + Upcoming Deadlines & Schedules */}
+        {/* Right col: Skill Tree + Upcoming Deadlines & Schedules */}
         <div className="space-y-5">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Cần xử lý hôm nay & quá hạn
-              </h2>
-              <button
-                type="button"
-                onClick={() => onNavigateTasks('TODAY')}
-                className="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
-              >
-                Mở Tasks
-              </button>
+          {/* RPG Skill Tree */}
+          <section
+            data-testid="rpg-skill-tree"
+            className="rounded-2xl border border-cozy-sand bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="mb-3.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Trees className="h-4 w-4 text-cozy-sage" />
+                <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
+                  Skill Tree
+                </h2>
+              </div>
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Theo danh mục công việc
+              </span>
             </div>
 
-            {focusTasks.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                Tuyệt vời! Không có task quá hạn hay đến hạn hôm nay.
-              </p>
-            ) : (
-              <ul className="space-y-2">
-                {focusTasks.slice(0, 8).map((task) => {
-                  const overdue = task.dueDate !== null && task.dueDate < localToday;
-                  return (
-                    <li
-                      key={task.id}
-                      className={`flex items-start gap-2.5 rounded-xl border p-2.5 ${
-                        overdue
-                          ? 'border-red-200 bg-red-50/40 dark:border-red-900/60 dark:bg-red-950/20'
-                          : 'border-slate-200 dark:border-slate-800'
-                      }`}
+            {rpg.skills.length === 0 ? (
+              <div className="space-y-3 rounded-xl border border-dashed border-cozy-sand bg-cozy-cream/55 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  Mỗi danh mục (Category) của task là một nhánh kỹ năng phát triển theo XP bạn kiếm được.
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {DEFAULT_RPG_SKILLS.map((seed) => (
+                    <span
+                      key={seed.name}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-cozy-sand bg-white px-2.5 py-0.5 text-[11px] font-medium text-cozy-forest dark:border-slate-700 dark:bg-slate-900 dark:text-cozy-cream"
                     >
-                      <button
-                        type="button"
-                        onClick={() => handleQuickCompleteTask(task)}
-                        aria-label={`Hoàn thành nhanh ${task.title}`}
-                        className="mt-0.5 shrink-0 text-slate-400 hover:text-emerald-600"
-                      >
-                        <Circle className="h-4 w-4" />
-                      </button>
-                      <div className="min-w-0 flex-1">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedTaskId(task.id)}
-                          className="block truncate text-left text-xs font-semibold text-slate-900 hover:text-blue-600 dark:text-slate-100"
-                        >
-                          {task.title}
-                        </button>
-                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                          <TaskPriorityBadge priority={task.priority} />
-                          {overdue ? (
-                            <span className="text-[11px] font-medium text-red-600 dark:text-red-400">
-                              Quá hạn • {task.dueDate}
-                            </span>
-                          ) : (
-                            <span className="text-[11px] text-slate-500">
-                              Hôm nay
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: seed.color }}
+                      />
+                      {seed.name}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  disabled={seedingSkills}
+                  onClick={() => void handleSeedStarterSkills()}
+                  data-testid="seed-rpg-skills-btn"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-cozy-gold/50 bg-cozy-gold/15 px-3 py-2 text-xs font-semibold text-amber-800 transition hover:bg-cozy-gold/25 disabled:opacity-50 dark:border-cozy-gold/35 dark:text-cozy-gold"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>
+                    {seedingSkills
+                      ? 'Đang mở khóa...'
+                      : 'Khởi tạo 5 kỹ năng mẫu'}
+                  </span>
+                </button>
+              </div>
+            ) : (
+              <ul className="space-y-3">
+                {rpg.skills.map((skill) => (
+                  <li key={skill.id} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="flex min-w-0 items-center gap-2 font-semibold text-cozy-forest dark:text-cozy-cream">
+                        <span
+                          className="h-2.5 w-2.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: skill.color }}
+                        />
+                        <span className="truncate">{skill.name}</span>
+                      </span>
+                      <span className="shrink-0 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                        Lv.{skill.level} • {skill.xp} XP
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-cozy-sand/70 dark:bg-slate-800">
+                      <div
+                        className="h-full rounded-full transition-all duration-300"
+                        style={{
+                          width: `${Math.max(skill.progressPercent, skill.xp > 0 ? 8 : 0)}%`,
+                          backgroundColor: skill.color,
+                        }}
+                      />
+                    </div>
+                  </li>
+                ))}
               </ul>
             )}
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <section className="rounded-2xl border border-cozy-sand bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
                 Sắp tới (14 ngày) & Lịch
               </h2>
               <button
                 type="button"
                 onClick={onNavigateCalendar}
-                className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+                className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-cozy-sage"
               >
                 <Calendar className="h-3.5 w-3.5" />
                 <span>Mở Lịch</span>
@@ -482,7 +714,7 @@ export function DashboardView({
 
             {summary.upcomingSchedules.length === 0 &&
             summary.upcomingDeadlines.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+              <p className="rounded-xl border border-dashed border-cozy-sand px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
                 Chưa có deadline hay sự kiện lịch nào trong 14 ngày tới.
               </p>
             ) : (
@@ -497,12 +729,12 @@ export function DashboardView({
                         key={sch.id}
                         type="button"
                         onClick={onNavigateCalendar}
-                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-teal-200/80 bg-teal-50/50 px-2.5 py-1.5 text-left text-xs hover:bg-teal-50 dark:border-teal-900/60 dark:bg-teal-950/30"
+                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-cozy-sage/40 bg-cozy-sage/10 px-2.5 py-1.5 text-left text-xs hover:bg-cozy-sage/20 dark:border-cozy-sage/30 dark:bg-cozy-sage/12"
                       >
-                        <span className="truncate font-medium text-teal-900 dark:text-teal-200">
+                        <span className="truncate font-medium text-cozy-forest dark:text-cozy-cream">
                           {sch.title}
                         </span>
-                        <span className="shrink-0 text-[11px] text-teal-700 dark:text-teal-400">
+                        <span className="shrink-0 text-[11px] text-slate-600 dark:text-cozy-sage">
                           {toLocalDateKey(sch.startAt)} •{' '}
                           {formatLocalTimeRange(sch.startAt, sch.endAt)}
                         </span>
@@ -527,15 +759,15 @@ export function DashboardView({
                             onOpenProject(item.projectId, 'milestones');
                           }
                         }}
-                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5 text-left text-xs hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50"
+                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-cozy-sand/90 px-2.5 py-1.5 text-left text-xs hover:bg-cozy-cream/70 dark:border-slate-800 dark:hover:bg-slate-800/50"
                       >
                         <span className="flex min-w-0 items-center gap-1.5">
                           {item.kind === 'MILESTONE' ? (
-                            <Flag className="h-3.5 w-3.5 shrink-0 text-violet-500" />
+                            <Flag className="h-3.5 w-3.5 shrink-0 text-cozy-gold" />
                           ) : (
-                            <Clock className="h-3.5 w-3.5 shrink-0 text-blue-500" />
+                            <Clock className="h-3.5 w-3.5 shrink-0 text-cozy-sage" />
                           )}
-                          <span className="truncate font-medium text-slate-800 dark:text-slate-200">
+                          <span className="truncate font-medium text-cozy-forest dark:text-cozy-cream">
                             {item.title}
                           </span>
                         </span>
@@ -572,6 +804,7 @@ export function DashboardView({
         editingTask={editingTask}
         onClose={() => setEditingTask(null)}
         onSaved={() => {
+          setEditingTask(null);
           void loadSummary();
           onDataChanged();
           onNotify('success', 'Đã cập nhật công việc');

@@ -21,6 +21,7 @@ import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
 import {
   calculateProgressFromCounts,
   getLocalTodayIso,
+  getTaskXpReward,
   isTaskOverdue,
   isTaskToday,
 } from '@shared/domain';
@@ -213,6 +214,23 @@ export function DailyPlanningView({
     summary?.totalCount ?? 0,
   );
 
+  const dailyPlanXpEarned = useMemo(
+    () =>
+      (summary?.items ?? [])
+        .filter((i) => i.task.status === 'DONE')
+        .reduce((acc, i) => acc + getTaskXpReward(i.task.priority), 0),
+    [summary],
+  );
+
+  const dailyPlanXpTotal = useMemo(
+    () =>
+      (summary?.items ?? []).reduce(
+        (acc, i) => acc + getTaskXpReward(i.task.priority),
+        0,
+      ),
+    [summary],
+  );
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -243,14 +261,19 @@ export function DailyPlanningView({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-2 flex items-center justify-between text-xs">
-          <span className="font-semibold text-slate-700 dark:text-slate-300">
-            Tiến độ kế hoạch ngày {planDate}
+      <div className="rounded-2xl border border-cozy-sand bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-cozy-forest dark:text-cozy-cream">
+            Tiến độ Daily Quests ngày {planDate}
           </span>
-          <span className="text-slate-500">
-            {summary?.completedCount ?? 0}/{summary?.totalCount ?? 0} mục hoàn thành
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="rounded-full border border-cozy-gold/45 bg-amber-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-800 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
+              Daily XP: {dailyPlanXpEarned} / {dailyPlanXpTotal} XP
+            </span>
+            <span className="text-slate-500">
+              {summary?.completedCount ?? 0}/{summary?.totalCount ?? 0} mục hoàn thành
+            </span>
+          </div>
         </div>
         <ProgressBar progress={planProgress} />
       </div>
@@ -342,6 +365,9 @@ export function DailyPlanningView({
                               {item.task.title}
                             </button>
                             <TaskPriorityBadge priority={item.task.priority} />
+                            <span className="rounded-full border border-cozy-gold/45 bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-800 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
+                              +{getTaskXpReward(item.task.priority)} XP
+                            </span>
                             {overdue && (
                               <span className="inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-700 dark:bg-red-950/60 dark:text-red-300">
                                 <AlertTriangle className="h-2.5 w-2.5" />

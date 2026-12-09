@@ -518,6 +518,7 @@ export function App() {
               onOpenProject={(projectId, tab) => openProjectDetail(projectId, tab)}
               onDataChanged={() => {
                 void loadProjects();
+                void loadCategories();
                 bumpDashboard();
               }}
               onNotify={notify}
@@ -528,6 +529,7 @@ export function App() {
               categories={categories}
               onDataChanged={() => {
                 void loadProjects();
+                void loadCategories();
                 bumpDashboard();
               }}
               onNotify={notify}
@@ -554,6 +556,7 @@ export function App() {
               }
               onDataChanged={() => {
                 void loadProjects();
+                void loadCategories();
                 bumpDashboard();
               }}
               onNotify={notify}
