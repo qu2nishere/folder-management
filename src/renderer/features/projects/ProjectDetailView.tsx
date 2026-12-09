@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Calendar,
   Check,
+  Copy,
   FileText,
   FolderOpen,
   Layers,
@@ -109,6 +110,27 @@ export function ProjectDetailView({
   const [editingDescription, setEditingDescription] = useState(false);
   const [descriptionDraft, setDescriptionDraft] = useState(project.description ?? '');
   const [savingDescription, setSavingDescription] = useState(false);
+  const [copiedPath, setCopiedPath] = useState(false);
+
+  async function handleCopyRootPath() {
+    if (!project.rootPath) return;
+    try {
+      await navigator.clipboard.writeText(project.rootPath);
+      setCopiedPath(true);
+      onNotify(
+        'success',
+        language === 'en'
+          ? 'Copied root folder path'
+          : 'Đã sao chép đường dẫn thư mục gốc',
+      );
+      window.setTimeout(() => setCopiedPath(false), 1800);
+    } catch {
+      onNotify(
+        'error',
+        language === 'en' ? 'Unable to copy path' : 'Không thể sao chép đường dẫn',
+      );
+    }
+  }
 
   const loadProjectGitStatus = useCallback(async () => {
     if (!project.rootPath) {
@@ -172,79 +194,51 @@ export function ProjectDetailView({
     }`;
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-2xl border border-cozy-sand bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1 space-y-2">
+    <div className="space-y-4">
+      <div className="space-y-3.5 rounded-2xl border border-cozy-sand bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+        {/* Row 1: [Back] [Project Name] [Status]  <--->  [Pin | Edit | Archive | Delete] */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-cozy-forest dark:text-slate-400 dark:hover:text-cozy-cream"
+              title={t('backToProjects')}
+              aria-label={t('backToProjects')}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cozy-sand bg-cozy-cream/70 text-cozy-forest transition hover:border-cozy-sage hover:bg-cozy-sand/50 dark:border-slate-700 dark:bg-slate-950 dark:text-cozy-cream dark:hover:border-cozy-sage/70 dark:hover:bg-slate-800"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{t('backToProjects')}</span>
+              <ArrowLeft className="h-4 w-4" />
             </button>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
               <span
-                className="h-3.5 w-3.5 shrink-0 rounded-full"
+                className="h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-cozy-sand/70 dark:ring-slate-700"
                 style={{ backgroundColor: project.color ?? '#86A789' }}
               />
-              <h1 className="text-xl font-bold text-cozy-forest dark:text-cozy-cream">
+              <h1 className="truncate text-xl font-bold text-cozy-forest dark:text-cozy-cream">
                 {project.name}
               </h1>
-              <ProjectStatusBadge status={project.status} />
-              <GitStatusBadge
-                gitStatus={projectGitStatus}
-                loading={projectGitLoading}
-                hideWhenNotRepo
-                onRefresh={() => void loadProjectGitStatus()}
-              />
             </div>
 
-            {project.rootPath && (
-              <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
-                {t('rootFolderLabel')}: {project.rootPath}
-              </p>
-            )}
-
-            <div className="max-w-md pt-1">
-              <ProgressBar progress={project.progress} />
-            </div>
+            <ProjectStatusBadge status={project.status} />
+            <GitStatusBadge
+              gitStatus={projectGitStatus}
+              loading={projectGitLoading}
+              hideWhenNotRepo
+              onRefresh={() => void loadProjectGitStatus()}
+            />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenRootFolder}
-              disabled={!project.rootPath}
-              title={
-                project.rootPath
-                  ? t('openRootFolder')
-                  : language === 'en'
-                    ? 'No root folder linked to this project'
-                    : 'Chưa gắn thư mục gốc cho dự án này'
-              }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <FolderOpen className="h-4 w-4" />
-              <span>{t('openRootFolder')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setWorkspaceModalOpen(true)}
-              disabled={resources.length === 0 && !project.rootPath}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-cozy-sage/45 bg-cozy-sage/15 px-3.5 py-2 text-xs font-medium text-cozy-forest hover:bg-cozy-sage/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-cozy-sage/35 dark:text-cozy-cream"
-            >
-              <Layers className="h-4 w-4 text-blue-600 dark:text-cozy-sage" />
-              <span>{t('openWorkspace')}</span>
-            </button>
-
+          {/* Segmented action toolbar: Pin | Edit | Archive | Delete */}
+          <div
+            role="toolbar"
+            aria-label={language === 'en' ? 'Project actions' : 'Thanh chức năng dự án'}
+            className="inline-flex shrink-0 items-center divide-x divide-cozy-sand overflow-hidden rounded-xl border border-cozy-sand bg-cozy-cream/60 dark:divide-slate-700 dark:border-slate-700 dark:bg-slate-950/70"
+          >
             <button
               type="button"
               onClick={onTogglePin}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-cozy-sand px-3 py-2 text-xs font-medium text-slate-700 hover:bg-cozy-cream dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              title={project.isPinned ? t('pinned') : t('pin')}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-cozy-sand/50 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               {project.isPinned ? (
                 <>
@@ -262,7 +256,8 @@ export function ProjectDetailView({
             <button
               type="button"
               onClick={onEditProject}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-cozy-sand px-3 py-2 text-xs font-medium text-slate-700 hover:bg-cozy-cream dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              title={t('edit')}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-cozy-sand/50 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <Pencil className="h-3.5 w-3.5" />
               <span>{t('edit')}</span>
@@ -272,7 +267,8 @@ export function ProjectDetailView({
               <button
                 type="button"
                 onClick={onArchiveProject}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-cozy-sand px-3 py-2 text-xs font-medium text-slate-700 hover:bg-cozy-cream dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                title={t('archive')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-cozy-sand/50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Archive className="h-3.5 w-3.5" />
                 <span>{t('archive')}</span>
@@ -282,7 +278,8 @@ export function ProjectDetailView({
             <button
               type="button"
               onClick={onDeleteProject}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/60"
+              title={t('delete')}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/60"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>{t('delete')}</span>
@@ -290,62 +287,138 @@ export function ProjectDetailView({
           </div>
         </div>
 
-        {/* Project Detail Tabs — Description FIRST */}
-        <div className="mt-5 flex flex-wrap gap-2 border-t border-cozy-sand/80 pt-3 dark:border-slate-800">
-          <button
-            type="button"
-            data-testid="project-tab-description"
-            onClick={() => setActiveTab('description')}
-            className={tabClass('description')}
-          >
-            <FileText className="h-3.5 w-3.5" />
-            <span>{t('tabDescription')}</span>
-          </button>
+        {/* Row 2: [ Path bar + Copy icon ]  [ Go to folder ] [ Open Workspace ] */}
+        <div className="flex flex-wrap items-stretch gap-2">
+          <div className="flex min-w-[240px] flex-1 items-center justify-between gap-2 rounded-xl border border-cozy-sand bg-cozy-cream/70 px-3 py-1.5 dark:border-slate-700 dark:bg-slate-950/75">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="shrink-0 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                {t('rootFolderLabel')}:
+              </span>
+              {project.rootPath ? (
+                <code
+                  title={project.rootPath}
+                  className="truncate font-mono text-xs text-cozy-forest dark:text-cozy-cream"
+                >
+                  {project.rootPath}
+                </code>
+              ) : (
+                <span className="truncate text-xs text-slate-400 italic dark:text-slate-500">
+                  {language === 'en'
+                    ? 'No root folder linked yet'
+                    : 'Chưa gắn đường dẫn thư mục gốc'}
+                </span>
+              )}
+            </div>
 
-          <button
-            type="button"
-            data-testid="project-tab-resources"
-            onClick={() => setActiveTab('resources')}
-            className={tabClass('resources')}
-          >
-            {t('tabResources')} ({resources.length})
-          </button>
+            {project.rootPath && (
+              <button
+                type="button"
+                onClick={() => void handleCopyRootPath()}
+                title={t('settingsCopyPath')}
+                aria-label={t('settingsCopyPath')}
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-cozy-sand bg-white text-slate-600 transition hover:border-cozy-sage hover:text-cozy-forest dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-cozy-cream"
+              >
+                {copiedPath ? (
+                  <Check className="h-3.5 w-3.5 text-cozy-sage" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+              </button>
+            )}
+          </div>
 
-          <button
-            type="button"
-            data-testid="project-tab-tasks"
-            onClick={() => setActiveTab('tasks')}
-            className={tabClass('tasks')}
-          >
-            {t('tabTasks')} ({project.progress?.totalValidTasks ?? 0})
-          </button>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenRootFolder}
+              disabled={!project.rootPath}
+              title={
+                project.rootPath
+                  ? t('openRootFolder')
+                  : language === 'en'
+                    ? 'No root folder linked to this project'
+                    : 'Chưa gắn thư mục gốc cho dự án này'
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <FolderOpen className="h-4 w-4" />
+              <span>{t('openRootFolder')}</span>
+            </button>
 
-          <button
-            type="button"
-            data-testid="project-tab-milestones"
-            onClick={() => setActiveTab('milestones')}
-            className={tabClass('milestones')}
-          >
-            {t('tabMilestones')} ({milestones.length})
-          </button>
+            <button
+              type="button"
+              onClick={() => setWorkspaceModalOpen(true)}
+              disabled={resources.length === 0 && !project.rootPath}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-cozy-sage/45 bg-cozy-sage/15 px-3 py-2 text-xs font-medium text-cozy-forest transition hover:bg-cozy-sage/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-cozy-sage/35 dark:text-cozy-cream"
+            >
+              <Layers className="h-4 w-4 text-blue-600 dark:text-cozy-sage" />
+              <span>{t('openWorkspace')}</span>
+            </button>
+          </div>
+        </div>
 
-          <button
-            type="button"
-            data-testid="project-tab-notes"
-            onClick={() => setActiveTab('notes')}
-            className={tabClass('notes')}
-          >
-            {t('tabNotes')} ({notes.length})
-          </button>
+        {/* Row 3: Full-width Tab Bar + Compact Progress on the right */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cozy-sand/80 pt-3 dark:border-slate-800">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              data-testid="project-tab-description"
+              onClick={() => setActiveTab('description')}
+              className={tabClass('description')}
+            >
+              <FileText className="h-3.5 w-3.5" />
+              <span>{t('tabDescription')}</span>
+            </button>
 
-          <button
-            type="button"
-            data-testid="project-tab-overview"
-            onClick={() => setActiveTab('overview')}
-            className={tabClass('overview')}
-          >
-            {t('tabInfo')}
-          </button>
+            <button
+              type="button"
+              data-testid="project-tab-resources"
+              onClick={() => setActiveTab('resources')}
+              className={tabClass('resources')}
+            >
+              {t('tabResources')} ({resources.length})
+            </button>
+
+            <button
+              type="button"
+              data-testid="project-tab-tasks"
+              onClick={() => setActiveTab('tasks')}
+              className={tabClass('tasks')}
+            >
+              {t('tabTasks')} ({project.progress?.totalValidTasks ?? 0})
+            </button>
+
+            <button
+              type="button"
+              data-testid="project-tab-milestones"
+              onClick={() => setActiveTab('milestones')}
+              className={tabClass('milestones')}
+            >
+              {t('tabMilestones')} ({milestones.length})
+            </button>
+
+            <button
+              type="button"
+              data-testid="project-tab-notes"
+              onClick={() => setActiveTab('notes')}
+              className={tabClass('notes')}
+            >
+              {t('tabNotes')} ({notes.length})
+            </button>
+
+            <button
+              type="button"
+              data-testid="project-tab-overview"
+              onClick={() => setActiveTab('overview')}
+              className={tabClass('overview')}
+            >
+              {t('tabInfo')}
+            </button>
+          </div>
+
+          <div className="w-full max-w-[220px] shrink-0">
+            <ProgressBar progress={project.progress} compact />
+          </div>
         </div>
       </div>
 
