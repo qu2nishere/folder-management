@@ -42,13 +42,13 @@ export function Modal({
       }}
     >
       <div
-        className={`w-full ${maxWidthClass} rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900`}
+        className={`flex max-h-[90vh] w-full flex-col ${maxWidthClass} rounded-2xl border border-cozy-sand bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-cozy-sand px-6 py-4 dark:border-slate-800">
           <div>
             <h2
               id="modal-title"
-              className="text-base font-semibold text-slate-900 dark:text-slate-100"
+              className="text-base font-semibold text-cozy-forest dark:text-cozy-cream"
             >
               {title}
             </h2>
@@ -62,12 +62,12 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Đóng hộp thoại"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="rounded-lg p-1 text-slate-400 hover:bg-cozy-sand/50 hover:text-cozy-forest dark:hover:bg-slate-800 dark:hover:text-cozy-cream"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="overflow-y-auto p-6">{children}</div>
       </div>
     </div>
   );
