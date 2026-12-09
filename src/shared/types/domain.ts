@@ -8,6 +8,34 @@ export const PROJECT_STATUSES = [
 
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
+export const TASK_STATUSES = [
+  'TODO',
+  'IN_PROGRESS',
+  'BLOCKED',
+  'DONE',
+  'CANCELLED',
+] as const;
+
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+
+export const TASK_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const;
+
+export type TaskPriority = (typeof TASK_PRIORITIES)[number];
+
+export const MILESTONE_STATUSES = ['PLANNED', 'IN_PROGRESS', 'COMPLETED'] as const;
+
+export type MilestoneStatus = (typeof MILESTONE_STATUSES)[number];
+
+export const TASK_VIEWS = [
+  'ALL',
+  'TODAY',
+  'UPCOMING',
+  'OVERDUE',
+  'COMPLETED',
+] as const;
+
+export type TaskView = (typeof TASK_VIEWS)[number];
+
 export const RESOURCE_TYPES = [
   'FOLDER',
   'FILE',
@@ -27,6 +55,13 @@ export const RESOURCE_AVAILABILITIES = [
 
 export type ResourceAvailability = (typeof RESOURCE_AVAILABILITIES)[number];
 
+export interface ProgressSummary {
+  doneTasks: number;
+  totalValidTasks: number;
+  percent: number;
+  hasTasks: boolean;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -41,6 +76,7 @@ export interface Project {
   updatedAt: string;
   deletedAt: string | null;
   resourceCount?: number;
+  progress?: ProgressSummary;
 }
 
 export interface Resource {
@@ -57,4 +93,48 @@ export interface Resource {
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
+}
+
+export interface Milestone {
+  id: string;
+  projectId: string;
+  name: string;
+  description: string | null;
+  status: MilestoneStatus;
+  dueDate: string | null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  progress?: ProgressSummary;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  color: string | null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  taskCount?: number;
+}
+
+export interface Task {
+  id: string;
+  projectId: string | null;
+  milestoneId: string | null;
+  categoryId: string | null;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  priority: TaskPriority;
+  dueDate: string | null;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  resourceCount?: number;
+}
+
+export interface TaskDetail extends Task {
+  resources: Resource[];
 }

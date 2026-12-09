@@ -1,14 +1,31 @@
 import type {
   CheckResourceInput,
+  CreateCategoryInput,
+  CreateMilestoneInput,
   CreateProjectInput,
   CreateResourceInput,
+  CreateTaskInput,
+  MilestoneListFilterInput,
   PickResourceInput,
   ProjectListFilterInput,
   ResourceListFilterInput,
+  TaskListFilterInput,
+  TaskResourceLinkInput,
+  UpdateCategoryInput,
+  UpdateMilestoneInput,
   UpdateProjectInput,
   UpdateResourceInput,
+  UpdateTaskInput,
 } from '../schemas';
-import type { Project, Resource, ResourceAvailability } from '../types';
+import type {
+  Category,
+  Milestone,
+  Project,
+  Resource,
+  ResourceAvailability,
+  Task,
+  TaskDetail,
+} from '../types';
 
 export type ApiErrorCode =
   | 'VALIDATION_ERROR'
@@ -46,6 +63,21 @@ export const IPC_CHANNELS = {
   RESOURCES_OPEN: 'resources:open',
   RESOURCES_REVEAL: 'resources:reveal',
   RESOURCES_CHECK: 'resources:check',
+  RESOURCES_ATTACH_TO_TASK: 'resources:attachToTask',
+  RESOURCES_DETACH_FROM_TASK: 'resources:detachFromTask',
+  TASKS_LIST: 'tasks:list',
+  TASKS_GET: 'tasks:get',
+  TASKS_CREATE: 'tasks:create',
+  TASKS_UPDATE: 'tasks:update',
+  TASKS_DELETE: 'tasks:delete',
+  MILESTONES_LIST: 'milestones:list',
+  MILESTONES_CREATE: 'milestones:create',
+  MILESTONES_UPDATE: 'milestones:update',
+  MILESTONES_DELETE: 'milestones:delete',
+  CATEGORIES_LIST: 'categories:list',
+  CATEGORIES_CREATE: 'categories:create',
+  CATEGORIES_UPDATE: 'categories:update',
+  CATEGORIES_DELETE: 'categories:delete',
 } as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS];
@@ -85,5 +117,26 @@ export interface ProjectHubApi {
     open(id: string): Promise<ApiResult<ResourceOpenResult>>;
     reveal(id: string): Promise<ApiResult<ResourceOpenResult>>;
     check(input: CheckResourceInput): Promise<ApiResult<ResourceCheckResult[]>>;
+    attachToTask(input: TaskResourceLinkInput): Promise<ApiResult<TaskDetail>>;
+    detachFromTask(input: TaskResourceLinkInput): Promise<ApiResult<TaskDetail>>;
+  };
+  tasks: {
+    list(filter?: TaskListFilterInput): Promise<ApiResult<Task[]>>;
+    get(id: string): Promise<ApiResult<TaskDetail>>;
+    create(input: CreateTaskInput): Promise<ApiResult<TaskDetail>>;
+    update(input: UpdateTaskInput): Promise<ApiResult<TaskDetail>>;
+    delete(id: string): Promise<ApiResult<{ id: string }>>;
+  };
+  milestones: {
+    list(filter: MilestoneListFilterInput): Promise<ApiResult<Milestone[]>>;
+    create(input: CreateMilestoneInput): Promise<ApiResult<Milestone>>;
+    update(input: UpdateMilestoneInput): Promise<ApiResult<Milestone>>;
+    delete(id: string): Promise<ApiResult<{ id: string }>>;
+  };
+  categories: {
+    list(): Promise<ApiResult<Category[]>>;
+    create(input: CreateCategoryInput): Promise<ApiResult<Category>>;
+    update(input: UpdateCategoryInput): Promise<ApiResult<Category>>;
+    delete(id: string): Promise<ApiResult<{ id: string }>>;
   };
 }
