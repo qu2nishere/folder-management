@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { TASK_PRIORITIES, TASK_STATUSES, TASK_VIEWS } from '../types/domain';
 import {
   optionalIsoDateField,
-  optionalTextField,
+  optionalMarkdownField,
   optionalUuidField,
 } from './common';
 import { isValidIsoDate } from './project.schema';
@@ -45,7 +45,7 @@ export const createTaskSchema = z.object({
     .trim()
     .min(1, 'Tiêu đề công việc không được để trống')
     .max(200, 'Tiêu đề công việc tối đa 200 ký tự'),
-  description: optionalTextField(3000),
+  description: optionalMarkdownField(50000),
   projectId: optionalUuidField('Project ID'),
   milestoneId: optionalUuidField('Milestone ID'),
   categoryId: optionalUuidField('Category ID'),
@@ -66,7 +66,7 @@ export const updateTaskSchema = z.object({
     .min(1, 'Tiêu đề công việc không được để trống')
     .max(200, 'Tiêu đề công việc tối đa 200 ký tự')
     .optional(),
-  description: optionalTextField(3000),
+  description: optionalMarkdownField(50000),
   projectId: optionalUuidField('Project ID'),
   milestoneId: optionalUuidField('Milestone ID'),
   categoryId: optionalUuidField('Category ID'),

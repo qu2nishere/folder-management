@@ -1,18 +1,8 @@
 import { z } from 'zod';
 import { PROJECT_STATUSES } from '../types/domain';
+import { isValidIsoDate, optionalMarkdownField } from './common';
 
-const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
-
-export function isValidIsoDate(value: string): boolean {
-  if (!ISO_DATE_REGEX.test(value)) return false;
-  const [year, month, day] = value.split('-').map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return (
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 &&
-    date.getUTCDate() === day
-  );
-}
+export { isValidIsoDate };
 
 const optionalIsoDateSchema = z
   .string()
@@ -57,7 +47,7 @@ export const createProjectSchema = z
       .trim()
       .min(1, 'Tên dự án không được để trống')
       .max(120, 'Tên dự án tối đa 120 ký tự'),
-    description: optionalTextSchema(2000),
+    description: optionalMarkdownField(50000),
     status: projectStatusSchema.optional().default('PLANNED'),
     rootPath: optionalTextSchema(1000),
     color: optionalTextSchema(32),
@@ -87,7 +77,7 @@ export const updateProjectSchema = z
       .min(1, 'Tên dự án không được để trống')
       .max(120, 'Tên dự án tối đa 120 ký tự')
       .optional(),
-    description: optionalTextSchema(2000),
+    description: optionalMarkdownField(50000),
     status: projectStatusSchema.optional(),
     rootPath: optionalTextSchema(1000),
     color: optionalTextSchema(32),

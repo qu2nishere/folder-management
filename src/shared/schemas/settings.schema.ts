@@ -1,10 +1,12 @@
 import { z } from 'zod';
-import { THEME_PREFERENCES } from '../types/domain';
+import { APP_LANGUAGES, THEME_PREFERENCES } from '../types/domain';
 
 export const themePreferenceSchema = z.enum(THEME_PREFERENCES);
+export const appLanguageSchema = z.enum(APP_LANGUAGES);
 
 export const updateSettingsSchema = z.object({
   theme: themePreferenceSchema.optional(),
+  language: appLanguageSchema.optional(),
   globalShortcut: z.string().trim().max(80).optional(),
   globalShortcutEnabled: z.boolean().optional(),
 });

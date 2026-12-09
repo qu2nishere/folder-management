@@ -207,6 +207,10 @@ export const THEME_PREFERENCES = ['light', 'dark', 'system'] as const;
 
 export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 
+export const APP_LANGUAGES = ['vi', 'en'] as const;
+
+export type AppLanguage = (typeof APP_LANGUAGES)[number];
+
 export type GlobalShortcutStatus =
   | 'REGISTERED'
   | 'DISABLED'
@@ -215,6 +219,7 @@ export type GlobalShortcutStatus =
 
 export interface AppSettings {
   theme: ThemePreference;
+  language: AppLanguage;
   dataDir: string;
   dbPath: string;
   appVersion: string;

@@ -13,7 +13,9 @@ import {
 } from '@shared/domain';
 import { updateSettingsSchema, type UpdateSettingsInput } from '@shared/schemas';
 import {
+  APP_LANGUAGES,
   THEME_PREFERENCES,
+  type AppLanguage,
   type AppSettings,
   type GlobalShortcutStatus,
   type ThemePreference,
@@ -21,6 +23,7 @@ import {
 
 export const SETTING_KEYS = {
   THEME: 'theme',
+  LANGUAGE: 'language',
   LAST_BACKUP_AT: 'last_backup_at',
   GLOBAL_SHORTCUT: 'global_shortcut',
   GLOBAL_SHORTCUT_ENABLED: 'global_shortcut_enabled',
@@ -88,6 +91,12 @@ export class SettingsService {
         ? (rawTheme as ThemePreference)
         : 'light';
 
+    const rawLang = this.settingsRepo.get(SETTING_KEYS.LANGUAGE);
+    const language: AppLanguage =
+      rawLang && (APP_LANGUAGES as readonly string[]).includes(rawLang)
+        ? (rawLang as AppLanguage)
+        : 'vi';
+
     const lastBackupAt = this.settingsRepo.get(SETTING_KEYS.LAST_BACKUP_AT);
     const { globalShortcut, globalShortcutEnabled } = this.readShortcutConfig();
 
@@ -98,6 +107,7 @@ export class SettingsService {
 
     return {
       theme,
+      language,
       dataDir,
       dbPath: this.config.dbPath,
       appVersion: this.config.appVersion,
@@ -114,6 +124,10 @@ export class SettingsService {
 
     if (input.theme !== undefined) {
       this.settingsRepo.set(SETTING_KEYS.THEME, input.theme, now);
+    }
+
+    if (input.language !== undefined) {
+      this.settingsRepo.set(SETTING_KEYS.LANGUAGE, input.language, now);
     }
 
     if (
