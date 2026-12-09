@@ -35,6 +35,10 @@ import {
   TaskService,
 } from '@main/services';
 
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.projecthub.desktop');
+}
+
 if (process.env.PROJECT_HUB_USER_DATA) {
   app.setPath('userData', process.env.PROJECT_HUB_USER_DATA);
 }

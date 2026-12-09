@@ -31,6 +31,18 @@
 
 ## Nhật ký phiên làm việc
 
+### 09/12/2026 (Phiên 11) — Đóng gói lại bộ cài Windows `.exe` & Tích hợp tìm kiếm Taskbar Windows
+- **Nhánh**: `build/windows-exe-taskbar-search`
+- **Đã làm**:
+  - Bổ sung `app.setAppUserModelId('com.projecthub.desktop')` trong `src/main/index.ts` (khớp `appId` trong `electron-builder.yml`) để Windows Taskbar, Start Menu và thanh tìm kiếm nhận diện chuẩn ứng dụng **Project Hub**.
+  - Đóng gói lại bản cài đặt mới nhất `release/Project-Hub-Setup-0.1.0.exe` (chứa toàn bộ Phase 0 → Phase 6, Cozy RPG, Rich Text, i18n và UI góc vuông mới nhất).
+  - Cài đặt ứng dụng trên máy Windows và xác minh shortcut Start Menu + `Get-StartApps` để tìm nhanh từ thanh tìm kiếm Taskbar.
+- **Test results**:
+  - `npm run typecheck`: **PASS** (0 errors)
+  - `npm run test:unit`: **PASS** (38/38)
+  - `npm run test:integration`: **PASS** (14/14)
+  - `npm run dist:win`: **PASS** (`release/Project-Hub-Setup-0.1.0.exe`)
+
 ### 09/12/2026 (Phiên 10) — Tinh chỉnh giao diện toàn ứng dụng (Impeccable UI Polish, giữ nguyên Cozy Workspace + RPG Theme)
 - **Kế hoạch**: [docs/plan/2026-12-09/ui-polish-cozy-workspace.md](./plan/2026-12-09/ui-polish-cozy-workspace.md)
 - **Nhánh**: `feat/ui-polish-cozy-workspace`
