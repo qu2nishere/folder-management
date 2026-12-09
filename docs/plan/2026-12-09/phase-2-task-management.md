@@ -1,7 +1,7 @@
 # Plan 02 — Phase 2: Task Management, Milestones, Categories & Task Context
 
 > **Ngày lập**: 2026-12-09  
-> **Trạng thái**: In Progress  
+> **Trạng thái**: Completed — xem báo cáo kết quả tại [progress-phase-2.md](./progress-phase-2.md)  
 > **Tham chiếu**: [PROJECT_HUB_PDD_v0.1.md](../../../PROJECT_HUB_PDD_v0.1.md) (Mục 5.2, 5.3, 8, 9, 10, 13, 14, 15) | [DECISIONS.md](../../DECISIONS.md) | [Phase 0–1 Progress](./progress.md)  
 > **Nhánh Git dự kiến**:
 > - `feat/phase2-tasks-db-contracts` (Bước 1–2)
@@ -226,12 +226,12 @@ Mọi kênh tiếp tục đi qua `registerSecureHandler` (xác thực sender + Z
 
 ## 7. Tiêu chí hoàn thành (Definition of Done)
 
-- [ ] Migration `002_tasks_milestones_categories.sql` chạy sạch trên cả DB mới lẫn DB đã có dữ liệu từ Phase 0–1 (không mất dữ liệu cũ).
-- [ ] Tạo, sửa, đổi trạng thái, xóa được cả **Task gắn Project** và **Task độc lập**.
-- [ ] Quản lý đầy đủ **Milestones** theo project và **Categories** (tạo/sửa/xóa, chặn trùng tên).
-- [ ] Gắn/gỡ nhiều Resource vào Task (**Task Context**) và mở/reveal resource trực tiếp từ Task; chặn tuyệt đối gắn chéo project.
-- [ ] Bộ lọc **Today / Upcoming / Overdue / Completed** chính xác (task không deadline không bị tính overdue; task `DONE`/`CANCELLED` không tính today/overdue).
-- [ ] Thanh tiến độ của **Project** và **Milestone** tính chính xác theo `DONE / (tổng task != CANCELLED) × 100`, hiển thị nhãn `"Chưa có task"` khi không có task hợp lệ và không tự đổi trạng thái Project khi đạt 100%.
-- [ ] `completed_at` tự động cập nhật khi `DONE` và xóa khi mở lại task.
-- [ ] Xóa Milestone/Category chỉ `SET NULL` trên task; xóa Project/Task không bao giờ xóa file thật trên đĩa.
-- [ ] `npm run typecheck`, `npm run build`, `npm run test:unit`, `npm run test:integration` và `npm run test:e2e` đều pass 100%.
+- [x] Migration `002_tasks_milestones_categories.sql` chạy sạch trên cả DB mới lẫn DB đã có dữ liệu từ Phase 0–1 (không mất dữ liệu cũ).
+- [x] Tạo, sửa, đổi trạng thái, xóa được cả **Task gắn Project** và **Task độc lập**.
+- [x] Quản lý đầy đủ **Milestones** theo project và **Categories** (tạo/sửa/xóa, chặn trùng tên).
+- [x] Gắn/gỡ nhiều Resource vào Task (**Task Context**) và mở/reveal resource trực tiếp từ Task; chặn tuyệt đối gắn chéo project.
+- [x] Bộ lọc **Today / Upcoming / Overdue / Completed** chính xác (task không deadline không bị tính overdue; task `DONE`/`CANCELLED` không tính today/overdue).
+- [x] Thanh tiến độ của **Project** và **Milestone** tính chính xác theo `DONE / (tổng task != CANCELLED) × 100`, hiển thị nhãn `"Chưa có task"` khi không có task hợp lệ và không tự đổi trạng thái Project khi đạt 100%.
+- [x] `completed_at` tự động cập nhật khi `DONE` và xóa khi mở lại task.
+- [x] Xóa Milestone/Category chỉ `SET NULL` trên task; xóa Project/Task không bao giờ xóa file thật trên đĩa.
+- [x] `npm run typecheck`, `npm run build`, `npm run test:unit`, `npm run test:integration` và `npm run test:e2e` đều pass 100%.
