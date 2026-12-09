@@ -2,6 +2,98 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Cozy Workspace + RPG Palette
+ * Cream:  #F5F1E8
+ * Sand:   #DCD5C6
+ * Sage:   #86A789
+ * Gold:   #C49A6C
+ * Forest: #303B35
+ */
+@theme {
+  --color-cozy-cream: #F5F1E8;
+  --color-cozy-paper: #FBF8F1;
+  --color-cozy-sand: #DCD5C6;
+  --color-cozy-sage: #86A789;
+  --color-cozy-gold: #C49A6C;
+  --color-cozy-forest: #303B35;
+
+  /* Soft warm ivory for cards & crisp button labels */
+  --color-white: #FCF9F2;
+
+  /* Harmonize neutral scale to Cream -> Sand -> Forest */
+  --color-slate-50: #F5F1E8;
+  --color-slate-100: #ECE6D8;
+  --color-slate-200: #DCD5C6;
+  --color-slate-300: #C8BFAE;
+  --color-slate-400: #8D948A;
+  --color-slate-500: #667169;
+  --color-slate-600: #4C5850;
+  --color-slate-700: #3B4740;
+  --color-slate-800: #303B35;
+  --color-slate-900: #26302B;
+  --color-slate-950: #1D2520;
+
+  /* Harmonize primary accent scale to Sage (#86A789) */
+  --color-blue-50: #EFF5EF;
+  --color-blue-100: #DDEADF;
+  --color-blue-200: #BED5C1;
+  --color-blue-300: #9FC0A2;
+  --color-blue-400: #86A789;
+  --color-blue-500: #6F9373;
+  --color-blue-600: #5A7E5E;
+  --color-blue-700: #49694D;
+  --color-blue-800: #3B553E;
+  --color-blue-900: #2F4432;
+  --color-blue-950: #213023;
+
+  /* Harmonize sky accent to soft misty sage */
+  --color-sky-50: #F0F5F2;
+  --color-sky-100: #DFEAE4;
+  --color-sky-200: #C2D7CC;
+  --color-sky-300: #A0C0B0;
+  --color-sky-400: #86A789;
+  --color-sky-500: #6A8E7A;
+  --color-sky-600: #557765;
+  --color-sky-700: #446152;
+  --color-sky-800: #364E42;
+  --color-sky-900: #2A3D34;
+  --color-sky-950: #1D2B24;
+
+  /* Harmonize amber/gold scale to RPG Gold (#C49A6C) */
+  --color-amber-50: #FAF5EC;
+  --color-amber-100: #F3E6D3;
+  --color-amber-200: #E5CEAD;
+  --color-amber-300: #D5B388;
+  --color-amber-400: #C49A6C;
+  --color-amber-500: #B38654;
+  --color-amber-600: #996E40;
+  --color-amber-700: #7D5832;
+  --color-amber-800: #644628;
+  --color-amber-900: #4D351E;
+  --color-amber-950: #332213;
+
+  /* Harmonize emerald to rich botanical sage-green */
+  --color-emerald-50: #EEF6F0;
+  --color-emerald-100: #D9EBDD;
+  --color-emerald-200: #B8D9BF;
+  --color-emerald-300: #94C39E;
+  --color-emerald-400: #86A789;
+  --color-emerald-500: #668F6B;
+  --color-emerald-600: #517956;
+  --color-emerald-700: #416346;
+  --color-emerald-800: #345038;
+  --color-emerald-900: #293F2D;
+  --color-emerald-950: #1B2B1E;
+}
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
 @layer base {
   html,
   body,
@@ -12,5 +104,42 @@
 
   body {
     font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #F5F1E8;
+    color: #303B35;
+  }
+
+  .dark body,
+  body.dark {
+    background-color: #1D2520;
+    color: #F5F1E8;
+  }
+
+  /* Cozy warm scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: #DCD5C6;
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: #C49A6C;
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    background-color: #3B4740;
+  }
+
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background-color: #86A789;
   }
 }
