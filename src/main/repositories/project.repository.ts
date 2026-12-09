@@ -1,4 +1,4 @@
-import type Database from 'better-sqlite3';
+import { resolveDb, type DatabaseSource } from '@main/database';
 import { calculateProgressFromCounts } from '@shared/domain';
 import type { ProjectListFilter } from '@shared/schemas';
 import type { Project, ProjectStatus } from '@shared/types';
@@ -79,7 +79,11 @@ const SORT_COLUMN_MAP: Record<NonNullable<ProjectListFilter['sortBy']>, string> 
 };
 
 export class ProjectRepository {
-  constructor(private readonly db: Database.Database) {}
+  constructor(private readonly dbSource: DatabaseSource) {}
+
+  private get db() {
+    return resolveDb(this.dbSource);
+  }
 
   list(filter: ProjectListFilter = {}): Project[] {
     const conditions: string[] = ['p.deleted_at IS NULL'];

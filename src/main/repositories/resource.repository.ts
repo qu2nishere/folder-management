@@ -1,4 +1,4 @@
-import type Database from 'better-sqlite3';
+import { resolveDb, type DatabaseSource } from '@main/database';
 import type { ResourceListFilterInput } from '@shared/schemas';
 import type { Resource, ResourceAvailability, ResourceType } from '@shared/types';
 
@@ -63,7 +63,11 @@ export interface UpdateResourceRecord {
 }
 
 export class ResourceRepository {
-  constructor(private readonly db: Database.Database) {}
+  constructor(private readonly dbSource: DatabaseSource) {}
+
+  private get db() {
+    return resolveDb(this.dbSource);
+  }
 
   list(filter: ResourceListFilterInput = {}): Resource[] {
     const conditions: string[] = ['deleted_at IS NULL'];

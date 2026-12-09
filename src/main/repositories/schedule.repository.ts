@@ -1,4 +1,4 @@
-import type Database from 'better-sqlite3';
+import { resolveDb, type DatabaseSource } from '@main/database';
 import type { ScheduleListFilter } from '@shared/schemas';
 import type { Schedule } from '@shared/types';
 
@@ -49,7 +49,11 @@ export interface UpdateScheduleRecord {
 }
 
 export class ScheduleRepository {
-  constructor(private readonly db: Database.Database) {}
+  constructor(private readonly dbSource: DatabaseSource) {}
+
+  private get db() {
+    return resolveDb(this.dbSource);
+  }
 
   list(filter: ScheduleListFilter = {}): Schedule[] {
     const conditions: string[] = ['deleted_at IS NULL'];

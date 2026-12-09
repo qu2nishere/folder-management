@@ -1,4 +1,4 @@
-import type Database from 'better-sqlite3';
+import { resolveDb, type DatabaseSource } from '@main/database';
 import type { TaskListFilter } from '@shared/schemas';
 import type {
   Resource,
@@ -111,7 +111,11 @@ const PRIORITY_RANK_SQL =
   "CASE t.priority WHEN 'URGENT' THEN 4 WHEN 'HIGH' THEN 3 WHEN 'MEDIUM' THEN 2 ELSE 1 END";
 
 export class TaskRepository {
-  constructor(private readonly db: Database.Database) {}
+  constructor(private readonly dbSource: DatabaseSource) {}
+
+  private get db() {
+    return resolveDb(this.dbSource);
+  }
 
   list(filter: TaskListFilter, localTodayIso: string): Task[] {
     const conditions: string[] = ['t.deleted_at IS NULL'];

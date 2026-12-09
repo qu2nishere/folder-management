@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type Database from 'better-sqlite3';
+import { resolveDb, type DatabaseSource } from '@main/database';
 import type {
   CategoryRepository,
   MilestoneRepository,
@@ -24,13 +24,17 @@ import type { Task, TaskDetail } from '@shared/types';
 
 export class TaskService {
   constructor(
-    private readonly db: Database.Database,
+    private readonly dbSource: DatabaseSource,
     private readonly taskRepo: TaskRepository,
     private readonly projectRepo: ProjectRepository,
     private readonly milestoneRepo: MilestoneRepository,
     private readonly categoryRepo: CategoryRepository,
     private readonly resourceRepo: ResourceRepository,
   ) {}
+
+  private get db() {
+    return resolveDb(this.dbSource);
+  }
 
   list(rawFilter?: TaskListFilterInput): Task[] {
     const filter = taskListFilterSchema.parse(rawFilter);

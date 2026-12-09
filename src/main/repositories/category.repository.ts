@@ -1,4 +1,4 @@
-import type Database from 'better-sqlite3';
+import { resolveDb, type DatabaseSource } from '@main/database';
 import type { Category } from '@shared/types';
 
 interface CategoryRow {
@@ -38,7 +38,11 @@ export interface UpdateCategoryRecord {
 }
 
 export class CategoryRepository {
-  constructor(private readonly db: Database.Database) {}
+  constructor(private readonly dbSource: DatabaseSource) {}
+
+  private get db() {
+    return resolveDb(this.dbSource);
+  }
 
   list(): Category[] {
     const rows = this.db

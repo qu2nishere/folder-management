@@ -1,4 +1,4 @@
-import type Database from 'better-sqlite3';
+import { resolveDb, type DatabaseSource } from '@main/database';
 import { calculateProgressFromCounts } from '@shared/domain';
 import type { Milestone, MilestoneStatus } from '@shared/types';
 
@@ -56,7 +56,11 @@ export interface UpdateMilestoneRecord {
 }
 
 export class MilestoneRepository {
-  constructor(private readonly db: Database.Database) {}
+  constructor(private readonly dbSource: DatabaseSource) {}
+
+  private get db() {
+    return resolveDb(this.dbSource);
+  }
 
   listAll(): Milestone[] {
     const rows = this.db
