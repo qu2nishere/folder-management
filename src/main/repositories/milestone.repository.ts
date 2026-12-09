@@ -58,6 +58,33 @@ export interface UpdateMilestoneRecord {
 export class MilestoneRepository {
   constructor(private readonly db: Database.Database) {}
 
+  listAll(): Milestone[] {
+    const rows = this.db
+      .prepare(
+        `
+        SELECT
+          m.*,
+          (
+            SELECT COUNT(*)
+            FROM tasks t
+            WHERE t.milestone_id = m.id AND t.deleted_at IS NULL AND t.status = 'DONE'
+          ) AS done_tasks,
+          (
+            SELECT COUNT(*)
+            FROM tasks t
+            WHERE t.milestone_id = m.id AND t.deleted_at IS NULL AND t.status != 'CANCELLED'
+          ) AS total_valid_tasks
+        FROM milestones m
+        INNER JOIN projects p ON p.id = m.project_id
+        WHERE m.deleted_at IS NULL AND p.deleted_at IS NULL AND p.status != 'ARCHIVED'
+        ORDER BY COALESCE(m.due_date, '9999-12-31') ASC, m.created_at ASC
+      `,
+      )
+      .all() as MilestoneRow[];
+
+    return rows.map(mapMilestoneRow);
+  }
+
   listByProject(projectId: string): Milestone[] {
     const rows = this.db
       .prepare(
