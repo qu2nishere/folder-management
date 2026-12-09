@@ -1,7 +1,7 @@
 # Plan 03 — Phase 3: Dashboard, Calendar, Schedules & Project Notes
 
 > **Ngày lập**: 2026-12-09  
-> **Trạng thái**: In Progress  
+> **Trạng thái**: Completed — xem báo cáo kết quả tại [progress-phase-3.md](./progress-phase-3.md)  
 > **Tham chiếu**: [PROJECT_HUB_PDD_v0.1.md](../../../PROJECT_HUB_PDD_v0.1.md) (Mục 5.1, 5.2, 5.5, 6, 8, 9, 10, 12, 13, 14, 15) | [DECISIONS.md](../../DECISIONS.md) | [Phase 2 Progress](./progress-phase-2.md)  
 > **Nhánh Git dự kiến**:
 > - `feat/phase3-dashboard-calendar-notes` (chia atomic commits theo từng lớp: `shared`, `db`, `services`, `ipc`, `renderer/notes`, `renderer/calendar`, `renderer/dashboard`, `tests`, `docs`)
@@ -186,10 +186,10 @@ Tạo `src/shared/domain/calendar.ts` (không import Node/Electron, kiểm thử
 
 ## 7. Tiêu chí hoàn thành (Definition of Done)
 
-- [ ] Migration `003_notes_schedules.sql` chạy mượt trên cả DB mới lẫn DB có sẵn dữ liệu Phase 0–2.
-- [ ] Tạo, sửa, tìm kiếm, xóa Ghi chú (Notes) trong tab Ghi chú của Project Detail; xóa Project cascade sạch notes.
-- [ ] Tạo, sửa, xóa Lịch cá nhân (Schedules) có giờ (`start_at`/`end_at` lưu UTC, hiển thị giờ địa phương, chặn `end_at <= start_at`).
-- [ ] Calendar Month View hiển thị chính xác cả Task deadline, Milestone deadline và Schedule cá nhân mà không tạo bản sao Schedule cho mỗi Task; click mở đúng nguồn.
-- [ ] Dashboard hiển thị đúng 4 KPI cards (Active projects, Today, Overdue, Completed), dự án gần đây kèm progress, Quick Access tài nguyên mở được 1 click, task hôm nay/quá hạn tick xong được ngay và đồng bộ số liệu lập tức.
-- [ ] Click các KPI card trên Dashboard điều hướng đúng đến màn hình Projects/Tasks với bộ lọc tương ứng đã được áp dụng.
-- [ ] `npm run typecheck`, `npm run build`, `npm run test:unit`, `npm run test:integration` và toàn bộ 3 bộ `npm run test:e2e` đều pass 100%.
+- [x] Migration `003_notes_schedules.sql` chạy mượt trên cả DB mới lẫn DB có sẵn dữ liệu Phase 0–2.
+- [x] Tạo, sửa, tìm kiếm, xóa Ghi chú (Notes) trong tab Ghi chú của Project Detail; xóa Project cascade sạch notes.
+- [x] Tạo, sửa, xóa Lịch cá nhân (Schedules) có giờ (`start_at`/`end_at` lưu UTC, hiển thị giờ địa phương, chặn `end_at <= start_at`).
+- [x] Calendar Month View hiển thị chính xác cả Task deadline, Milestone deadline và Schedule cá nhân mà không tạo bản sao Schedule cho mỗi Task; click mở đúng nguồn.
+- [x] Dashboard hiển thị đúng 4 KPI cards (Active projects, Today, Overdue, Completed), dự án gần đây kèm progress, Quick Access tài nguyên mở được 1 click, task hôm nay/quá hạn tick xong được ngay và đồng bộ số liệu lập tức.
+- [x] Click các KPI card trên Dashboard điều hướng đúng đến màn hình Projects/Tasks với bộ lọc tương ứng đã được áp dụng.
+- [x] `npm run typecheck`, `npm run build`, `npm run test:unit`, `npm run test:integration` và toàn bộ 3 bộ `npm run test:e2e` đều pass 100%.

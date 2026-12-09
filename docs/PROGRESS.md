@@ -12,6 +12,7 @@
 - [x] Khởi tạo repository, `package.json` và môi trường phát triển.
 - [x] Triển khai **Phase 0 (Foundation)** và **Phase 1 (Project & Resource vertical slice)**.
 - [x] Triển khai **Phase 2 (Task Management, Milestones, Categories & Task Context)**.
+- [x] Triển khai **Phase 3 (Dashboard, Calendar, Schedules & Project Notes)**.
 
 ## Roadmap theo Phase
 
@@ -20,12 +21,30 @@
 | **Phase 0 — Foundation** | Scaffold Electron/React/TS/Vite/Tailwind, SQLite + migrations (UUID), IPC an toàn, layout chính | App chạy, DB tồn tại sau restart, IPC chặn sender/payload sai | **Hoàn thành** |
 | **Phase 1 — Project & Resource** | Project CRUD, root folder, Resource CRUD, file/folder picker, open/reveal/check/relink | Tạo project và mở folder/file; xử lý missing path & relink; không xóa file gốc | **Hoàn thành (chờ smoke test thủ công Explorer thật)** |
 | **Phase 2 — Task Management** | Task CRUD, category, priority, deadline, Task Context, milestone, progress | Lọc Today/Upcoming/Overdue đúng, progress chính xác, ràng buộc cùng project | **Hoàn thành** |
-| **Phase 3 — Dashboard & Calendar** | Dashboard summary, Today/Overdue, Calendar month view, schedules, notes | Dữ liệu đồng nhất giữa Dashboard, Projects, Tasks, Calendar | Chưa bắt đầu |
+| **Phase 3 — Dashboard & Calendar** | Dashboard summary, Today/Overdue, Calendar month view, schedules, notes | Dữ liệu đồng nhất giữa Dashboard, Projects, Tasks, Calendar | **Hoàn thành** |
 | **Phase 4 — MVP Release** | Backup/restore an toàn, light/dark theme, unit/integration/E2E tests, Windows installer | Cài và chạy trên Windows sạch, không mất dữ liệu | Chưa bắt đầu |
 | **Phase 5 — Productivity** | Kanban, Quick Access (command palette), global shortcut, workspace launcher | Mở nhanh tài nguyên, xử lý shortcut conflict | Chưa bắt đầu |
 | **Phase 6 — Integrations** | Git read-only (branch/dirty), daily planning, relative path | Git read-only không commit/push; kế hoạch ngày chỉnh sửa được | Chưa bắt đầu |
 
 ## Nhật ký phiên làm việc
+
+### 09/12/2026 (Phiên 4) — Triển khai Phase 3 (Dashboard, Calendar, Schedules & Project Notes)
+- **Chi tiết đầy đủ**: [docs/plan/2026-12-09/progress-phase-3.md](./plan/2026-12-09/progress-phase-3.md)
+- **Đã làm**:
+  - Thêm migration `003_notes_schedules.sql` (2 bảng `notes`, `schedules` với `UUID`, `deleted_at`, `CHECK(end_at > start_at)` và indexes).
+  - Thêm calendar domain helpers (`src/shared/domain/calendar.ts`), Zod schemas, và 9 kênh IPC mới (`notes:*`, `schedules:*`, `dashboard:getSummary`) cùng mở rộng `milestones:list`.
+  - Triển khai `NoteService`, `ScheduleService`, `DashboardService` tổng hợp dữ liệu trực tiếp từ nguồn gốc (không nhân bản task thành schedule).
+  - Xây dựng tab **Ghi chú (Notes)** trong Project Detail, màn hình **Calendar (Month View)** tổng hợp 3 nguồn sự kiện + CRUD lịch cá nhân, và màn hình **Dashboard** mặc định với 4 KPI cards bấm nhảy thẳng sang màn hình đã lọc, Quick Access mở tài nguyên 1 click và tick hoàn thành task trực tiếp.
+- **Đang làm**: Hoàn tất Phase 3; sẵn sàng lập plan cho **Phase 4 — MVP Release**.
+- **Blockers**: Không có (smoke test mở Explorer thật trên Windows để người dùng xác minh trực tiếp bằng `npm.cmd run dev`).
+- **Next steps**:
+  1. Lập kế hoạch và triển khai **Phase 4 — MVP Release** (Settings, Backup/Restore SQLite an toàn có rollback, kiểm thử backup/restore, và `electron-builder` Windows installer).
+- **Test results**:
+  - `npm run typecheck`: **PASS** (0 errors)
+  - `npm run build`: **PASS**
+  - `npm run test:unit`: **PASS** (20/20 tests)
+  - `npm run test:integration`: **PASS** (6/6 SQLite integration suites)
+  - `npm run test:e2e`: **PASS** (3/3 Playwright Electron E2E suites)
 
 ### 09/12/2026 (Phiên 3) — Triển khai Phase 2 (Tasks, Milestones, Categories & Task Context)
 - **Chi tiết đầy đủ**: [docs/plan/2026-12-09/progress-phase-2.md](./plan/2026-12-09/progress-phase-2.md)
