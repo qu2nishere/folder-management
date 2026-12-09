@@ -6,7 +6,7 @@ import {
 } from '@main/adapters/filesystem';
 import type { ShellAdapter } from '@main/adapters/shell';
 import type { ProjectRepository, ResourceRepository } from '@main/repositories';
-import { AppError } from '@main/security';
+import { AppError, toApiError } from '@main/security';
 import { isAllowedHttpUrl, isBlockedExecutablePath } from '@shared/constants';
 import type {
   PickPathResult,
@@ -16,17 +16,23 @@ import type {
 import {
   checkResourceSchema,
   createResourceSchema,
+  openBatchResourcesSchema,
   pickResourceSchema,
   resourceIdSchema,
   resourceListFilterSchema,
   updateResourceSchema,
   type CheckResourceInput,
   type CreateResourceInput,
+  type OpenBatchResourcesInput,
   type PickResourceInput,
   type ResourceListFilterInput,
   type UpdateResourceInput,
 } from '@shared/schemas';
-import type { Resource, ResourceAvailability } from '@shared/types';
+import type {
+  Resource,
+  ResourceAvailability,
+  WorkspaceBatchOpenResult,
+} from '@shared/types';
 
 export class ResourceService {
   private readonly deviceId: string;
@@ -81,6 +87,7 @@ export class ResourceService {
       availability,
       lastCheckedAt,
       deviceId,
+      inWorkspace: input.inWorkspace,
       createdAt: now,
       updatedAt: now,
     });
@@ -135,6 +142,7 @@ export class ResourceService {
       target: input.target,
       description: input.description,
       isPinned: input.isPinned,
+      inWorkspace: input.inWorkspace,
       availability,
       lastCheckedAt,
       updatedAt: now,
@@ -214,6 +222,100 @@ export class ResourceService {
 
     await this.shellAdapter.openLocalPath(checked.resource.target, resource.type);
     return { resource: checked.resource, openedTarget: checked.resource.target };
+  }
+
+  async openBatch(rawInput: OpenBatchResourcesInput): Promise<WorkspaceBatchOpenResult> {
+    const input = openBatchResourcesSchema.parse(rawInput);
+    const project = this.projectRepo.findById(input.projectId);
+    if (!project) {
+      throw new AppError('NOT_FOUND', 'Không tìm thấy dự án để mở Workspace');
+    }
+
+    const uniqueIds = Array.from(new Set(input.resourceIds));
+    const resourcesToOpen: Resource[] = [];
+
+    for (const id of uniqueIds) {
+      const res = this.resourceRepo.findById(id);
+      if (!res) {
+        throw new AppError('NOT_FOUND', 'Có tài nguyên không tồn tại trong danh sách đã chọn');
+      }
+      if (res.projectId !== project.id) {
+        throw new AppError(
+          'VALIDATION_ERROR',
+          'Mọi tài nguyên mở trong Workspace phải thuộc cùng một dự án',
+        );
+      }
+      resourcesToOpen.push(res);
+    }
+
+    if (input.saveSelection) {
+      this.resourceRepo.setWorkspaceSelection(
+        project.id,
+        uniqueIds,
+        new Date().toISOString(),
+      );
+    }
+
+    const succeeded: WorkspaceBatchOpenResult['succeeded'] = [];
+    const failed: WorkspaceBatchOpenResult['failed'] = [];
+
+    if (input.includeRootFolder && project.rootPath) {
+      try {
+        const availability = await this.fsAdapter.checkPath(project.rootPath, 'folder');
+        if (availability === 'MISSING') {
+          throw new AppError(
+            'PATH_MISSING',
+            'Thư mục gốc không còn tồn tại trên ổ đĩa',
+          );
+        }
+        if (availability === 'INACCESSIBLE') {
+          throw new AppError(
+            'PATH_INACCESSIBLE',
+            'Không thể truy cập thư mục gốc của dự án',
+          );
+        }
+        await this.shellAdapter.openLocalPath(project.rootPath, 'FOLDER');
+        succeeded.push({
+          id: `root:${project.id}`,
+          name: 'Thư mục gốc (Root Folder)',
+          target: project.rootPath,
+        });
+      } catch (err) {
+        const apiErr = toApiError(err);
+        failed.push({
+          id: `root:${project.id}`,
+          name: 'Thư mục gốc (Root Folder)',
+          code: apiErr.code,
+          message: apiErr.message,
+        });
+      }
+    }
+
+    // Open each resource independently so one failure NEVER blocks the rest
+    for (const resource of resourcesToOpen) {
+      try {
+        const opened = await this.open(resource.id);
+        succeeded.push({
+          id: resource.id,
+          name: resource.name,
+          target: opened.openedTarget,
+        });
+      } catch (err) {
+        const apiErr = toApiError(err);
+        failed.push({
+          id: resource.id,
+          name: resource.name,
+          code: apiErr.code,
+          message: apiErr.message,
+        });
+      }
+    }
+
+    return {
+      total: succeeded.length + failed.length,
+      succeeded,
+      failed,
+    };
   }
 
   async reveal(id: string): Promise<ResourceOpenResult> {

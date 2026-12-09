@@ -13,6 +13,7 @@ interface ResourceRow {
   availability: ResourceAvailability;
   last_checked_at: string | null;
   device_id: string | null;
+  in_workspace?: number;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -30,6 +31,7 @@ function mapResourceRow(row: ResourceRow): Resource {
     availability: row.availability,
     lastCheckedAt: row.last_checked_at,
     deviceId: row.device_id,
+    inWorkspace: row.in_workspace !== undefined ? row.in_workspace === 1 : true,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     deletedAt: row.deleted_at,
@@ -47,6 +49,7 @@ export interface InsertResourceRecord {
   availability: ResourceAvailability;
   lastCheckedAt: string | null;
   deviceId: string | null;
+  inWorkspace?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -59,6 +62,7 @@ export interface UpdateResourceRecord {
   isPinned?: boolean;
   availability?: ResourceAvailability;
   lastCheckedAt?: string | null;
+  inWorkspace?: boolean;
   updatedAt: string;
 }
 
@@ -124,10 +128,10 @@ export class ResourceRepository {
         `
         INSERT INTO resources (
           id, project_id, name, type, target, description, is_pinned,
-          availability, last_checked_at, device_id, created_at, updated_at
+          availability, last_checked_at, device_id, in_workspace, created_at, updated_at
         ) VALUES (
           @id, @projectId, @name, @type, @target, @description, @isPinned,
-          @availability, @lastCheckedAt, @deviceId, @createdAt, @updatedAt
+          @availability, @lastCheckedAt, @deviceId, @inWorkspace, @createdAt, @updatedAt
         )
       `,
       )
@@ -142,6 +146,7 @@ export class ResourceRepository {
         availability: record.availability,
         lastCheckedAt: record.lastCheckedAt,
         deviceId: record.deviceId,
+        inWorkspace: record.inWorkspace === false ? 0 : 1,
         createdAt: record.createdAt,
         updatedAt: record.updatedAt,
       });
@@ -184,6 +189,10 @@ export class ResourceRepository {
       sets.push('last_checked_at = @lastCheckedAt');
       params.lastCheckedAt = patch.lastCheckedAt;
     }
+    if (patch.inWorkspace !== undefined) {
+      sets.push('in_workspace = @inWorkspace');
+      params.inWorkspace = patch.inWorkspace ? 1 : 0;
+    }
 
     const result = this.db
       .prepare(
@@ -197,6 +206,28 @@ export class ResourceRepository {
 
     if (result.changes === 0) return null;
     return this.findById(id);
+  }
+
+  setWorkspaceSelection(
+    projectId: string,
+    selectedResourceIds: ReadonlyArray<string>,
+    updatedAt: string,
+  ): void {
+    const selectedSet = new Set(selectedResourceIds);
+    const runTx = this.db.transaction(() => {
+      const rows = this.db
+        .prepare('SELECT id FROM resources WHERE project_id = ? AND deleted_at IS NULL')
+        .all(projectId) as Array<{ id: string }>;
+
+      const updateStmt = this.db.prepare(
+        'UPDATE resources SET in_workspace = ?, updated_at = ? WHERE id = ?',
+      );
+
+      for (const row of rows) {
+        updateStmt.run(selectedSet.has(row.id) ? 1 : 0, updatedAt, row.id);
+      }
+    });
+    runTx();
   }
 
   hardDelete(id: string): boolean {
