@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Copy,
   ExternalLink,
@@ -6,6 +6,7 @@ import {
   Folder,
   FolderGit2,
   FolderOpen,
+  FolderSymlink,
   Globe,
   Layers,
   Link2,
@@ -17,6 +18,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { ConfirmDialog } from '@renderer/components/ui/ConfirmDialog';
+import { GitStatusBadge } from '@renderer/components/ui/GitStatusBadge';
 import { AvailabilityBadge } from '@renderer/components/ui/StatusBadge';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
 import {
@@ -26,6 +28,7 @@ import {
 import {
   RESOURCE_AVAILABILITIES,
   RESOURCE_TYPES,
+  type GitRepoStatus,
   type Project,
   type Resource,
   type ResourceAvailability,
@@ -81,6 +84,28 @@ export function ResourceListPanel({
   const [relinkMode, setRelinkMode] = useState(false);
   const [confirmUnlink, setConfirmUnlink] = useState<Resource | null>(null);
   const [unlinking, setUnlinking] = useState(false);
+  const [convertingRelative, setConvertingRelative] = useState(false);
+  const [gitStatuses, setGitStatuses] = useState<Record<string, GitRepoStatus>>({});
+  const [gitLoadingIds, setGitLoadingIds] = useState<Record<string, boolean>>({});
+
+  const inspectGitResource = useCallback(async (resourceId: string) => {
+    setGitLoadingIds((prev) => ({ ...prev, [resourceId]: true }));
+    try {
+      const res = await dataClient.git.getStatus({ resourceId });
+      if (res.ok) {
+        setGitStatuses((prev) => ({ ...prev, [resourceId]: res.data }));
+      }
+    } finally {
+      setGitLoadingIds((prev) => ({ ...prev, [resourceId]: false }));
+    }
+  }, []);
+
+  useEffect(() => {
+    const gitResources = resources.filter((r) => r.type === 'GIT_LOCAL');
+    for (const r of gitResources) {
+      void inspectGitResource(r.id);
+    }
+  }, [resources, inspectGitResource]);
 
   const projectMap = useMemo(() => {
     const map = new Map<string, Project>();
@@ -131,10 +156,34 @@ export function ResourceListPanel({
 
   async function handleCopyPath(resource: Resource) {
     try {
-      await navigator.clipboard.writeText(resource.target);
+      await navigator.clipboard.writeText(resource.resolvedTarget ?? resource.target);
       onNotify('success', 'Đã sao chép đường dẫn vào clipboard');
     } catch {
       onNotify('error', 'Không thể sao chép đường dẫn');
+    }
+  }
+
+  async function handleConvertAllToRelative() {
+    if (!projectId) return;
+    setConvertingRelative(true);
+    try {
+      const res = unwrapResult(
+        await dataClient.resources.convertToRelative({ projectId }),
+      );
+      onRefresh();
+      onNotify(
+        'info',
+        res.convertedCount > 0
+          ? `Đã chuyển ${res.convertedCount} tài nguyên sang đường dẫn tương đối theo Root Folder`
+          : 'Không có tài nguyên cục bộ nào trong Root Folder cần chuyển đổi',
+      );
+    } catch (err) {
+      onNotify(
+        'error',
+        err instanceof Error ? err.message : 'Không thể chuyển sang đường dẫn tương đối',
+      );
+    } finally {
+      setConvertingRelative(false);
     }
   }
 
@@ -224,7 +273,22 @@ export function ResourceListPanel({
           </select>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {projectId &&
+            projectRootPath &&
+            resources.some((r) => r.type !== 'URL' && !r.isRelative) && (
+              <button
+                type="button"
+                disabled={convertingRelative}
+                onClick={handleConvertAllToRelative}
+                title="Chuyển các tài nguyên nằm trong Root Folder sang đường dẫn tương đối"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <FolderSymlink className="h-3.5 w-3.5" />
+                <span>Chuyển Relative Path</span>
+              </button>
+            )}
+
           <button
             type="button"
             disabled={checkingAll || resources.length === 0}
@@ -310,6 +374,19 @@ export function ResourceListPanel({
                         {RESOURCE_TYPE_LABELS[resource.type]}
                       </span>
                       <AvailabilityBadge availability={resource.availability} />
+                      {resource.isRelative && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300">
+                          <FolderSymlink className="h-2.5 w-2.5" />
+                          <span>Relative</span>
+                        </span>
+                      )}
+                      {resource.type === 'GIT_LOCAL' && (
+                        <GitStatusBadge
+                          gitStatus={gitStatuses[resource.id] ?? null}
+                          loading={Boolean(gitLoadingIds[resource.id])}
+                          onRefresh={() => void inspectGitResource(resource.id)}
+                        />
+                      )}
                       {parentProject && (
                         <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
                           {parentProject.name}
@@ -318,10 +395,10 @@ export function ResourceListPanel({
                     </div>
 
                     <p
-                      title={resource.target}
+                      title={resource.resolvedTarget ?? resource.target}
                       className="mt-1 truncate font-mono text-xs text-slate-500 dark:text-slate-400"
                     >
-                      {resource.target}
+                      {resource.isRelative ? `./${resource.target}` : resource.target}
                     </p>
 
                     {resource.description && (

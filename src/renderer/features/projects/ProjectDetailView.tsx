@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Archive,
   ArrowLeft,
@@ -10,6 +10,7 @@ import {
   PinOff,
   Trash2,
 } from 'lucide-react';
+import { GitStatusBadge } from '@renderer/components/ui/GitStatusBadge';
 import {
   ProgressBar,
   ProjectStatusBadge,
@@ -19,8 +20,16 @@ import { NoteListPanel } from '@renderer/features/notes/NoteListPanel';
 import { ResourceListPanel } from '@renderer/features/resources/ResourceListPanel';
 import { WorkspaceLauncherModal } from '@renderer/features/resources/WorkspaceLauncherModal';
 import { TaskListPanel } from '@renderer/features/tasks/TaskListPanel';
+import { dataClient } from '@renderer/lib/dataClient';
 import { formatLocalDateTime } from '@renderer/lib/format';
-import type { Category, Milestone, Note, Project, Resource } from '@shared/types';
+import type {
+  Category,
+  GitRepoStatus,
+  Milestone,
+  Note,
+  Project,
+  Resource,
+} from '@shared/types';
 
 export type ProjectDetailTab =
   | 'resources'
@@ -86,6 +95,28 @@ export function ProjectDetailView({
 }: ProjectDetailViewProps) {
   const [activeTab, setActiveTab] = useState<ProjectDetailTab>(initialTab);
   const [workspaceModalOpen, setWorkspaceModalOpen] = useState(false);
+  const [projectGitStatus, setProjectGitStatus] = useState<GitRepoStatus | null>(null);
+  const [projectGitLoading, setProjectGitLoading] = useState(false);
+
+  const loadProjectGitStatus = useCallback(async () => {
+    if (!project.rootPath) {
+      setProjectGitStatus(null);
+      return;
+    }
+    setProjectGitLoading(true);
+    try {
+      const res = await dataClient.git.getStatus({ projectId: project.id });
+      if (res.ok) {
+        setProjectGitStatus(res.data);
+      }
+    } finally {
+      setProjectGitLoading(false);
+    }
+  }, [project.id, project.rootPath]);
+
+  useEffect(() => {
+    void loadProjectGitStatus();
+  }, [loadProjectGitStatus]);
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -121,6 +152,12 @@ export function ProjectDetailView({
                 {project.name}
               </h1>
               <ProjectStatusBadge status={project.status} />
+              <GitStatusBadge
+                gitStatus={projectGitStatus}
+                loading={projectGitLoading}
+                hideWhenNotRepo
+                onRefresh={() => void loadProjectGitStatus()}
+              />
             </div>
 
             {project.rootPath && (

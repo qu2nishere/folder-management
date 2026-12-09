@@ -32,6 +32,7 @@ export function ResourceFormModal({
   const [target, setTarget] = useState('');
   const [description, setDescription] = useState('');
   const [isPinned, setIsPinned] = useState(false);
+  const [isRelative, setIsRelative] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -44,6 +45,7 @@ export function ResourceFormModal({
       setTarget(editingResource.target);
       setDescription(editingResource.description ?? '');
       setIsPinned(editingResource.isPinned);
+      setIsRelative(Boolean(editingResource.isRelative));
     } else {
       setProjectId(defaultProjectId ?? projects[0]?.id ?? '');
       setName('');
@@ -51,12 +53,15 @@ export function ResourceFormModal({
       setTarget('');
       setDescription('');
       setIsPinned(false);
+      setIsRelative(false);
     }
     setError(null);
   }, [open, editingResource, defaultProjectId, projects]);
 
   const isFolderLike = type === 'FOLDER' || type === 'GIT_LOCAL';
   const isUrl = type === 'URL';
+  const effectiveRootPath =
+    defaultRootPath ?? projects.find((p) => p.id === projectId)?.rootPath ?? null;
 
   async function handlePick() {
     if (isUrl) return;
@@ -92,6 +97,7 @@ export function ResourceFormModal({
               target: target.trim(),
               description: description.trim() || null,
               isPinned,
+              isRelative: isUrl ? false : isRelative,
             }),
           )
         : unwrapResult(
@@ -102,6 +108,7 @@ export function ResourceFormModal({
               target: target.trim(),
               description: description.trim() || null,
               isPinned,
+              isRelative: isUrl ? false : isRelative,
             }),
           );
 
@@ -274,15 +281,36 @@ export function ResourceFormModal({
           />
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
-          <input
-            type="checkbox"
-            checked={isPinned}
-            onChange={(e) => setIsPinned(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-blue-600"
-          />
-          <span>Ghim tài nguyên thường dùng lên đầu danh sách</span>
-        </label>
+        <div className="space-y-2">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+            <input
+              type="checkbox"
+              checked={isPinned}
+              onChange={(e) => setIsPinned(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 text-blue-600"
+            />
+            <span>Ghim tài nguyên thường dùng lên đầu danh sách</span>
+          </label>
+
+          {!isUrl && effectiveRootPath && (
+            <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
+              <input
+                type="checkbox"
+                checked={isRelative}
+                onChange={(e) => setIsRelative(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600"
+              />
+              <span>
+                <strong className="block font-medium">
+                  Lưu dạng đường dẫn tương đối theo Root Folder (Relative Path)
+                </strong>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Khi di chuyển thư mục gốc dự án, tài nguyên vẫn tự mở đúng mà không cần relink.
+                </span>
+              </span>
+            </label>
+          )}
+        </div>
 
         <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
           <button
