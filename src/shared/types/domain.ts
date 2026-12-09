@@ -91,6 +91,8 @@ export interface Resource {
   lastCheckedAt: string | null;
   deviceId: string | null;
   inWorkspace?: boolean;
+  isRelative?: boolean;
+  resolvedTarget?: string;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -254,6 +256,50 @@ export interface QuickAccessItem {
   availability?: ResourceAvailability;
   taskStatus?: TaskStatus;
   score: number;
+}
+
+export type GitStatusState =
+  | 'OK'
+  | 'NOT_A_REPO'
+  | 'GIT_UNAVAILABLE'
+  | 'PATH_MISSING'
+  | 'TIMEOUT'
+  | 'ERROR';
+
+export interface GitRepoStatus {
+  status: GitStatusState;
+  branch: string | null;
+  isDirty: boolean;
+  changedFilesCount: number;
+  untrackedFilesCount: number;
+  ahead: number;
+  behind: number;
+  checkedAt: string;
+  message?: string;
+}
+
+export interface DailyPlanItem {
+  id: string;
+  planDate: string;
+  taskId: string;
+  position: number;
+  note: string | null;
+  createdAt: string;
+  updatedAt: string;
+  task: Task;
+}
+
+export interface DailyPlanSummary {
+  planDate: string;
+  items: DailyPlanItem[];
+  candidates: Task[];
+  completedCount: number;
+  totalCount: number;
+}
+
+export interface ConvertToRelativeResult {
+  convertedCount: number;
+  skippedCount: number;
 }
 
 export interface BackupExportResult {

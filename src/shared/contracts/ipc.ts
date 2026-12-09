@@ -2,6 +2,7 @@ import type {
   BackupExportInput,
   BackupImportInput,
   CheckResourceInput,
+  ConvertToRelativeInput,
   CreateCategoryInput,
   CreateMilestoneInput,
   CreateNoteInput,
@@ -9,7 +10,12 @@ import type {
   CreateResourceInput,
   CreateScheduleInput,
   CreateTaskInput,
+  DailyPlanAddTaskInput,
+  DailyPlanGetInput,
+  DailyPlanReorderInput,
+  DailyPlanUpdateItemInput,
   DashboardSummaryInput,
+  GitStatusInput,
   MilestoneListFilterInput,
   NoteListFilterInput,
   OpenBatchResourcesInput,
@@ -33,7 +39,11 @@ import type {
   BackupExportResult,
   BackupImportResult,
   Category,
+  ConvertToRelativeResult,
+  DailyPlanItem,
+  DailyPlanSummary,
   DashboardSummary,
+  GitRepoStatus,
   Milestone,
   Note,
   Project,
@@ -84,6 +94,7 @@ export const IPC_CHANNELS = {
   RESOURCES_CHECK: 'resources:check',
   RESOURCES_ATTACH_TO_TASK: 'resources:attachToTask',
   RESOURCES_DETACH_FROM_TASK: 'resources:detachFromTask',
+  RESOURCES_CONVERT_TO_RELATIVE: 'resources:convertToRelative',
   TASKS_LIST: 'tasks:list',
   TASKS_GET: 'tasks:get',
   TASKS_CREATE: 'tasks:create',
@@ -111,6 +122,12 @@ export const IPC_CHANNELS = {
   SETTINGS_OPEN_DATA_DIR: 'settings:openDataDir',
   BACKUP_EXPORT: 'backup:export',
   BACKUP_IMPORT: 'backup:import',
+  GIT_GET_STATUS: 'git:getStatus',
+  DAILY_PLAN_GET: 'dailyPlan:get',
+  DAILY_PLAN_ADD_TASK: 'dailyPlan:addTask',
+  DAILY_PLAN_UPDATE_ITEM: 'dailyPlan:updateItem',
+  DAILY_PLAN_REORDER: 'dailyPlan:reorder',
+  DAILY_PLAN_REMOVE_ITEM: 'dailyPlan:removeItem',
   APP_QUICK_ACCESS_TRIGGERED: 'app:quickAccessTriggered',
 } as const;
 
@@ -154,6 +171,9 @@ export interface ProjectHubApi {
     check(input: CheckResourceInput): Promise<ApiResult<ResourceCheckResult[]>>;
     attachToTask(input: TaskResourceLinkInput): Promise<ApiResult<TaskDetail>>;
     detachFromTask(input: TaskResourceLinkInput): Promise<ApiResult<TaskDetail>>;
+    convertToRelative(
+      input: ConvertToRelativeInput,
+    ): Promise<ApiResult<ConvertToRelativeResult>>;
   };
   tasks: {
     list(filter?: TaskListFilterInput): Promise<ApiResult<Task[]>>;
@@ -197,6 +217,16 @@ export interface ProjectHubApi {
   backup: {
     export(input?: BackupExportInput): Promise<ApiResult<BackupExportResult>>;
     import(input?: BackupImportInput): Promise<ApiResult<BackupImportResult>>;
+  };
+  git: {
+    getStatus(input: GitStatusInput): Promise<ApiResult<GitRepoStatus>>;
+  };
+  dailyPlan: {
+    get(input?: DailyPlanGetInput): Promise<ApiResult<DailyPlanSummary>>;
+    addTask(input: DailyPlanAddTaskInput): Promise<ApiResult<DailyPlanItem>>;
+    updateItem(input: DailyPlanUpdateItemInput): Promise<ApiResult<DailyPlanItem>>;
+    reorder(input: DailyPlanReorderInput): Promise<ApiResult<DailyPlanSummary>>;
+    removeItem(id: string): Promise<ApiResult<{ id: string }>>;
   };
   app: {
     onQuickAccessOpen(callback: () => void): () => void;

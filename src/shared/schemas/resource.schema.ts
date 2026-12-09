@@ -46,6 +46,7 @@ export const createResourceSchema = z
     description: optionalDescriptionSchema,
     isPinned: z.boolean().optional().default(false),
     inWorkspace: z.boolean().optional().default(true),
+    isRelative: z.boolean().optional().default(false),
   })
   .superRefine((data, ctx) => {
     if (data.type === 'URL') {
@@ -90,6 +91,7 @@ export const updateResourceSchema = z
     description: optionalDescriptionSchema,
     isPinned: z.boolean().optional(),
     inWorkspace: z.boolean().optional(),
+    isRelative: z.boolean().optional(),
   })
   .superRefine((data, ctx) => {
     if (!data.target) return;
@@ -143,9 +145,14 @@ export const openBatchResourcesSchema = z
     message: 'Hãy chọn ít nhất một tài nguyên hoặc thư mục gốc để mở',
   });
 
+export const convertToRelativeSchema = z.object({
+  projectId: z.string().uuid('Project ID không hợp lệ'),
+});
+
 export type ResourceListFilterInput = z.input<typeof resourceListFilterSchema>;
 export type CreateResourceInput = z.input<typeof createResourceSchema>;
 export type UpdateResourceInput = z.input<typeof updateResourceSchema>;
 export type PickResourceInput = z.input<typeof pickResourceSchema>;
 export type CheckResourceInput = z.input<typeof checkResourceSchema>;
 export type OpenBatchResourcesInput = z.input<typeof openBatchResourcesSchema>;
+export type ConvertToRelativeInput = z.input<typeof convertToRelativeSchema>;
