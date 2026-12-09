@@ -38,6 +38,7 @@
   - Bổ sung tab **Mô tả** ở vị trí đầu tiên (mặc định khi mở dự án) trong `ProjectDetailView.tsx` kèm trình chỉnh sửa Markdown trực tiếp (`Viết` / `Chia đôi` / `Xem trước`).
   - Mở rộng `TaskFormModal.tsx` (`max-w-4xl`), `ProjectFormModal.tsx` (`max-w-3xl`), `TaskDetailModal.tsx` (`max-w-3xl`) và `Modal.tsx` (cuộn mượt `max-h-[90vh]`) để dán nguyên file `.md` thoáng mắt và hiển thị đúng định dạng.
   - Xây dựng hệ thống đa ngôn ngữ `src/renderer/lib/i18n.tsx` (`vi` / `en`), bỏ toàn bộ đóng mở ngoặc tiếng Anh khi ở chế độ Tiếng Việt, bổ sung mục cài đặt **Ngôn ngữ** trong `SettingsView.tsx` lưu bền vững vào SQLite `settings`.
+  - Sắp xếp lại bố cục phần đầu `ProjectDetailView.tsx` theo wireframe 3 hàng gọn gàng (Hàng 1: Nút quay lại + Tên dự án + Trạng thái ↔ Thanh chức năng Ghim/Sửa/Lưu trữ/Xóa; Hàng 2: Thanh đường dẫn + nút sao chép ↔ Mở thư mục gốc / Mở không gian làm việc; Hàng 3: Thanh tab ↔ Thanh tiến độ gọn).
 - **Test results**:
   - `npm run typecheck`: **PASS** (0 errors)
   - `npm run build`: **PASS** (renderer bundle `493.79 kB`)
