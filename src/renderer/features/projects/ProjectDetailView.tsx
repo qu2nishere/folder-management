@@ -5,7 +5,6 @@ import {
   Calendar,
   Check,
   Copy,
-  FileText,
   FolderOpen,
   Layers,
   Pencil,
@@ -15,8 +14,8 @@ import {
   X,
 } from 'lucide-react';
 import { GitStatusBadge } from '@renderer/components/ui/GitStatusBadge';
-import { MarkdownEditor } from '@renderer/components/ui/MarkdownEditor';
-import { MarkdownView } from '@renderer/components/ui/MarkdownView';
+import { RichTextEditor } from '@renderer/components/ui/RichTextEditor';
+import { RichTextView } from '@renderer/components/ui/RichTextView';
 import {
   ProgressBar,
   ProjectStatusBadge,
@@ -43,8 +42,7 @@ export type ProjectDetailTab =
   | 'resources'
   | 'tasks'
   | 'milestones'
-  | 'notes'
-  | 'overview';
+  | 'notes';
 
 interface ProjectDetailViewProps {
   project: Project;
@@ -366,8 +364,7 @@ export function ProjectDetailView({
               onClick={() => setActiveTab('description')}
               className={tabClass('description')}
             >
-              <FileText className="h-3.5 w-3.5" />
-              <span>{t('tabDescription')}</span>
+              {t('tabDescription')}
             </button>
 
             <button
@@ -404,15 +401,6 @@ export function ProjectDetailView({
               className={tabClass('notes')}
             >
               {t('tabNotes')} ({notes.length})
-            </button>
-
-            <button
-              type="button"
-              data-testid="project-tab-overview"
-              onClick={() => setActiveTab('overview')}
-              className={tabClass('overview')}
-            >
-              {t('tabInfo')}
             </button>
           </div>
 
@@ -476,28 +464,41 @@ export function ProjectDetailView({
           </div>
 
           {editingDescription ? (
-            <MarkdownEditor
+            <RichTextEditor
               id="project-inline-description"
               label={t('projectDescriptionHeading')}
               value={descriptionDraft}
               onChange={setDescriptionDraft}
               minHeightClass="min-h-[320px]"
-              placeholder={
-                language === 'en'
-                  ? 'Write project overview or paste an entire README.md / PDD document here...'
-                  : 'Viết mô tả dự án hoặc dán nguyên nội dung tệp README.md / tài liệu thiết kế vào đây...'
-              }
-              writeLabel={t('mdWrite')}
-              splitLabel={t('mdSplit')}
-              previewLabel={t('mdPreview')}
-              markdownHint={t('mdHint')}
-              emptyPreviewText={t('mdEmptyPreview')}
+              placeholder={t('projectDescPlaceholder')}
+              importMdLabel={t('importMdBtn')}
+              hintText={t('richEditorHint')}
             />
           ) : (
-            <MarkdownView
-              content={project.description}
-              emptyText={t('projectDescriptionEmpty')}
-            />
+            <>
+              <RichTextView
+                content={project.description}
+                emptyText={t('projectDescriptionEmpty')}
+              />
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-cozy-sand/70 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                {project.startDate && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {t('startDateLabel')}: {project.startDate}
+                  </span>
+                )}
+                {project.dueDate && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {t('dueDateLabel')}: {project.dueDate}
+                  </span>
+                )}
+                <span>
+                  {t('updatedAtLabel')}: {formatLocalDateTime(project.updatedAt)}
+                </span>
+              </div>
+            </>
           )}
         </section>
       ) : activeTab === 'resources' ? (
@@ -531,7 +532,7 @@ export function ProjectDetailView({
           onRefresh={onRefreshMilestonesAndProject}
           onNotify={onNotify}
         />
-      ) : activeTab === 'notes' ? (
+      ) : (
         <NoteListPanel
           projectId={project.id}
           notes={notes}
@@ -541,56 +542,6 @@ export function ProjectDetailView({
           onRefresh={onRefreshNotes}
           onNotify={onNotify}
         />
-      ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div className="rounded-2xl border border-cozy-sand bg-white p-5 lg:col-span-2 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="mb-3 text-sm font-semibold text-cozy-forest dark:text-cozy-cream">
-              {t('projectDescriptionHeading')}
-            </h2>
-            <MarkdownView
-              content={project.description}
-              emptyText={t('projectDescriptionEmpty')}
-            />
-          </div>
-
-          <div className="space-y-3 rounded-2xl border border-cozy-sand bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-sm font-semibold text-cozy-forest dark:text-cozy-cream">
-              {t('timeInfoHeading')}
-            </h2>
-            <dl className="space-y-2 text-xs">
-              <div className="flex items-center justify-between">
-                <dt className="flex items-center gap-1.5 text-slate-500">
-                  <Calendar className="h-3.5 w-3.5" />
-                  <span>{t('startDateLabel')}</span>
-                </dt>
-                <dd className="font-medium text-slate-800 dark:text-slate-200">
-                  {project.startDate ?? '—'}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between">
-                <dt className="flex items-center gap-1.5 text-slate-500">
-                  <Calendar className="h-3.5 w-3.5" />
-                  <span>{t('dueDateLabel')}</span>
-                </dt>
-                <dd className="font-medium text-slate-800 dark:text-slate-200">
-                  {project.dueDate ?? '—'}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500">{t('createdAtLabel')}</dt>
-                <dd className="text-slate-700 dark:text-slate-300">
-                  {formatLocalDateTime(project.createdAt)}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500">{t('updatedAtLabel')}</dt>
-                <dd className="text-slate-700 dark:text-slate-300">
-                  {formatLocalDateTime(project.updatedAt)}
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </div>
       )}
 
       <WorkspaceLauncherModal

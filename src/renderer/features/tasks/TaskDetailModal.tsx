@@ -8,8 +8,8 @@ import {
   Pencil,
   Unlink,
 } from 'lucide-react';
-import { MarkdownView } from '@renderer/components/ui/MarkdownView';
 import { Modal } from '@renderer/components/ui/Modal';
+import { RichTextView } from '@renderer/components/ui/RichTextView';
 import {
   AvailabilityBadge,
   TaskPriorityBadge,
@@ -216,7 +216,7 @@ export function TaskDetailModal({
           </div>
 
           <div className="rounded-xl border border-cozy-sand bg-cozy-cream/55 p-4 text-sm text-cozy-forest dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
-            <MarkdownView
+            <RichTextView
               content={detail.description}
               emptyText={t('taskDetailNoDesc')}
             />

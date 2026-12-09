@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { FolderSearch } from 'lucide-react';
-import { MarkdownEditor } from '@renderer/components/ui/MarkdownEditor';
 import { Modal } from '@renderer/components/ui/Modal';
+import { RichTextEditor } from '@renderer/components/ui/RichTextEditor';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
 import { getProjectStatusLabel, useI18n } from '@renderer/lib/i18n';
 import { PROJECT_COLORS } from '@shared/constants';
@@ -152,22 +152,15 @@ export function ProjectFormModal({
           />
         </div>
 
-        <MarkdownEditor
+        <RichTextEditor
           id="project-description"
           label={t('projectDescriptionHeading')}
           value={description}
           onChange={setDescription}
           minHeightClass="min-h-[180px]"
-          placeholder={
-            language === 'en'
-              ? 'Goals, scope, or paste a Markdown document...'
-              : 'Mục tiêu, phạm vi hoặc dán nội dung tệp Markdown về dự án...'
-          }
-          writeLabel={t('mdWrite')}
-          splitLabel={t('mdSplit')}
-          previewLabel={t('mdPreview')}
-          markdownHint={t('mdHint')}
-          emptyPreviewText={t('mdEmptyPreview')}
+          placeholder={t('projectDescPlaceholder')}
+          importMdLabel={t('importMdBtn')}
+          hintText={t('richEditorHint')}
         />
 
         <div>

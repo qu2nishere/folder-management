@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Paperclip, Tag } from 'lucide-react';
-import { MarkdownEditor } from '@renderer/components/ui/MarkdownEditor';
 import { Modal } from '@renderer/components/ui/Modal';
+import { RichTextEditor } from '@renderer/components/ui/RichTextEditor';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
 import {
   getResourceTypeLabel,
@@ -215,18 +215,15 @@ export function TaskFormModal({
           />
         </div>
 
-        <MarkdownEditor
+        <RichTextEditor
           id="task-description"
           label={t('taskDescLabel')}
           value={description}
           onChange={setDescription}
           placeholder={t('taskDescPlaceholder')}
           minHeightClass="min-h-[240px]"
-          writeLabel={t('mdWrite')}
-          splitLabel={t('mdSplit')}
-          previewLabel={t('mdPreview')}
-          markdownHint={t('mdHint')}
-          emptyPreviewText={t('mdEmptyPreview')}
+          importMdLabel={t('importMdBtn')}
+          hintText={t('richEditorHint')}
         />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

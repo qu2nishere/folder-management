@@ -61,13 +61,7 @@ interface DashboardViewProps {
   onNavigateDailyPlan: () => void;
   onOpenProject: (
     projectId: string,
-    initialTab?:
-      | 'description'
-      | 'resources'
-      | 'tasks'
-      | 'milestones'
-      | 'notes'
-      | 'overview',
+    initialTab?: 'description' | 'resources' | 'tasks' | 'milestones' | 'notes',
   ) => void;
   onDataChanged: () => void;
   onNotify: (kind: 'success' | 'error' | 'info', text: string) => void;
