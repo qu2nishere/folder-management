@@ -11,8 +11,11 @@ import {
 } from '@renderer/features/projects/ProjectDetailView';
 import { ProjectFormModal } from '@renderer/features/projects/ProjectFormModal';
 import { ProjectListView } from '@renderer/features/projects/ProjectListView';
+import { QuickAccessPalette } from '@renderer/features/quick-access/QuickAccessPalette';
 import { ResourceListPanel } from '@renderer/features/resources/ResourceListPanel';
 import { SettingsView } from '@renderer/features/settings/SettingsView';
+import { TaskDetailModal } from '@renderer/features/tasks/TaskDetailModal';
+import { TaskFormModal } from '@renderer/features/tasks/TaskFormModal';
 import { TaskListPanel } from '@renderer/features/tasks/TaskListPanel';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
 import type {
@@ -22,6 +25,7 @@ import type {
   Project,
   ProjectStatus,
   Resource,
+  TaskDetail,
   TaskView,
   ThemePreference,
 } from '@shared/types';
@@ -82,6 +86,9 @@ export function App() {
   const [deletingProject, setDeletingProject] = useState(false);
   const [taskCreateTrigger, setTaskCreateTrigger] = useState(0);
   const [scheduleCreateTrigger, setScheduleCreateTrigger] = useState(0);
+  const [quickAccessOpen, setQuickAccessOpen] = useState(false);
+  const [quickTaskId, setQuickTaskId] = useState<string | null>(null);
+  const [quickEditingTask, setQuickEditingTask] = useState<TaskDetail | null>(null);
 
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastCounter = useRef(0);
@@ -141,7 +148,7 @@ export function App() {
     const handleShortcuts = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        searchInputRef.current?.focus();
+        setQuickAccessOpen((prev) => !prev);
       }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'n') {
         event.preventDefault();
@@ -158,6 +165,16 @@ export function App() {
     window.addEventListener('keydown', handleShortcuts);
     return () => window.removeEventListener('keydown', handleShortcuts);
   }, [activeSection]);
+
+  useEffect(() => {
+    try {
+      return dataClient.app.onQuickAccessOpen(() => {
+        setQuickAccessOpen(true);
+      });
+    } catch {
+      return undefined;
+    }
+  }, []);
 
   const loadProjects = useCallback(async () => {
     setProjectsLoading(true);
@@ -420,6 +437,7 @@ export function App() {
           searchInputRef={searchInputRef}
           primaryActionLabel={primaryActionLabel}
           onSearchChange={setSearch}
+          onOpenQuickAccess={() => setQuickAccessOpen(true)}
           onPrimaryAction={() => {
             if (activeSection === 'tasks') {
               setTaskCreateTrigger((n) => n + 1);
@@ -632,6 +650,41 @@ export function App() {
         busy={deletingProject}
         onConfirm={handleConfirmDeleteProject}
         onCancel={() => setConfirmDeleteProject(null)}
+      />
+
+      <QuickAccessPalette
+        open={quickAccessOpen}
+        onClose={() => setQuickAccessOpen(false)}
+        onOpenProject={(projectId) => openProjectDetail(projectId, 'resources')}
+        onOpenTask={(taskId) => setQuickTaskId(taskId)}
+        onNotify={notify}
+      />
+
+      <TaskDetailModal
+        taskId={quickTaskId}
+        projects={nonArchivedProjects}
+        categories={categories}
+        onClose={() => setQuickTaskId(null)}
+        onEditTask={(task) => setQuickEditingTask(task)}
+        onChanged={() => {
+          void loadProjects();
+          bumpDashboard();
+        }}
+        onNotify={notify}
+      />
+
+      <TaskFormModal
+        open={Boolean(quickEditingTask)}
+        projects={nonArchivedProjects}
+        categories={categories}
+        editingTask={quickEditingTask}
+        onClose={() => setQuickEditingTask(null)}
+        onSaved={() => {
+          void loadProjects();
+          bumpDashboard();
+          notify('success', 'Đã cập nhật công việc');
+        }}
+        onOpenCategoryManager={() => undefined}
       />
 
       <ToastBanner toast={toast} onDismiss={() => setToast(null)} />

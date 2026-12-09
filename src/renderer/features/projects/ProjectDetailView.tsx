@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Calendar,
   FolderOpen,
+  Layers,
   Pencil,
   Pin,
   PinOff,
@@ -16,6 +17,7 @@ import {
 import { MilestoneListPanel } from '@renderer/features/milestones/MilestoneListPanel';
 import { NoteListPanel } from '@renderer/features/notes/NoteListPanel';
 import { ResourceListPanel } from '@renderer/features/resources/ResourceListPanel';
+import { WorkspaceLauncherModal } from '@renderer/features/resources/WorkspaceLauncherModal';
 import { TaskListPanel } from '@renderer/features/tasks/TaskListPanel';
 import { formatLocalDateTime } from '@renderer/lib/format';
 import type { Category, Milestone, Note, Project, Resource } from '@shared/types';
@@ -83,6 +85,7 @@ export function ProjectDetailView({
   onNotify,
 }: ProjectDetailViewProps) {
   const [activeTab, setActiveTab] = useState<ProjectDetailTab>(initialTab);
+  const [workspaceModalOpen, setWorkspaceModalOpen] = useState(false);
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -145,6 +148,17 @@ export function ProjectDetailView({
             >
               <FolderOpen className="h-4 w-4" />
               <span>Open Root Folder</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setWorkspaceModalOpen(true)}
+              disabled={resources.length === 0 && !project.rootPath}
+              title="Chọn và mở đồng thời nhiều tài nguyên của dự án"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-medium text-blue-700 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
+            >
+              <Layers className="h-4 w-4" />
+              <span>Open Workspace</span>
             </button>
 
             <button
@@ -330,6 +344,14 @@ export function ProjectDetailView({
           </div>
         </div>
       )}
+
+      <WorkspaceLauncherModal
+        open={workspaceModalOpen}
+        project={project}
+        resources={resources}
+        onClose={() => setWorkspaceModalOpen(false)}
+        onCompleted={() => onRefreshResources()}
+      />
     </div>
   );
 }

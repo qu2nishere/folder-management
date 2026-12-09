@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  AlertTriangle,
+  CheckCircle2,
   Copy,
   Database,
   Download,
   FolderOpen,
+  Keyboard,
   Monitor,
   Moon,
   ShieldAlert,
@@ -13,6 +16,10 @@ import {
 import { ConfirmDialog } from '@renderer/components/ui/ConfirmDialog';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
 import { formatLocalDateTime } from '@renderer/lib/format';
+import {
+  formatAcceleratorForDisplay,
+  SHORTCUT_PRESETS,
+} from '@shared/domain';
 import type { AppSettings, ThemePreference } from '@shared/types';
 
 interface SettingsViewProps {
@@ -48,6 +55,10 @@ export function SettingsView({
   const [exporting, setExporting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [confirmRestoreOpen, setConfirmRestoreOpen] = useState(false);
+  const [shortcutInput, setShortcutInput] = useState('');
+  const [shortcutEnabled, setShortcutEnabled] = useState(true);
+  const [savingShortcut, setSavingShortcut] = useState(false);
+  const [shortcutError, setShortcutError] = useState<string | null>(null);
 
   const loadSettings = useCallback(async () => {
     setLoading(true);
@@ -55,6 +66,8 @@ export function SettingsView({
     try {
       const data = unwrapResult(await dataClient.settings.get());
       setSettings(data);
+      setShortcutInput(data.globalShortcut);
+      setShortcutEnabled(data.globalShortcutEnabled);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không thể tải cấu hình ứng dụng');
     } finally {
@@ -95,6 +108,38 @@ export function SettingsView({
       onNotify('success', 'Đã sao chép đường dẫn vào clipboard');
     } catch {
       onNotify('error', 'Không thể sao chép đường dẫn');
+    }
+  }
+
+  async function handleSaveShortcut(
+    nextShortcut: string,
+    nextEnabled: boolean,
+  ) {
+    setShortcutError(null);
+    setSavingShortcut(true);
+    try {
+      const updated = unwrapResult(
+        await dataClient.settings.update({
+          globalShortcut: nextShortcut,
+          globalShortcutEnabled: nextEnabled,
+        }),
+      );
+      setSettings(updated);
+      setShortcutInput(updated.globalShortcut);
+      setShortcutEnabled(updated.globalShortcutEnabled);
+      onNotify(
+        'success',
+        updated.globalShortcutEnabled
+          ? `Đã kích hoạt phím tắt toàn cục ${formatAcceleratorForDisplay(updated.globalShortcut)}`
+          : 'Đã tắt phím tắt toàn cục',
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Không thể cập nhật phím tắt toàn cục';
+      setShortcutError(message);
+      onNotify('error', message);
+    } finally {
+      setSavingShortcut(false);
     }
   }
 
@@ -196,6 +241,111 @@ export function SettingsView({
               </button>
             );
           })}
+        </div>
+      </section>
+
+      {/* Global Shortcut section */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Keyboard className="h-4 w-4 text-blue-600" />
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Phím tắt toàn cục (Global Shortcut)
+            </h2>
+          </div>
+
+          {settings && (
+            <span
+              data-testid="shortcut-status-badge"
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                settings.globalShortcutStatus === 'REGISTERED'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  : settings.globalShortcutStatus === 'CONFLICT'
+                    ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300'
+                    : 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+              }`}
+            >
+              {settings.globalShortcutStatus === 'REGISTERED' ? (
+                <>
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>Đang hoạt động</span>
+                </>
+              ) : settings.globalShortcutStatus === 'CONFLICT' ? (
+                <>
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  <span>Xung đột phím tắt</span>
+                </>
+              ) : (
+                <span>Đã tắt</span>
+              )}
+            </span>
+          )}
+        </div>
+
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          Gọi cửa sổ Project Hub và mở nhanh Quick Access từ bất kỳ ứng dụng nào trên Windows. Trong ứng dụng, bạn luôn có thể bấm <kbd className="rounded border border-slate-300 px-1 font-mono text-[11px]">Ctrl+K</kbd>.
+        </p>
+
+        {shortcutError && (
+          <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300">
+            {shortcutError}
+          </div>
+        )}
+
+        <div className="mt-4 space-y-3">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+            <input
+              type="checkbox"
+              data-testid="shortcut-enabled-toggle"
+              checked={shortcutEnabled}
+              disabled={savingShortcut}
+              onChange={(e) => {
+                const next = e.target.checked;
+                setShortcutEnabled(next);
+                void handleSaveShortcut(shortcutInput, next);
+              }}
+              className="h-4 w-4 rounded border-slate-300 text-blue-600"
+            />
+            <span>Bật phím tắt toàn cục trên Windows</span>
+          </label>
+
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="text"
+              aria-label="Tổ hợp phím tắt toàn cục"
+              value={shortcutInput}
+              disabled={!shortcutEnabled || savingShortcut}
+              onChange={(e) => setShortcutInput(e.target.value)}
+              placeholder="Ví dụ: CommandOrControl+Alt+P"
+              className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            />
+            <button
+              type="button"
+              disabled={!shortcutEnabled || savingShortcut}
+              onClick={() => void handleSaveShortcut(shortcutInput, shortcutEnabled)}
+              className="rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              {savingShortcut ? 'Đang áp dụng...' : 'Áp dụng phím tắt'}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span className="text-slate-500">Gợi ý nhanh:</span>
+            {SHORTCUT_PRESETS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                disabled={!shortcutEnabled || savingShortcut}
+                onClick={() => {
+                  setShortcutInput(preset);
+                  void handleSaveShortcut(preset, true);
+                }}
+                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              >
+                {formatAcceleratorForDisplay(preset)}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
