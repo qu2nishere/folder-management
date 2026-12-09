@@ -73,4 +73,19 @@ export const dataClient: ProjectHubApi = {
     update: (input) => resolveTransport().categories.update(input),
     delete: (id) => resolveTransport().categories.delete(id),
   },
+  notes: {
+    list: (filter) => resolveTransport().notes.list(filter),
+    create: (input) => resolveTransport().notes.create(input),
+    update: (input) => resolveTransport().notes.update(input),
+    delete: (id) => resolveTransport().notes.delete(id),
+  },
+  schedules: {
+    list: (filter) => resolveTransport().schedules.list(filter),
+    create: (input) => resolveTransport().schedules.create(input),
+    update: (input) => resolveTransport().schedules.update(input),
+    delete: (id) => resolveTransport().schedules.delete(id),
+  },
+  dashboard: {
+    getSummary: (input) => resolveTransport().dashboard.getSummary(input),
+  },
 };

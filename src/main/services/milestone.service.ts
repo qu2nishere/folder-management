@@ -18,9 +18,12 @@ export class MilestoneService {
     private readonly projectRepo: ProjectRepository,
   ) {}
 
-  list(rawFilter: MilestoneListFilterInput): Milestone[] {
+  list(rawFilter?: MilestoneListFilterInput): Milestone[] {
     const filter = milestoneListFilterSchema.parse(rawFilter);
-    return this.milestoneRepo.listByProject(filter.projectId);
+    if (filter.projectId) {
+      return this.milestoneRepo.listByProject(filter.projectId);
+    }
+    return this.milestoneRepo.listAll();
   }
 
   create(rawInput: CreateMilestoneInput): Milestone {

@@ -7,7 +7,7 @@ import type {
 } from '@shared/schemas';
 
 export const milestonesApi: ProjectHubApi['milestones'] = {
-  list: (filter: MilestoneListFilterInput) =>
+  list: (filter?: MilestoneListFilterInput) =>
     ipcRenderer.invoke(IPC_CHANNELS.MILESTONES_LIST, filter),
   create: (input: CreateMilestoneInput) =>
     ipcRenderer.invoke(IPC_CHANNELS.MILESTONES_CREATE, input),

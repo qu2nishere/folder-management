@@ -9,15 +9,20 @@ import { registerAllIpcHandlers } from '@main/ipc';
 import {
   CategoryRepository,
   MilestoneRepository,
+  NoteRepository,
   ProjectRepository,
   ResourceRepository,
+  ScheduleRepository,
   TaskRepository,
 } from '@main/repositories';
 import {
   CategoryService,
+  DashboardService,
   MilestoneService,
+  NoteService,
   ProjectService,
   ResourceService,
+  ScheduleService,
   TaskService,
 } from '@main/services';
 
@@ -51,6 +56,8 @@ function bootstrap(): void {
   const milestoneRepo = new MilestoneRepository(database);
   const categoryRepo = new CategoryRepository(database);
   const taskRepo = new TaskRepository(database);
+  const noteRepo = new NoteRepository(database);
+  const scheduleRepo = new ScheduleRepository(database);
 
   const fsAdapter = createElectronFilesystemAdapter(() => mainWindow);
   const shellAdapter = createElectronShellAdapter();
@@ -72,6 +79,15 @@ function bootstrap(): void {
     categoryRepo,
     resourceRepo,
   );
+  const noteService = new NoteService(noteRepo, projectRepo);
+  const scheduleService = new ScheduleService(scheduleRepo, projectRepo);
+  const dashboardService = new DashboardService(
+    projectRepo,
+    taskRepo,
+    milestoneRepo,
+    resourceRepo,
+    scheduleRepo,
+  );
 
   registerAllIpcHandlers(
     {
@@ -80,6 +96,9 @@ function bootstrap(): void {
       taskService,
       milestoneService,
       categoryService,
+      noteService,
+      scheduleService,
+      dashboardService,
     },
     senderConfig,
   );

@@ -15,7 +15,7 @@ export function registerMilestoneIpc(
   registerSecureHandler(
     IPC_CHANNELS.MILESTONES_LIST,
     senderConfig,
-    (filter: MilestoneListFilterInput) => milestoneService.list(filter),
+    (filter?: MilestoneListFilterInput) => milestoneService.list(filter),
   );
 
   registerSecureHandler(
