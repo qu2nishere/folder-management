@@ -184,10 +184,10 @@ export function CalendarView({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold capitalize text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight capitalize text-cozy-forest dark:text-cozy-cream">
             {t('calendarHeading')} — {monthTitle}
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
             {language === 'en'
               ? 'Displays task due dates, project milestones, and personal schedules directly from source data.'
               : 'Hiển thị trực tiếp hạn công việc, cột mốc dự án và lịch cá nhân từ dữ liệu gốc.'}
@@ -195,19 +195,19 @@ export function CalendarView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
+          <div className="inline-flex h-9 items-center rounded-xl border border-cozy-sand/90 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
             <button
               type="button"
               onClick={handlePrevMonth}
               aria-label="Tháng trước"
-              className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="rounded-lg p-1.5 text-slate-600 transition-colors hover:bg-cozy-cream hover:text-cozy-forest dark:text-slate-300 dark:hover:bg-slate-800"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={handleGoToday}
-              className="rounded-md px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="rounded-lg px-3 py-1 text-xs font-semibold text-cozy-forest transition-colors hover:bg-cozy-cream dark:text-cozy-cream dark:hover:bg-slate-800"
             >
               Hôm nay
             </button>
@@ -215,58 +215,45 @@ export function CalendarView({
               type="button"
               onClick={handleNextMonth}
               aria-label="Tháng sau"
-              className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="rounded-lg p-1.5 text-slate-600 transition-colors hover:bg-cozy-cream hover:text-cozy-forest dark:text-slate-300 dark:hover:bg-slate-800"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setEditingSchedule(null);
-              setDefaultDateKey(localToday);
-              setScheduleModalOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Thêm lịch</span>
-          </button>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 font-medium text-blue-700 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300">
+        <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-cozy-sage/45 bg-cozy-sage/12 px-3 font-medium text-cozy-forest transition-colors hover:bg-cozy-sage/20 dark:border-cozy-sage/35 dark:bg-cozy-sage/18 dark:text-cozy-cream">
           <input
             type="checkbox"
             checked={showTasks}
             onChange={(e) => setShowTasks(e.target.checked)}
-            className="rounded border-blue-300 text-blue-600"
+            className="rounded border-cozy-sage"
           />
-          <CheckSquare className="h-3.5 w-3.5" />
+          <CheckSquare className="h-3.5 w-3.5 text-blue-600 dark:text-cozy-sage" />
           <span>Deadline công việc</span>
         </label>
 
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1 font-medium text-violet-700 dark:border-violet-900 dark:bg-violet-950/60 dark:text-violet-300">
+        <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-cozy-gold/45 bg-amber-50 px-3 font-medium text-amber-900 transition-colors hover:bg-amber-100/70 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
           <input
             type="checkbox"
             checked={showMilestones}
             onChange={(e) => setShowMilestones(e.target.checked)}
-            className="rounded border-violet-300 text-violet-600"
+            className="rounded border-cozy-gold"
           />
-          <Flag className="h-3.5 w-3.5" />
-          <span>Milestone</span>
+          <Flag className="h-3.5 w-3.5 text-amber-700 dark:text-cozy-gold" />
+          <span>Cột mốc</span>
         </label>
 
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 font-medium text-teal-700 dark:border-teal-900 dark:bg-teal-950/60 dark:text-teal-300">
+        <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-sky-300/80 bg-sky-50 px-3 font-medium text-sky-900 transition-colors hover:bg-sky-100/70 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200">
           <input
             type="checkbox"
             checked={showSchedules}
             onChange={(e) => setShowSchedules(e.target.checked)}
-            className="rounded border-teal-300 text-teal-600"
+            className="rounded border-sky-400"
           />
-          <Clock className="h-3.5 w-3.5" />
+          <Clock className="h-3.5 w-3.5 text-sky-700 dark:text-sky-300" />
           <span>Lịch cá nhân</span>
         </label>
       </div>
@@ -277,35 +264,37 @@ export function CalendarView({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-400">
+      <div className="overflow-hidden rounded-2xl border border-cozy-sand/90 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="grid grid-cols-7 border-b border-cozy-sand/90 bg-cozy-cream/75 text-center text-xs font-semibold text-cozy-forest dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-300">
           {WEEKDAY_HEADERS.map((day) => (
-            <div key={day} className="py-2">
+            <div key={day} className="py-2.5">
               {day}
             </div>
           ))}
         </div>
 
-        <div className="grid grid-cols-7 divide-x divide-y divide-slate-100 dark:divide-slate-800">
+        <div className="grid grid-cols-7 divide-x divide-y divide-cozy-sand/70 dark:divide-slate-800">
           {gridCells.map((cell) => {
             const dayEvents = eventsByDate.get(cell.dateKey) ?? [];
             return (
               <div
                 key={cell.dateKey}
                 data-testid={`calendar-day-${cell.dateKey}`}
-                className={`group min-h-[112px] p-1.5 transition ${
-                  cell.inCurrentMonth
-                    ? 'bg-white dark:bg-slate-900'
-                    : 'bg-slate-50/70 text-slate-400 dark:bg-slate-950/40 dark:text-slate-600'
+                className={`group min-h-[116px] p-2 transition-colors ${
+                  cell.isToday
+                    ? 'bg-cozy-sage/8 dark:bg-cozy-sage/10'
+                    : cell.inCurrentMonth
+                      ? 'bg-white dark:bg-slate-900'
+                      : 'bg-cozy-cream/55 text-slate-400 dark:bg-slate-950/40 dark:text-slate-600'
                 }`}
               >
-                <div className="mb-1 flex items-center justify-between">
+                <div className="mb-1.5 flex items-center justify-between">
                   <span
-                    className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
+                    className={`inline-flex h-6 w-6 items-center justify-center rounded-sm text-xs font-semibold tabular-nums ${
                       cell.isToday
-                        ? 'bg-blue-600 text-white'
+                        ? 'bg-blue-600 text-white shadow-2xs'
                         : cell.inCurrentMonth
-                          ? 'text-slate-700 dark:text-slate-200'
+                          ? 'text-cozy-forest dark:text-cozy-cream'
                           : 'text-slate-400 dark:text-slate-600'
                     }`}
                   >
@@ -321,7 +310,7 @@ export function CalendarView({
                     }}
                     title={`Thêm lịch ngày ${cell.dateKey}`}
                     aria-label={`Thêm lịch ngày ${cell.dateKey}`}
-                    className="rounded p-0.5 text-slate-400 opacity-0 transition group-hover:opacity-100 hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-slate-800"
+                    className="rounded-lg p-0.5 text-slate-400 opacity-0 transition group-hover:opacity-100 hover:bg-cozy-sand/50 hover:text-cozy-forest dark:hover:bg-slate-800 dark:hover:text-cozy-cream"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -338,14 +327,14 @@ export function CalendarView({
 
                       const pillClass =
                         ev.kind === 'SCHEDULE'
-                          ? 'border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 dark:border-teal-900 dark:bg-teal-950/60 dark:text-teal-300'
+                          ? 'border-sky-300/80 bg-sky-50 text-sky-900 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200'
                           : ev.kind === 'MILESTONE'
-                            ? 'border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100 dark:border-violet-900 dark:bg-violet-950/60 dark:text-violet-300'
+                            ? 'border-cozy-gold/50 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold'
                             : isOverdueTask
                               ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300'
                               : isDoneTask
-                                ? 'border-slate-200 bg-slate-100 text-slate-500 line-through dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
-                                : 'border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300';
+                                ? 'border-cozy-sand bg-cozy-cream/80 text-slate-500 line-through dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
+                                : 'border-cozy-sage/45 bg-cozy-sage/12 text-cozy-forest hover:bg-cozy-sage/22 dark:border-cozy-sage/35 dark:bg-cozy-sage/18 dark:text-cozy-cream';
 
                       return (
                         <button

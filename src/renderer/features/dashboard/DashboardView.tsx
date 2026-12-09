@@ -239,35 +239,39 @@ export function DashboardView({
       {/* Cozy Workspace + RPG Hero Banner */}
       <section
         data-testid="rpg-hero-banner"
-        className="relative overflow-hidden rounded-2xl border border-cozy-sand bg-gradient-to-br from-[#FAF6EE] via-cozy-cream to-[#EFE8D8] p-5 shadow-2xs dark:border-slate-800 dark:from-[#26312B] dark:via-[#222B26] dark:to-[#1C2420]"
+        className="relative overflow-hidden rounded-2xl border border-cozy-sand/90 bg-gradient-to-br from-[#FCF9F2] via-[#F7F2E7] to-[#EFE7D7] p-5 shadow-xs dark:border-slate-800 dark:from-[#26312B] dark:via-[#222B26] dark:to-[#1C2420]"
       >
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-cozy-gold/40 bg-cozy-gold/12 px-3 py-1 text-xs font-semibold text-amber-800 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
-              <Compass className="h-3.5 w-3.5" />
-              <span>{t('rpgTitle')}</span>
-              <span className="opacity-60">•</span>
-              <span className="font-normal italic">{t('rpgSubtitle')}</span>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h1 className="text-2xl font-bold tracking-tight text-cozy-forest dark:text-cozy-cream">
+                  {t('dashboardHeading')}
+                </h1>
+                <span className="text-xs font-medium text-slate-500 tabular-nums dark:text-slate-400">
+                  {t('todayLabel')}:{' '}
+                  <strong className="font-semibold text-cozy-forest dark:text-cozy-cream">
+                    {localToday}
+                  </strong>
+                </span>
+              </div>
+
+              <p className="inline-flex flex-wrap items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                <Compass className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-cozy-gold" />
+                <span className="font-semibold text-amber-800 dark:text-cozy-gold">
+                  {t('rpgTitle')}
+                </span>
+                <span className="text-slate-400">•</span>
+                <span>{t('rpgSubtitle')}</span>
+              </p>
             </div>
 
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h1 className="text-xl font-bold tracking-tight text-cozy-forest dark:text-cozy-cream">
-                {t('dashboardHeading')}
-              </h1>
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                {t('todayLabel')}:{' '}
-                <strong className="text-cozy-forest dark:text-cozy-cream">
-                  {localToday}
-                </strong>
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={onNavigateDailyPlan}
                 data-testid="dashboard-open-daily-plan"
-                className="inline-flex items-center gap-2 rounded-xl border border-cozy-sage/45 bg-cozy-sage/18 px-3.5 py-2 text-xs font-semibold text-cozy-forest transition hover:bg-cozy-sage/28 dark:border-cozy-sage/40 dark:bg-cozy-sage/20 dark:text-cozy-cream dark:hover:bg-cozy-sage/30"
+                className="inline-flex h-9 items-center gap-2 rounded-xl border border-cozy-sage/45 bg-cozy-sage/18 px-3.5 text-xs font-semibold text-cozy-forest transition-colors hover:bg-cozy-sage/28 dark:border-cozy-sage/40 dark:bg-cozy-sage/20 dark:text-cozy-cream dark:hover:bg-cozy-sage/30"
               >
                 <ListChecks className="h-4 w-4 text-blue-600 dark:text-cozy-sage" />
                 <span>{t('openDailyPlanBtn')}</span>
@@ -275,9 +279,9 @@ export function DashboardView({
 
               <span
                 data-testid="rpg-daily-xp"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-cozy-gold/45 bg-white/80 px-3 py-2 text-xs font-semibold text-amber-800 dark:border-cozy-gold/30 dark:bg-slate-900/70 dark:text-cozy-gold"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cozy-gold/45 bg-white/85 px-3 text-xs font-semibold text-amber-800 tabular-nums dark:border-cozy-gold/30 dark:bg-slate-900/70 dark:text-cozy-gold"
               >
-                <Sparkles className="h-3.5 w-3.5 text-cozy-gold" />
+                <Sparkles className="h-3.5 w-3.5 text-amber-700 dark:text-cozy-gold" />
                 <span>
                   {t('dailyXpLabel')}: {rpg.dailyXpEarned}
                 </span>
@@ -288,49 +292,49 @@ export function DashboardView({
           {/* RPG Adventurer Level & XP Card */}
           <div
             data-testid="rpg-level-card"
-            className="w-full max-w-md rounded-2xl border border-cozy-gold/35 bg-cozy-forest p-4 text-cozy-cream shadow-sm dark:border-cozy-gold/30 dark:bg-[#19211D]"
+            className="w-full max-w-md rounded-2xl border border-cozy-gold/35 bg-cozy-forest p-4 text-cozy-cream shadow-sm dark:border-cozy-gold/30 dark:bg-[#18201C]"
           >
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+              <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cozy-gold/45 bg-cozy-gold/18 text-cozy-gold">
                   <Award className="h-5 w-5" />
                 </div>
-                <div>
-                  <p className="text-[11px] font-medium tracking-wider text-cozy-sand/80 uppercase">
+                <div className="min-w-0">
+                  <p className="text-[10.5px] font-semibold tracking-wider text-cozy-sand/85 uppercase">
                     {t('adventurerStatus')}
                   </p>
-                  <p className="text-sm font-bold text-cozy-cream">
+                  <p className="truncate text-sm font-bold text-cozy-cream">
                     {t('levelWord')} {rpg.level} —{' '}
                     {getRankLabel(rpg.rankTitle, language)}
                   </p>
                 </div>
               </div>
 
-              <div className="text-right">
+              <div className="shrink-0 text-right tabular-nums">
                 <p className="font-mono text-xs font-bold text-cozy-gold">
                   {rpg.xpInCurrentLevel} / {rpg.xpForNextLevel} XP
                 </p>
-                <p className="text-[11px] text-cozy-sand/75">
+                <p className="text-[11px] text-cozy-sand/80">
                   {t('totalXpLabel')} {rpg.totalXp} XP
                 </p>
               </div>
             </div>
 
-            <div className="mt-3 space-y-1">
+            <div className="mt-3.5 space-y-1.5">
               <div
                 role="progressbar"
                 aria-label="Tiến độ kinh nghiệm cấp độ"
                 aria-valuenow={rpg.levelProgressPercent}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                className="h-2.5 w-full overflow-hidden rounded-full bg-white/12"
+                className="h-2 w-full overflow-hidden rounded-none bg-white/12"
               >
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-cozy-sage to-cozy-gold transition-all duration-300"
+                  className="h-full rounded-none bg-gradient-to-r from-cozy-sage to-cozy-gold transition-all duration-300"
                   style={{ width: `${Math.max(rpg.levelProgressPercent, rpg.totalXp > 0 ? 4 : 0)}%` }}
                 />
               </div>
-              <div className="flex items-center justify-between text-[11px] text-cozy-sand/75">
+              <div className="flex items-center justify-between text-[11px] text-cozy-sand/80 tabular-nums">
                 <span>
                   {rpg.completedQuestsCount} {t('questsDoneLabel')}
                 </span>
@@ -351,17 +355,17 @@ export function DashboardView({
           type="button"
           data-testid="kpi-active-projects"
           onClick={() => onNavigateProjects('IN_PROGRESS')}
-          className="group flex items-center justify-between rounded-2xl border border-cozy-sand bg-white p-4 text-left shadow-2xs transition hover:border-cozy-sage hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-cozy-sage/70"
+          className="group flex items-center justify-between rounded-2xl border border-cozy-sand/90 bg-white px-4 py-4 text-left shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-cozy-sage hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-cozy-sage/70"
         >
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {t('kpiActiveProjects')}
             </p>
-            <p className="mt-1 text-2xl font-bold text-cozy-forest dark:text-cozy-cream">
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-cozy-forest tabular-nums dark:text-cozy-cream">
               {summary.counts.activeProjects}
             </p>
           </div>
-          <div className="rounded-xl bg-cozy-sage/18 p-2.5 text-blue-600 transition group-hover:bg-cozy-sage/28 dark:bg-cozy-sage/20 dark:text-cozy-sage">
+          <div className="rounded-xl border border-cozy-sage/25 bg-cozy-sage/14 p-2.5 text-blue-600 transition-colors group-hover:bg-cozy-sage/24 dark:border-cozy-sage/25 dark:bg-cozy-sage/18 dark:text-cozy-sage">
             <FolderKanban className="h-5 w-5" />
           </div>
         </button>
@@ -370,17 +374,17 @@ export function DashboardView({
           type="button"
           data-testid="kpi-today-tasks"
           onClick={() => onNavigateTasks('TODAY')}
-          className="group flex items-center justify-between rounded-2xl border border-cozy-sand bg-white p-4 text-left shadow-2xs transition hover:border-cozy-gold hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-cozy-gold/70"
+          className="group flex items-center justify-between rounded-2xl border border-cozy-sand/90 bg-white px-4 py-4 text-left shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-cozy-gold hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-cozy-gold/70"
         >
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {t('kpiTodayTasks')}
             </p>
-            <p className="mt-1 text-2xl font-bold text-cozy-forest dark:text-cozy-cream">
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-cozy-forest tabular-nums dark:text-cozy-cream">
               {summary.counts.todayTasks}
             </p>
           </div>
-          <div className="rounded-xl bg-cozy-gold/18 p-2.5 text-amber-700 transition group-hover:bg-cozy-gold/28 dark:bg-cozy-gold/20 dark:text-cozy-gold">
+          <div className="rounded-xl border border-cozy-gold/25 bg-cozy-gold/15 p-2.5 text-amber-700 transition-colors group-hover:bg-cozy-gold/25 dark:border-cozy-gold/25 dark:bg-cozy-gold/18 dark:text-cozy-gold">
             <Clock className="h-5 w-5" />
           </div>
         </button>
@@ -389,18 +393,18 @@ export function DashboardView({
           type="button"
           data-testid="kpi-overdue-tasks"
           onClick={() => onNavigateTasks('OVERDUE')}
-          className={`group flex items-center justify-between rounded-2xl border bg-white p-4 text-left shadow-2xs transition hover:shadow-sm dark:bg-slate-900 ${
+          className={`group flex items-center justify-between rounded-2xl border px-4 py-4 text-left shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm ${
             summary.counts.overdueTasks > 0
-              ? 'border-red-300/80 hover:border-red-400 dark:border-red-900/70 dark:hover:border-red-800'
-              : 'border-cozy-sand hover:border-cozy-gold dark:border-slate-800'
+              ? 'border-red-200/90 bg-red-50/35 hover:border-red-300 dark:border-red-900/60 dark:bg-red-950/20 dark:hover:border-red-800'
+              : 'border-cozy-sand/90 bg-white hover:border-cozy-gold dark:border-slate-800 dark:bg-slate-900'
           }`}
         >
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {t('kpiOverdueTasks')}
             </p>
             <p
-              className={`mt-1 text-2xl font-bold ${
+              className={`mt-1.5 text-2xl font-bold tracking-tight tabular-nums ${
                 summary.counts.overdueTasks > 0
                   ? 'text-red-600 dark:text-red-400'
                   : 'text-cozy-forest dark:text-cozy-cream'
@@ -409,7 +413,7 @@ export function DashboardView({
               {summary.counts.overdueTasks}
             </p>
           </div>
-          <div className="rounded-xl bg-red-50 p-2.5 text-red-600 transition group-hover:bg-red-100 dark:bg-red-950/60 dark:text-red-400">
+          <div className="rounded-xl border border-red-200/60 bg-red-50 p-2.5 text-red-600 transition-colors group-hover:bg-red-100/80 dark:border-red-900/50 dark:bg-red-950/60 dark:text-red-400">
             <AlertTriangle className="h-5 w-5" />
           </div>
         </button>
@@ -418,17 +422,17 @@ export function DashboardView({
           type="button"
           data-testid="kpi-completed-tasks"
           onClick={() => onNavigateTasks('COMPLETED')}
-          className="group flex items-center justify-between rounded-2xl border border-cozy-sand bg-white p-4 text-left shadow-2xs transition hover:border-cozy-sage hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-cozy-sage/70"
+          className="group flex items-center justify-between rounded-2xl border border-cozy-sand/90 bg-white px-4 py-4 text-left shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-cozy-sage hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-cozy-sage/70"
         >
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {t('kpiCompletedTasks')}
             </p>
-            <p className="mt-1 text-2xl font-bold text-cozy-forest dark:text-cozy-cream">
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-cozy-forest tabular-nums dark:text-cozy-cream">
               {summary.counts.completedTasks}
             </p>
           </div>
-          <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600 transition group-hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-cozy-sage">
+          <div className="rounded-xl border border-emerald-200/70 bg-emerald-50 p-2.5 text-emerald-700 transition-colors group-hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-950/60 dark:text-cozy-sage">
             <CheckCircle2 className="h-5 w-5" />
           </div>
         </button>
@@ -451,7 +455,7 @@ export function DashboardView({
                 </h2>
               </div>
               <div className="flex items-center gap-3">
-                <span className="rounded-full border border-cozy-gold/40 bg-cozy-gold/12 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-cozy-gold">
+                <span className="rounded-sm border border-cozy-gold/40 bg-cozy-gold/12 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-cozy-gold">
                   +{rpg.dailyXpEarned} XP
                 </span>
                 <button
@@ -500,14 +504,14 @@ export function DashboardView({
                           >
                             {task.title}
                           </button>
-                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          <div className="mt-1.5 flex flex-wrap items-center gap-2">
                             <TaskPriorityBadge priority={task.priority} />
                             {overdue ? (
-                              <span className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                              <span className="text-[11px] font-semibold text-red-600 tabular-nums dark:text-red-400">
                                 Quá hạn • {task.dueDate}
                               </span>
                             ) : (
-                              <span className="text-[11px] text-slate-500">
+                              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                                 Hôm nay
                               </span>
                             )}
@@ -515,7 +519,7 @@ export function DashboardView({
                         </div>
                       </div>
 
-                      <span className="shrink-0 rounded-full border border-cozy-gold/45 bg-amber-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-800 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
+                      <span className="shrink-0 rounded-sm border border-cozy-gold/45 bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-800 tabular-nums dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
                         +{xpReward} XP
                       </span>
                     </li>
@@ -655,7 +659,7 @@ export function DashboardView({
                   {DEFAULT_RPG_SKILLS.map((seed) => (
                     <span
                       key={seed.name}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-cozy-sand bg-white px-2.5 py-0.5 text-[11px] font-medium text-cozy-forest dark:border-slate-700 dark:bg-slate-900 dark:text-cozy-cream"
+                      className="inline-flex items-center gap-1.5 rounded-sm border border-cozy-sand bg-white px-2 py-0.5 text-[11px] font-medium text-cozy-forest dark:border-slate-700 dark:bg-slate-900 dark:text-cozy-cream"
                     >
                       <span
                         className="h-2 w-2 rounded-full"
@@ -690,13 +694,13 @@ export function DashboardView({
                         />
                         <span className="truncate">{skill.name}</span>
                       </span>
-                      <span className="shrink-0 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                      <span className="shrink-0 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
                         Lv.{skill.level} • {skill.xp} XP
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-cozy-sand/70 dark:bg-slate-800">
+                    <div className="h-2 w-full overflow-hidden rounded-none bg-cozy-sand/70 dark:bg-slate-800">
                       <div
-                        className="h-full rounded-full transition-all duration-300"
+                        className="h-full rounded-none transition-all duration-300"
                         style={{
                           width: `${Math.max(skill.progressPercent, skill.xp > 0 ? 8 : 0)}%`,
                           backgroundColor: skill.color,
@@ -732,8 +736,8 @@ export function DashboardView({
             ) : (
               <div className="space-y-3">
                 {summary.upcomingSchedules.length > 0 && (
-                  <div className="space-y-1.5">
-                    <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                  <div className="space-y-2">
+                    <p className="text-[10.5px] font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
                       {t('personalSchedulesLabel')}
                     </p>
                     {summary.upcomingSchedules.slice(0, 4).map((sch) => (
@@ -741,12 +745,12 @@ export function DashboardView({
                         key={sch.id}
                         type="button"
                         onClick={onNavigateCalendar}
-                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-cozy-sage/40 bg-cozy-sage/10 px-2.5 py-1.5 text-left text-xs hover:bg-cozy-sage/20 dark:border-cozy-sage/30 dark:bg-cozy-sage/12"
+                        className="flex w-full flex-col gap-0.5 rounded-xl border border-cozy-sage/40 bg-cozy-sage/10 px-3 py-2 text-left text-xs transition-colors hover:bg-cozy-sage/20 dark:border-cozy-sage/30 dark:bg-cozy-sage/12 dark:hover:bg-cozy-sage/20"
                       >
-                        <span className="truncate font-medium text-cozy-forest dark:text-cozy-cream">
+                        <span className="truncate font-semibold text-cozy-forest dark:text-cozy-cream">
                           {sch.title}
                         </span>
-                        <span className="shrink-0 text-[11px] text-slate-600 dark:text-cozy-sage">
+                        <span className="font-mono text-[11px] text-slate-600 tabular-nums dark:text-cozy-sage">
                           {toLocalDateKey(sch.startAt)} •{' '}
                           {formatLocalTimeRange(sch.startAt, sch.endAt)}
                         </span>
@@ -756,8 +760,8 @@ export function DashboardView({
                 )}
 
                 {summary.upcomingDeadlines.length > 0 && (
-                  <div className="space-y-1.5">
-                    <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                  <div className="space-y-2">
+                    <p className="text-[10.5px] font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
                       {t('upcomingDeadlinesLabel')}
                     </p>
                     {summary.upcomingDeadlines.slice(0, 5).map((item) => (
@@ -771,19 +775,19 @@ export function DashboardView({
                             onOpenProject(item.projectId, 'milestones');
                           }
                         }}
-                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-cozy-sand/90 px-2.5 py-1.5 text-left text-xs hover:bg-cozy-cream/70 dark:border-slate-800 dark:hover:bg-slate-800/50"
+                        className="flex w-full items-center justify-between gap-2.5 rounded-xl border border-cozy-sand/90 bg-cozy-cream/35 px-3 py-2 text-left text-xs transition-colors hover:border-cozy-sage/60 hover:bg-cozy-cream/80 dark:border-slate-800 dark:bg-slate-950/35 dark:hover:border-cozy-sage/50 dark:hover:bg-slate-800/50"
                       >
-                        <span className="flex min-w-0 items-center gap-1.5">
+                        <span className="flex min-w-0 items-center gap-2">
                           {item.kind === 'MILESTONE' ? (
-                            <Flag className="h-3.5 w-3.5 shrink-0 text-cozy-gold" />
+                            <Flag className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-cozy-gold" />
                           ) : (
-                            <Clock className="h-3.5 w-3.5 shrink-0 text-cozy-sage" />
+                            <Clock className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-cozy-sage" />
                           )}
                           <span className="truncate font-medium text-cozy-forest dark:text-cozy-cream">
                             {item.title}
                           </span>
                         </span>
-                        <span className="shrink-0 font-mono text-[11px] text-slate-500">
+                        <span className="shrink-0 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
                           {item.dueDate}
                         </span>
                       </button>

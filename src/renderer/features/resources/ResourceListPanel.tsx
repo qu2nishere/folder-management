@@ -55,7 +55,7 @@ function ResourceTypeIcon({ type }: { type: ResourceType }) {
     case 'FILE':
       return <FileText className="h-4 w-4 text-blue-500" />;
     case 'WORKSPACE':
-      return <Layers className="h-4 w-4 text-violet-500" />;
+      return <Layers className="h-4 w-4 text-amber-600 dark:text-cozy-gold" />;
     case 'GIT_LOCAL':
       return <FolderGit2 className="h-4 w-4 text-orange-500" />;
     case 'URL':
@@ -375,7 +375,7 @@ export function ResourceListPanel({
                       </span>
                       <AvailabilityBadge availability={resource.availability} />
                       {resource.isRelative && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300">
+                        <span className="inline-flex items-center gap-1 rounded-sm border border-cozy-gold/45 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
                           <FolderSymlink className="h-2.5 w-2.5" />
                           <span>Relative</span>
                         </span>
@@ -388,7 +388,7 @@ export function ResourceListPanel({
                         />
                       )}
                       {parentProject && (
-                        <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                        <span className="rounded-sm bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
                           {parentProject.name}
                         </span>
                       )}

@@ -27,7 +27,7 @@ export type NavSection =
   | 'settings';
 
 const SIDEBAR_STORAGE_KEY = 'project_hub_sidebar_width';
-const DEFAULT_WIDTH = 252;
+const DEFAULT_WIDTH = 264;
 const COMPACT_WIDTH = 72;
 const COMPACT_THRESHOLD = 132;
 const MIN_EXPANDED_WIDTH = 188;
@@ -129,12 +129,12 @@ export function Sidebar({
   }
 
   const navBtnClass = (active: boolean) =>
-    `group flex w-full items-center rounded-xl text-left text-sm font-medium transition ${
+    `group flex w-full items-center rounded-xl text-left text-[13.5px] transition-colors duration-150 ${
       isCompact ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'
     } ${
       active
-        ? 'border border-cozy-sage/45 bg-cozy-sage/18 text-cozy-forest shadow-2xs dark:border-cozy-sage/40 dark:bg-cozy-sage/20 dark:text-cozy-cream'
-        : 'border border-transparent text-slate-700 hover:bg-cozy-sand/55 hover:text-cozy-forest dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-cozy-cream'
+        ? 'border border-cozy-sage/45 bg-cozy-sage/18 font-semibold text-cozy-forest shadow-2xs dark:border-cozy-sage/40 dark:bg-cozy-sage/22 dark:text-cozy-cream'
+        : 'border border-transparent font-medium text-slate-700 hover:bg-cozy-sand/50 hover:text-cozy-forest dark:text-slate-300 dark:hover:bg-slate-800/75 dark:hover:text-cozy-cream'
     }`;
 
   return (
@@ -157,10 +157,10 @@ export function Sidebar({
           </div>
           {!isCompact && (
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold tracking-tight text-cozy-forest dark:text-cozy-cream">
+              <p className="truncate text-[13px] font-bold tracking-wide text-cozy-forest dark:text-cozy-cream">
                 PROJECT HUB
               </p>
-              <p className="truncate text-[11px] font-medium text-cozy-gold">
+              <p className="truncate text-[10.5px] font-medium text-amber-700 dark:text-cozy-gold">
                 {t('appTagline')}
               </p>
             </div>
@@ -195,21 +195,21 @@ export function Sidebar({
       )}
 
       <nav
-        className="flex-1 space-y-4 overflow-y-auto p-3"
+        className="flex-1 space-y-3.5 overflow-y-auto px-3 py-3.5"
         aria-label="Điều hướng chính"
       >
         {/* Cụm 1: Tổng quan & Lịch */}
         <section
           data-testid="sidebar-group-overview"
           aria-label={t('navGroupOverview')}
-          className="rounded-2xl border border-cozy-sand/85 bg-cozy-cream/70 p-1.5 dark:border-slate-800 dark:bg-[#1E2622]/75"
+          className="rounded-2xl border border-cozy-sand/70 bg-cozy-cream/55 p-1.5 dark:border-slate-800/90 dark:bg-[#1E2622]/70"
         >
           {!isCompact && (
-            <p className="px-2.5 pt-1 pb-1.5 text-[10px] font-bold tracking-wider text-cozy-gold uppercase">
+            <p className="px-2.5 pt-1 pb-1.5 text-[10px] font-bold tracking-wider text-amber-700/90 uppercase dark:text-cozy-gold">
               {t('navGroupOverview')}
             </p>
           )}
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             <button
               type="button"
               title={t('navDashboard')}
@@ -242,14 +242,14 @@ export function Sidebar({
         <section
           data-testid="sidebar-group-workspace"
           aria-label={t('navGroupWorkspace')}
-          className="rounded-2xl border border-cozy-sand/85 bg-cozy-cream/70 p-1.5 dark:border-slate-800 dark:bg-[#1E2622]/75"
+          className="rounded-2xl border border-cozy-sand/70 bg-cozy-cream/55 p-1.5 dark:border-slate-800/90 dark:bg-[#1E2622]/70"
         >
           {!isCompact && (
             <p className="px-2.5 pt-1 pb-1.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
               {t('navGroupWorkspace')}
             </p>
           )}
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             <button
               type="button"
               title={t('navDailyPlan')}

@@ -140,7 +140,7 @@ function domNodeToReact(node: Node, key: string): ReactNode {
       return (
         <blockquote
           key={key}
-          className="my-3 rounded-r-xl border-l-4 border-cozy-gold bg-cozy-cream/70 px-4 py-2.5 text-sm text-slate-700 italic dark:border-cozy-gold/70 dark:bg-slate-950/60 dark:text-slate-300"
+          className="my-3 rounded-sm border border-cozy-gold/50 bg-cozy-cream/70 px-4 py-2.5 text-sm text-slate-700 italic dark:border-cozy-gold/40 dark:bg-slate-950/60 dark:text-slate-300"
         >
           {children}
         </blockquote>

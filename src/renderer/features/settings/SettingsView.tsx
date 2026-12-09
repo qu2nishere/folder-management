@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
   Copy,
   Database,
   Download,
   FolderOpen,
   Globe,
+  HardDrive,
   Keyboard,
   Monitor,
   Moon,
+  Palette,
   ShieldAlert,
   Sun,
   Upload,
@@ -239,10 +242,10 @@ export function SettingsView({
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+        <h1 className="text-2xl font-bold tracking-tight text-cozy-forest dark:text-cozy-cream">
           {t('settingsHeading')}
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
           {t('settingsSubtitle')}
         </p>
       </div>
@@ -254,14 +257,14 @@ export function SettingsView({
       )}
 
       {/* Language section */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-2xl border border-cozy-sand/90 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center gap-2">
-          <Globe className="h-4 w-4 text-cozy-sage" />
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <Globe className="h-4 w-4 text-blue-600 dark:text-cozy-sage" />
+          <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
             {t('settingsLanguageTitle')}
           </h2>
         </div>
-        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
           {t('settingsLanguageDesc')}
         </p>
 
@@ -275,15 +278,22 @@ export function SettingsView({
                 data-testid={`language-option-${opt.value}`}
                 aria-pressed={active}
                 onClick={() => void handleSelectLanguage(opt.value)}
-                className={`flex flex-col items-start gap-1 rounded-xl border p-3.5 text-left transition ${
+                className={`relative flex flex-col items-start gap-1 rounded-xl border p-3.5 text-left transition-colors ${
                   active
-                    ? 'border-blue-600 bg-blue-50/70 ring-1 ring-blue-600 dark:border-cozy-sage dark:bg-cozy-sage/15 dark:ring-cozy-sage'
-                    : 'border-slate-200 hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700'
+                    ? 'border-cozy-sage bg-cozy-sage/12 ring-1 ring-cozy-sage/60 dark:border-cozy-sage dark:bg-cozy-sage/18'
+                    : 'border-cozy-sand/90 bg-cozy-cream/30 hover:border-cozy-sage/60 hover:bg-cozy-cream/65 dark:border-slate-800 dark:bg-slate-950/35 dark:hover:border-slate-700'
                 }`}
               >
-                <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                  {opt.label}
-                </p>
+                <div className="flex w-full items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-cozy-forest dark:text-cozy-cream">
+                    {opt.label}
+                  </p>
+                  {active && (
+                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-sm bg-blue-600 text-white">
+                      <Check className="h-2.5 w-2.5" />
+                    </span>
+                  )}
+                </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {opt.desc}
                 </p>
@@ -294,11 +304,14 @@ export function SettingsView({
       </section>
 
       {/* Theme section */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-          {t('settingsThemeTitle')}
-        </h2>
-        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+      <section className="rounded-2xl border border-cozy-sand/90 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2">
+          <Palette className="h-4 w-4 text-amber-700 dark:text-cozy-gold" />
+          <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
+            {t('settingsThemeTitle')}
+          </h2>
+        </div>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
           {t('settingsThemeDesc')}
         </p>
 
@@ -314,19 +327,28 @@ export function SettingsView({
                 data-testid={`theme-option-${opt.value}`}
                 aria-pressed={active}
                 onClick={() => handleSelectTheme(opt.value)}
-                className={`flex flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition ${
+                className={`flex flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition-colors ${
                   active
-                    ? 'border-blue-600 bg-blue-50/70 ring-1 ring-blue-600 dark:border-blue-500 dark:bg-blue-950/50 dark:ring-blue-500'
-                    : 'border-slate-200 hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700'
+                    ? 'border-cozy-sage bg-cozy-sage/12 ring-1 ring-cozy-sage/60 dark:border-cozy-sage dark:bg-cozy-sage/18'
+                    : 'border-cozy-sand/90 bg-cozy-cream/30 hover:border-cozy-sage/60 hover:bg-cozy-cream/65 dark:border-slate-800 dark:bg-slate-950/35 dark:hover:border-slate-700'
                 }`}
               >
-                <Icon
-                  className={`h-4 w-4 ${
-                    active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500'
-                  }`}
-                />
+                <div className="flex w-full items-center justify-between">
+                  <Icon
+                    className={`h-4 w-4 ${
+                      active
+                        ? 'text-blue-600 dark:text-cozy-sage'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  />
+                  {active && (
+                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-sm bg-blue-600 text-white">
+                      <Check className="h-2.5 w-2.5" />
+                    </span>
+                  )}
+                </div>
                 <div>
-                  <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  <p className="text-xs font-semibold text-cozy-forest dark:text-cozy-cream">
                     {opt.label}
                   </p>
                   <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
@@ -340,11 +362,11 @@ export function SettingsView({
       </section>
 
       {/* Global Shortcut section */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-2xl border border-cozy-sand/90 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Keyboard className="h-4 w-4 text-blue-600" />
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <Keyboard className="h-4 w-4 text-blue-600 dark:text-cozy-sage" />
+            <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
               {t('settingsShortcutTitle')}
             </h2>
           </div>
@@ -352,7 +374,7 @@ export function SettingsView({
           {settings && (
             <span
               data-testid="shortcut-status-badge"
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+              className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-medium ${
                 settings.globalShortcutStatus === 'REGISTERED'
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300'
                   : settings.globalShortcutStatus === 'CONFLICT'
@@ -445,10 +467,10 @@ export function SettingsView({
       </section>
 
       {/* Data directory section */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-2xl border border-cozy-sand/90 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center gap-2">
-          <Database className="h-4 w-4 text-blue-600" />
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <Database className="h-4 w-4 text-blue-600 dark:text-cozy-sage" />
+          <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
             {t('settingsDataDirTitle')}
           </h2>
         </div>
@@ -501,10 +523,13 @@ export function SettingsView({
       </section>
 
       {/* Backup & Restore section */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-          {t('settingsBackupTitle')}
-        </h2>
+      <section className="rounded-2xl border border-cozy-sand/90 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2">
+          <HardDrive className="h-4 w-4 text-amber-700 dark:text-cozy-gold" />
+          <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
+            {t('settingsBackupTitle')}
+          </h2>
+        </div>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
           Sử dụng SQLite Online Backup API để tạo bản snapshot nhất quán (an toàn khi đang chạy WAL).
           Khi khôi phục, hệ thống kiểm tra tính toàn vẹn file trước và tự động sao lưu dự phòng dữ liệu hiện tại để rollback nếu có lỗi.

@@ -174,7 +174,7 @@ export function TaskDetailModal({
               <TaskStatusBadge status={detail.status} />
               <TaskPriorityBadge priority={detail.priority} />
               {project ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span className="inline-flex items-center gap-1.5 rounded-sm bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                   <span
                     className="h-2 w-2 rounded-full"
                     style={{ backgroundColor: project.color ?? '#2563eb' }}
@@ -182,17 +182,17 @@ export function TaskDetailModal({
                   {project.name}
                 </span>
               ) : (
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                <span className="rounded-sm bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                   Việc cá nhân (Độc lập)
                 </span>
               )}
               {milestone && (
-                <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">
+                <span className="rounded-sm border border-cozy-gold/35 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 dark:border-cozy-gold/30 dark:bg-cozy-gold/15 dark:text-cozy-gold">
                   Milestone: {milestone.name}
                 </span>
               )}
               {category && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span className="inline-flex items-center gap-1 rounded-sm bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                   <span
                     className="h-2 w-2 rounded-full"
                     style={{ backgroundColor: category.color ?? '#2563eb' }}

@@ -32,12 +32,12 @@ interface TaskKanbanBoardProps {
   onDeleteTask: (task: Task) => void;
 }
 
-const COLUMN_ACCENT: Record<TaskStatus, string> = {
-  TODO: 'border-t-slate-400',
-  IN_PROGRESS: 'border-t-blue-500',
-  BLOCKED: 'border-t-amber-500',
-  DONE: 'border-t-emerald-500',
-  CANCELLED: 'border-t-slate-300',
+const COLUMN_DOT: Record<TaskStatus, string> = {
+  TODO: 'bg-slate-400',
+  IN_PROGRESS: 'bg-blue-500',
+  BLOCKED: 'bg-amber-500',
+  DONE: 'bg-emerald-500',
+  CANCELLED: 'bg-slate-300 dark:bg-slate-600',
 };
 
 export function TaskKanbanBoard({
@@ -98,26 +98,29 @@ export function TaskKanbanBoard({
                 onChangeStatus(task, columnStatus);
               }
             }}
-            className={`flex min-h-[320px] flex-col rounded-xl border border-t-4 bg-slate-100/70 p-2.5 transition dark:bg-slate-900/70 ${
-              COLUMN_ACCENT[columnStatus]
-            } ${
+            className={`flex min-h-[340px] flex-col rounded-2xl border bg-cozy-cream/65 p-3 transition-colors dark:bg-[#1E2622]/80 ${
               isOver
-                ? 'border-blue-500 ring-2 ring-blue-500/30'
-                : 'border-slate-200 dark:border-slate-800'
+                ? 'border-cozy-sage ring-2 ring-cozy-sage/30'
+                : 'border-cozy-sand/90 dark:border-slate-800'
             }`}
           >
-            <header className="mb-2.5 flex items-center justify-between px-1">
-              <h3 className="text-xs font-bold tracking-wide text-slate-700 uppercase dark:text-slate-200">
-                {TASK_STATUS_LABELS[columnStatus]}
-              </h3>
-              <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 shadow-2xs dark:bg-slate-800 dark:text-slate-300">
+            <header className="mb-3 flex items-center justify-between px-1">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${COLUMN_DOT[columnStatus]}`}
+                />
+                <h3 className="text-xs font-bold tracking-wider text-cozy-forest uppercase dark:text-cozy-cream">
+                  {TASK_STATUS_LABELS[columnStatus]}
+                </h3>
+              </div>
+              <span className="rounded-sm border border-cozy-sand/80 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums shadow-2xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                 {colTasks.length}
               </span>
             </header>
 
-            <div className="flex-1 space-y-2">
+            <div className="flex-1 space-y-2.5">
               {colTasks.length === 0 ? (
-                <div className="flex h-24 items-center justify-center rounded-lg border border-dashed border-slate-300/80 text-center text-[11px] text-slate-400 dark:border-slate-700 dark:text-slate-500">
+                <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-cozy-sand text-center text-[11px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
                   Kéo thả công việc vào đây
                 </div>
               ) : (
@@ -147,10 +150,10 @@ export function TaskKanbanBoard({
                         setDraggingTaskId(null);
                         setDragOverColumn(null);
                       }}
-                      className={`cursor-grab rounded-xl border bg-white p-3 shadow-2xs transition active:cursor-grabbing dark:bg-slate-900 ${
+                      className={`cursor-grab rounded-xl border bg-white p-3.5 shadow-2xs transition-all duration-150 hover:shadow-sm active:cursor-grabbing dark:bg-slate-900 ${
                         overdue
-                          ? 'border-red-200 dark:border-red-900/70'
-                          : 'border-slate-200 hover:border-blue-300 dark:border-slate-800 dark:hover:border-blue-800'
+                          ? 'border-red-200/90 dark:border-red-900/70'
+                          : 'border-cozy-sand/90 hover:border-cozy-sage/80 dark:border-slate-800 dark:hover:border-cozy-sage/60'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -189,7 +192,7 @@ export function TaskKanbanBoard({
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         <TaskPriorityBadge priority={task.priority} />
                         {overdue && (
-                          <span className="inline-flex items-center gap-0.5 rounded-full border border-red-200 bg-red-50 px-1.5 py-0.5 text-[10px] font-semibold text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300">
+                          <span className="inline-flex items-center gap-0.5 rounded-sm border border-red-200 bg-red-50 px-1.5 py-0.5 text-[10px] font-semibold text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300">
                             <AlertTriangle className="h-2.5 w-2.5" />
                             <span>Quá hạn</span>
                           </span>
@@ -209,7 +212,7 @@ export function TaskKanbanBoard({
                           ))}
 
                         {milestone && (
-                          <span className="rounded bg-violet-50 px-1.5 py-0.5 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">
+                          <span className="rounded-md border border-cozy-gold/35 bg-amber-50 px-1.5 py-0.5 font-medium text-amber-800 dark:border-cozy-gold/30 dark:bg-cozy-gold/15 dark:text-cozy-gold">
                             {milestone.name}
                           </span>
                         )}
@@ -225,12 +228,12 @@ export function TaskKanbanBoard({
                         )}
                       </div>
 
-                      <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2 dark:border-slate-800">
-                        <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-cozy-sand/60 pt-2.5 dark:border-slate-800">
+                        <div className="flex items-center gap-2 text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
                           {task.dueDate && (
                             <span
                               className={`inline-flex items-center gap-1 ${
-                                overdue ? 'font-medium text-red-600 dark:text-red-400' : ''
+                                overdue ? 'font-semibold text-red-600 dark:text-red-400' : ''
                               }`}
                             >
                               <Calendar className="h-3 w-3" />
@@ -238,7 +241,7 @@ export function TaskKanbanBoard({
                             </span>
                           )}
                           {(task.resourceCount ?? 0) > 0 && (
-                            <span className="inline-flex items-center gap-0.5 text-blue-600 dark:text-blue-400">
+                            <span className="inline-flex items-center gap-0.5 text-blue-600 dark:text-cozy-sage">
                               <Paperclip className="h-3 w-3" />
                               {task.resourceCount}
                             </span>
@@ -251,7 +254,7 @@ export function TaskKanbanBoard({
                           onChange={(e) =>
                             onChangeStatus(task, e.target.value as TaskStatus)
                           }
-                          className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                          className="rounded-lg border border-cozy-sand/90 bg-cozy-cream/70 px-2 py-0.5 text-[11px] font-medium text-cozy-forest dark:border-slate-700 dark:bg-slate-800 dark:text-cozy-cream"
                         >
                           {TASK_STATUSES.map((s) => (
                             <option key={s} value={s}>
