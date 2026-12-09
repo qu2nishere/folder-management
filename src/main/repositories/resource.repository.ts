@@ -14,6 +14,7 @@ interface ResourceRow {
   last_checked_at: string | null;
   device_id: string | null;
   in_workspace?: number;
+  is_relative?: number;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -32,6 +33,7 @@ function mapResourceRow(row: ResourceRow): Resource {
     lastCheckedAt: row.last_checked_at,
     deviceId: row.device_id,
     inWorkspace: row.in_workspace !== undefined ? row.in_workspace === 1 : true,
+    isRelative: row.is_relative === 1,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     deletedAt: row.deleted_at,
@@ -50,6 +52,7 @@ export interface InsertResourceRecord {
   lastCheckedAt: string | null;
   deviceId: string | null;
   inWorkspace?: boolean;
+  isRelative?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -63,6 +66,7 @@ export interface UpdateResourceRecord {
   availability?: ResourceAvailability;
   lastCheckedAt?: string | null;
   inWorkspace?: boolean;
+  isRelative?: boolean;
   updatedAt: string;
 }
 
@@ -128,10 +132,10 @@ export class ResourceRepository {
         `
         INSERT INTO resources (
           id, project_id, name, type, target, description, is_pinned,
-          availability, last_checked_at, device_id, in_workspace, created_at, updated_at
+          availability, last_checked_at, device_id, in_workspace, is_relative, created_at, updated_at
         ) VALUES (
           @id, @projectId, @name, @type, @target, @description, @isPinned,
-          @availability, @lastCheckedAt, @deviceId, @inWorkspace, @createdAt, @updatedAt
+          @availability, @lastCheckedAt, @deviceId, @inWorkspace, @isRelative, @createdAt, @updatedAt
         )
       `,
       )
@@ -147,6 +151,7 @@ export class ResourceRepository {
         lastCheckedAt: record.lastCheckedAt,
         deviceId: record.deviceId,
         inWorkspace: record.inWorkspace === false ? 0 : 1,
+        isRelative: record.isRelative ? 1 : 0,
         createdAt: record.createdAt,
         updatedAt: record.updatedAt,
       });
@@ -192,6 +197,10 @@ export class ResourceRepository {
     if (patch.inWorkspace !== undefined) {
       sets.push('in_workspace = @inWorkspace');
       params.inWorkspace = patch.inWorkspace ? 1 : 0;
+    }
+    if (patch.isRelative !== undefined) {
+      sets.push('is_relative = @isRelative');
+      params.isRelative = patch.isRelative ? 1 : 0;
     }
 
     const result = this.db

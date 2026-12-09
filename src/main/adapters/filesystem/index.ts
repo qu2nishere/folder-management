@@ -5,6 +5,11 @@ import type { PickPathResult } from '@shared/contracts';
 import type { PickResourceInput } from '@shared/schemas';
 import type { ResourceAvailability, ResourceType } from '@shared/types';
 
+export {
+  computeRelativePathIfInside,
+  resolveStoredResourceTarget,
+} from './relativePath';
+
 export type ExpectedPathKind = 'folder' | 'file' | 'any';
 
 export interface FilesystemAdapter {
