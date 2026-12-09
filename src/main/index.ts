@@ -1,0 +1,85 @@
+import path from 'node:path';
+import { app, BrowserWindow } from 'electron';
+import type Database from 'better-sqlite3';
+import { createElectronFilesystemAdapter } from '@main/adapters/filesystem';
+import { createElectronShellAdapter } from '@main/adapters/shell';
+import { createMainWindow } from '@main/app/createMainWindow';
+import { openDatabase } from '@main/database';
+import { registerAllIpcHandlers } from '@main/ipc';
+import { ProjectRepository, ResourceRepository } from '@main/repositories';
+import { ProjectService, ResourceService } from '@main/services';
+
+let mainWindow: BrowserWindow | null = null;
+let database: Database.Database | null = null;
+
+function resolvePaths() {
+  const distDir = path.resolve(__dirname, '..');
+  const preloadPath = path.join(distDir, 'preload', 'index.cjs');
+  const rendererDistDir = path.join(distDir, 'renderer');
+  const devServerUrl = process.env.VITE_DEV_SERVER_URL;
+  const dbPath =
+    process.env.PROJECT_HUB_DB_PATH ||
+    path.join(app.getPath('userData'), 'project-hub.sqlite');
+
+  return {
+    preloadPath,
+    rendererDistDir,
+    devServerUrl,
+    dbPath,
+  };
+}
+
+function bootstrap(): void {
+  const { preloadPath, rendererDistDir, devServerUrl, dbPath } = resolvePaths();
+  const senderConfig = { rendererDistDir, devServerUrl };
+
+  database = openDatabase(dbPath);
+  const projectRepo = new ProjectRepository(database);
+  const resourceRepo = new ResourceRepository(database);
+  const fsAdapter = createElectronFilesystemAdapter(() => mainWindow);
+  const shellAdapter = createElectronShellAdapter();
+
+  const projectService = new ProjectService(projectRepo, fsAdapter, shellAdapter);
+  const resourceService = new ResourceService(
+    resourceRepo,
+    projectRepo,
+    fsAdapter,
+    shellAdapter,
+  );
+
+  registerAllIpcHandlers({ projectService, resourceService }, senderConfig);
+
+  const openWindow = () => {
+    mainWindow = createMainWindow({ preloadPath, senderConfig });
+    mainWindow.on('closed', () => {
+      mainWindow = null;
+    });
+  };
+
+  openWindow();
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      openWindow();
+    }
+  });
+}
+
+app.whenReady().then(bootstrap);
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
+});
+
+app.on('before-quit', () => {
+  if (database) {
+    try {
+      database.close();
+    } catch {
+      // Ignore close error on shutdown
+    }
+    database = null;
+  }
+});

@@ -1,0 +1,25 @@
+import { ipcRenderer } from 'electron';
+import { IPC_CHANNELS, type ProjectHubApi } from '@shared/contracts';
+import type {
+  CheckResourceInput,
+  CreateResourceInput,
+  PickResourceInput,
+  ResourceListFilterInput,
+  UpdateResourceInput,
+} from '@shared/schemas';
+
+export const resourcesApi: ProjectHubApi['resources'] = {
+  list: (filter: ResourceListFilterInput) =>
+    ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_LIST, filter),
+  create: (input: CreateResourceInput) =>
+    ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_CREATE, input),
+  update: (input: UpdateResourceInput) =>
+    ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_UPDATE, input),
+  delete: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_DELETE, id),
+  pick: (input: PickResourceInput) =>
+    ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_PICK, input),
+  open: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_OPEN, id),
+  reveal: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_REVEAL, id),
+  check: (input: CheckResourceInput) =>
+    ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_CHECK, input),
+};
