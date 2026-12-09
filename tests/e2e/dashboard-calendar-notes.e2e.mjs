@@ -48,7 +48,7 @@ async function run() {
     await page.waitForLoadState('domcontentloaded');
 
     // 1. Starts on Dashboard by default
-    await page.getByRole('heading', { name: 'Tổng quan (Dashboard)' }).waitFor({ timeout: 10000 });
+    await page.getByRole('heading', { name: 'Tổng quan', exact: true }).waitFor({ timeout: 10000 });
 
     // Create Project from Topbar
     await page.getByRole('button', { name: 'Tạo dự án' }).first().click();
@@ -59,6 +59,7 @@ async function run() {
 
     // 2. Open Project Detail -> Add pinned Resource, Milestone, and Project Note
     await page.getByText('Phase 3 Suite').first().click();
+    await page.getByTestId('project-tab-resources').click();
 
     await page.getByRole('button', { name: 'Thêm tài nguyên' }).click();
     await page.getByLabel(/Tên hiển thị/i).fill('Pinned Workspace');
@@ -67,14 +68,14 @@ async function run() {
     await page.getByRole('button', { name: 'Thêm tài nguyên' }).last().click();
     await page.getByText('Pinned Workspace').waitFor({ timeout: 5000 });
 
-    await page.getByRole('button', { name: /Milestones \(0\)/i }).click();
+    await page.getByTestId('project-tab-milestones').click();
     await page.getByRole('button', { name: 'Thêm milestone' }).click();
     await page.getByLabel(/Tên Milestone/i).fill('Phase 3 Milestone');
     await page.getByLabel(/Hạn hoàn thành/i).fill(todayIso);
     await page.getByRole('button', { name: 'Tạo milestone' }).click();
     await page.getByText('Phase 3 Milestone').waitFor({ timeout: 5000 });
 
-    await page.getByRole('button', { name: /Ghi chú \(0\)/i }).click();
+    await page.getByTestId('project-tab-notes').click();
     await page.getByRole('button', { name: 'Thêm ghi chú' }).click();
     await page.getByLabel(/Tiêu đề ghi chú/i).fill('Meeting Notes');
     await page.getByLabel(/Nội dung/i).fill('Đồng bộ Dashboard và Calendar');
@@ -82,25 +83,25 @@ async function run() {
     await page.getByText('Meeting Notes').waitFor({ timeout: 5000 });
 
     // 3. Create Today Task and Overdue Task
-    await page.getByRole('button', { name: /Công việc \(Tasks\)/i }).click();
-    await page.getByRole('button', { name: 'Thêm công việc' }).click();
+    await page.getByTestId('sidebar-group-workspace').getByRole('button', { name: 'Công việc', exact: true }).click();
+    await page.getByRole('button', { name: 'Thêm công việc' }).first().click();
     const d1 = page.getByRole('dialog');
     await d1.getByLabel(/Tiêu đề công việc/i).fill('Task Hôm Nay');
     await d1.getByLabel('Dự án', { exact: true }).selectOption({ label: 'Phase 3 Suite' });
-    await d1.getByLabel(/Deadline/i).fill(todayIso);
+    await d1.getByLabel(/Hạn hoàn thành/i).fill(todayIso);
     await d1.getByRole('button', { name: 'Tạo công việc' }).click();
     await page.getByText('Task Hôm Nay').waitFor({ timeout: 5000 });
 
-    await page.getByRole('button', { name: 'Thêm công việc' }).click();
+    await page.getByRole('button', { name: 'Thêm công việc' }).first().click();
     const d2 = page.getByRole('dialog');
     await d2.getByLabel(/Tiêu đề công việc/i).fill('Task Quá Hạn');
-    await d2.getByLabel(/Deadline/i).fill(yesterdayIso);
+    await d2.getByLabel(/Hạn hoàn thành/i).fill(yesterdayIso);
     await d2.getByRole('button', { name: 'Tạo công việc' }).click();
     await page.getByText('Task Quá Hạn').waitFor({ timeout: 5000 });
 
     // 4. Open Calendar -> Create Personal Schedule -> verify all 3 event types appear on today's cell
-    await page.getByRole('button', { name: /Lịch \(Calendar\)/i }).click();
-    await page.getByRole('button', { name: 'Thêm lịch' }).first().click();
+    await page.getByTestId('sidebar-group-overview').getByRole('button', { name: 'Lịch', exact: true }).click();
+    await page.getByRole('button', { name: /Thêm lịch/i }).first().click();
     const schDialog = page.getByRole('dialog');
     await schDialog.getByLabel(/Tiêu đề sự kiện/i).fill('Daily Standup');
     await schDialog.getByLabel('Ngày', { exact: true }).fill(todayIso);
@@ -114,7 +115,7 @@ async function run() {
     await todayCell.getByText('Task Hôm Nay').waitFor({ timeout: 5000 });
 
     // 5. Return to Dashboard -> verify KPI counts, Quick Access open, quick-complete task, and KPI click navigation
-    await page.getByRole('button', { name: /Tổng quan \(Dashboard\)/i }).click();
+    await page.getByTestId('sidebar-group-overview').getByRole('button', { name: 'Tổng quan', exact: true }).click();
     await page.getByTestId('kpi-active-projects').getByText('1').waitFor({ timeout: 5000 });
     await page.getByTestId('kpi-today-tasks').getByText('1').waitFor({ timeout: 5000 });
     await page.getByTestId('kpi-overdue-tasks').getByText('1').waitFor({ timeout: 5000 });

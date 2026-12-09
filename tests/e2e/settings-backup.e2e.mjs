@@ -41,7 +41,7 @@ async function run() {
     await page.getByRole('button', { name: 'Tạo dự án' }).last().click();
     await page.getByText('Backup Target Project').first().waitFor({ timeout: 5000 });
 
-    await page.getByRole('button', { name: /Cài đặt \(Settings\)/i }).click();
+    await page.getByTestId('app-sidebar').getByRole('button', { name: 'Cài đặt', exact: true }).click();
     await page.getByTestId('settings-db-path').waitFor({ timeout: 5000 });
     await page.getByTestId('theme-option-dark').click();
 

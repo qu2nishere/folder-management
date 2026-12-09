@@ -54,23 +54,24 @@ async function run() {
     await page.getByRole('button', { name: 'Tạo dự án' }).last().click();
     await page.getByText('Phase 2 Hub').first().waitFor({ timeout: 5000 });
 
-    // Open Project Detail -> add Resource -> add Milestone
+    // Open Project Detail -> switch to Resources -> add Resource -> add Milestone
     await page.getByText('Phase 2 Hub').first().click();
+    await page.getByTestId('project-tab-resources').click();
     await page.getByRole('button', { name: 'Thêm tài nguyên' }).click();
     await page.getByLabel(/Tên hiển thị/i).fill('Core Folder');
     await page.getByLabel(/Đường dẫn cục bộ/i).fill(projectDir);
     await page.getByRole('button', { name: 'Thêm tài nguyên' }).last().click();
     await page.getByText('Core Folder').waitFor({ timeout: 5000 });
 
-    await page.getByRole('button', { name: /Milestones \(0\)/i }).click();
+    await page.getByTestId('project-tab-milestones').click();
     await page.getByRole('button', { name: 'Thêm milestone' }).click();
     await page.getByLabel(/Tên Milestone/i).fill('Release v0.2');
     await page.getByRole('button', { name: 'Tạo milestone' }).click();
     await page.getByText('Release v0.2').waitFor({ timeout: 5000 });
-    await page.getByText('0% • Chưa có task').first().waitFor({ timeout: 5000 });
+    await page.getByText('0% • Chưa có công việc').first().waitFor({ timeout: 5000 });
 
     // 2. Navigate to Tasks view -> create Category -> create Project Task (Today + Milestone + Resource Context) & Standalone Task (Overdue)
-    await page.getByRole('button', { name: /Công việc \(Tasks\)/i }).click();
+    await page.getByTestId('sidebar-group-workspace').getByRole('button', { name: 'Công việc', exact: true }).click();
     await page.getByRole('button', { name: 'Danh mục' }).click();
     await page.getByLabel('Tên danh mục').fill('Backend');
     await page.getByRole('button', { name: 'Thêm', exact: true }).click();
@@ -81,22 +82,22 @@ async function run() {
       .waitFor({ timeout: 5000 });
     await page.getByRole('button', { name: 'Đóng hộp thoại' }).click();
 
-    await page.getByRole('button', { name: 'Thêm công việc' }).click();
+    await page.getByRole('button', { name: 'Thêm công việc' }).first().click();
     const taskDialog = page.getByRole('dialog');
     await taskDialog.getByLabel(/Tiêu đề công việc/i).fill('Xây dựng Task Service');
     await taskDialog.getByLabel('Dự án', { exact: true }).selectOption({ label: 'Phase 2 Hub' });
-    await taskDialog.getByLabel('Milestone', { exact: true }).selectOption({ label: 'Release v0.2' });
+    await taskDialog.getByLabel('Cột mốc', { exact: true }).selectOption({ label: 'Release v0.2' });
     await taskDialog.getByLabel(/Danh mục/i).selectOption({ label: 'Backend' });
-    await taskDialog.getByLabel(/Deadline/i).fill(todayIso);
+    await taskDialog.getByLabel(/Hạn hoàn thành/i).fill(todayIso);
     await taskDialog.getByLabel(/Core Folder/i).check();
     await taskDialog.getByRole('button', { name: 'Tạo công việc' }).click();
     await page.getByText('Xây dựng Task Service').waitFor({ timeout: 5000 });
 
     // Create standalone overdue task
-    await page.getByRole('button', { name: 'Thêm công việc' }).click();
+    await page.getByRole('button', { name: 'Thêm công việc' }).first().click();
     const standaloneDialog = page.getByRole('dialog');
     await standaloneDialog.getByLabel(/Tiêu đề công việc/i).fill('Gia hạn tên miền cá nhân');
-    await standaloneDialog.getByLabel(/Deadline/i).fill(yesterdayIso);
+    await standaloneDialog.getByLabel(/Hạn hoàn thành/i).fill(yesterdayIso);
     await standaloneDialog.getByRole('button', { name: 'Tạo công việc' }).click();
     await page.getByText('Gia hạn tên miền cá nhân').waitFor({ timeout: 5000 });
 
@@ -119,7 +120,7 @@ async function run() {
 
     // 5. Mark project task DONE and verify 100% progress in Project Detail & Milestone (status stays IN_PROGRESS)
     await page.getByRole('button', { name: /Đánh dấu hoàn thành Xây dựng Task Service/i }).click();
-    await page.getByRole('button', { name: /Dự án \(Projects\)/i }).click();
+    await page.getByTestId('sidebar-group-workspace').getByRole('button', { name: 'Dự án', exact: true }).click();
     const projectCard = page.locator('[data-testid^="project-card-"]').first();
     await projectCard.getByText('100%').waitFor({ timeout: 5000 });
     await projectCard.getByText('Đang thực hiện').waitFor({ timeout: 5000 });
@@ -132,7 +133,7 @@ async function run() {
 
     await page.getByText('Phase 2 Hub').first().waitFor({ timeout: 5000 });
     await page.getByText('100%').first().waitFor({ timeout: 5000 });
-    await page.getByRole('button', { name: /Công việc \(Tasks\)/i }).click();
+    await page.getByTestId('sidebar-group-workspace').getByRole('button', { name: 'Công việc', exact: true }).click();
     await page.getByText('Xây dựng Task Service').waitFor({ timeout: 5000 });
     await page.getByText('Gia hạn tên miền cá nhân').waitFor({ timeout: 5000 });
 

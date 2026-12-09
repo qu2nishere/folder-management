@@ -57,12 +57,14 @@ async function run() {
 
     await page.getByText('E2E Finance App').first().waitFor({ timeout: 5000 });
 
-    // 3. Open Project Detail & Open Root Folder
+    // 3. Open Project Detail -> opens on Description tab first -> Open Root Folder -> switch to Resources tab
     await page.getByText('E2E Finance App').first().click();
-    await page.getByRole('button', { name: 'Open Root Folder' }).click();
+    await page.getByTestId('project-description-panel').waitFor({ timeout: 5000 });
+    await page.getByRole('button', { name: 'Mở thư mục gốc' }).click();
     await page.getByText(/Đã mở thư mục gốc/i).waitFor({ timeout: 5000 });
 
     // 4. Add local Folder resource & URL resource
+    await page.getByTestId('project-tab-resources').click();
     await page.getByRole('button', { name: 'Thêm tài nguyên' }).click();
     await page.getByLabel(/Tên hiển thị/i).fill('Frontend Source');
     await page.getByLabel(/Đường dẫn cục bộ/i).fill(subFolder);
@@ -89,6 +91,7 @@ async function run() {
 
     await page.getByText('E2E Finance App').first().waitFor({ timeout: 5000 });
     await page.getByText('E2E Finance App').first().click();
+    await page.getByTestId('project-tab-resources').click();
     await page.getByText('Frontend Source').waitFor({ timeout: 5000 });
     await page.getByText('GitHub Repo').waitFor({ timeout: 5000 });
 

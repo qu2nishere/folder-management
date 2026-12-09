@@ -44,6 +44,7 @@ async function run() {
     await page.getByText('Productivity Alpha').first().waitFor({ timeout: 5000 });
 
     await page.getByText('Productivity Alpha').first().click();
+    await page.getByTestId('project-tab-resources').click();
 
     await page.getByRole('button', { name: 'Thêm tài nguyên' }).click();
     await page.getByLabel(/Tên hiển thị/i).fill('Active Source Folder');
@@ -58,8 +59,8 @@ async function run() {
     await page.getByText('Temp Folder').waitFor({ timeout: 5000 });
 
     // Create Task inside Project
-    await page.getByRole('button', { name: /Công việc \(0\)/i }).click();
-    await page.getByRole('button', { name: 'Thêm công việc' }).click();
+    await page.getByTestId('project-tab-tasks').click();
+    await page.getByRole('button', { name: 'Thêm công việc' }).first().click();
     const tDialog = page.getByRole('dialog');
     await tDialog.getByLabel(/Tiêu đề công việc/i).fill('Kanban Card Task');
     await tDialog.getByRole('button', { name: 'Tạo công việc' }).click();
@@ -82,7 +83,7 @@ async function run() {
 
     // 3. Test Workspace Launcher fault-tolerance (remove Temp Folder so 1 fails while others succeed)
     fs.rmSync(missingDir, { recursive: true, force: true });
-    await page.getByRole('button', { name: 'Open Workspace' }).click();
+    await page.getByRole('button', { name: 'Mở không gian làm việc' }).click();
     const wsDialog = page.getByRole('dialog');
     await wsDialog.getByRole('button', { name: 'Chọn tất cả' }).click();
     await wsDialog.getByRole('button', { name: /Mở \d+ mục đã chọn/i }).click();
@@ -102,7 +103,7 @@ async function run() {
     await page.getByText(/Đã mở nhanh "Active Source Folder"/i).waitFor({ timeout: 5000 });
 
     // 5. Configure Global Shortcut in Settings and verify persistence after restart
-    await page.getByRole('button', { name: /Cài đặt \(Settings\)/i }).click();
+    await page.getByTestId('app-sidebar').getByRole('button', { name: 'Cài đặt', exact: true }).click();
     await page.getByTestId('shortcut-status-badge').waitFor({ timeout: 5000 });
     await page.getByRole('button', { name: 'Ctrl+Alt+K' }).click();
     await page.getByText(/Đã kích hoạt phím tắt toàn cục Ctrl\+Alt\+K/i).waitFor({ timeout: 5000 });
@@ -112,7 +113,7 @@ async function run() {
     page = await app.firstWindow();
     await page.waitForLoadState('domcontentloaded');
 
-    await page.getByRole('button', { name: /Cài đặt \(Settings\)/i }).click();
+    await page.getByTestId('app-sidebar').getByRole('button', { name: 'Cài đặt', exact: true }).click();
     await page.getByTestId('settings-db-path').waitFor({ timeout: 5000 });
     const savedValue = await page.getByLabel('Tổ hợp phím tắt toàn cục').inputValue();
     assert.equal(savedValue, 'CommandOrControl+Alt+K');

@@ -65,6 +65,7 @@ async function run() {
       .waitFor({ timeout: 8000 });
 
     // 2. Add subfolder resource using Relative Path -> move whole project folder -> update Root -> still AVAILABLE!
+    await page.getByTestId('project-tab-resources').click();
     await page.getByRole('button', { name: 'Thêm tài nguyên' }).click();
     const resDialog = page.getByRole('dialog');
     await resDialog.getByLabel(/Tên hiển thị/i).fill('Project Docs');
@@ -90,23 +91,23 @@ async function run() {
       .waitFor({ timeout: 5000 });
 
     // 3. Create Today & Overdue tasks -> test Daily Planning (add, reorder, note, complete, preserve original due date)
-    await page.getByRole('button', { name: /Công việc \(Tasks\)/i }).click();
-    await page.getByRole('button', { name: 'Thêm công việc' }).click();
+    await page.getByTestId('sidebar-group-workspace').getByRole('button', { name: 'Công việc', exact: true }).click();
+    await page.getByRole('button', { name: 'Thêm công việc' }).first().click();
     let td = page.getByRole('dialog');
     await td.getByLabel(/Tiêu đề công việc/i).fill('Overdue Task P6');
-    await td.getByLabel(/Deadline/i).fill(yesterdayIso);
+    await td.getByLabel(/Hạn hoàn thành/i).fill(yesterdayIso);
     await td.getByRole('button', { name: 'Tạo công việc' }).click();
     await page.getByText('Overdue Task P6').waitFor({ timeout: 5000 });
 
-    await page.getByRole('button', { name: 'Thêm công việc' }).click();
+    await page.getByRole('button', { name: 'Thêm công việc' }).first().click();
     td = page.getByRole('dialog');
     await td.getByLabel(/Tiêu đề công việc/i).fill('Today Task P6');
-    await td.getByLabel(/Deadline/i).fill(todayIso);
+    await td.getByLabel(/Hạn hoàn thành/i).fill(todayIso);
     await td.getByRole('button', { name: 'Tạo công việc' }).click();
     await page.getByText('Today Task P6').waitFor({ timeout: 5000 });
 
-    await page.getByRole('button', { name: /Kế hoạch ngày \(Daily Plan\)/i }).click();
-    await page.getByRole('button', { name: /Thêm Hôm nay & Quá hạn/i }).click();
+    await page.getByTestId('sidebar-group-workspace').getByRole('button', { name: 'Kế hoạch ngày', exact: true }).click();
+    await page.getByRole('button', { name: /Thêm hôm nay & quá hạn/i }).click();
     const planList = page.getByTestId('daily-plan-list');
     await planList.getByText('Overdue Task P6').waitFor({ timeout: 5000 });
     await planList.getByText('Today Task P6').waitFor({ timeout: 5000 });
@@ -124,7 +125,7 @@ async function run() {
     page = await app.firstWindow();
     await page.waitForLoadState('domcontentloaded');
 
-    await page.getByRole('button', { name: /Kế hoạch ngày \(Daily Plan\)/i }).click();
+    await page.getByTestId('sidebar-group-workspace').getByRole('button', { name: 'Kế hoạch ngày', exact: true }).click();
     await page.getByText('1/2 mục hoàn thành').waitFor({ timeout: 5000 });
     const persistedNote = await page
       .getByLabel('Ghi chú kế hoạch cho Today Task P6')
