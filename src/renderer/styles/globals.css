@@ -17,6 +17,15 @@
   --color-cozy-gold: #C49A6C;
   --color-cozy-forest: #303B35;
 
+  /* Crisp Squared Geometry Scale (Editorial Stationery Workspace) */
+  --radius-xs: 0px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-3xl: 2px;
+
   /* Soft warm ivory for cards & crisp button labels */
   --color-white: #FCF9F2;
 
@@ -25,8 +34,8 @@
   --color-slate-100: #ECE6D8;
   --color-slate-200: #DCD5C6;
   --color-slate-300: #C8BFAE;
-  --color-slate-400: #8D948A;
-  --color-slate-500: #667169;
+  --color-slate-400: #97A094;
+  --color-slate-500: #5E6961;
   --color-slate-600: #4C5850;
   --color-slate-700: #3B4740;
   --color-slate-800: #303B35;
@@ -40,8 +49,8 @@
   --color-blue-300: #9FC0A2;
   --color-blue-400: #86A789;
   --color-blue-500: #6F9373;
-  --color-blue-600: #5A7E5E;
-  --color-blue-700: #49694D;
+  --color-blue-600: #4E7253;
+  --color-blue-700: #3F5E43;
   --color-blue-800: #3B553E;
   --color-blue-900: #2F4432;
   --color-blue-950: #213023;
@@ -106,12 +115,47 @@
     font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: #F5F1E8;
     color: #303B35;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    accent-color: #4E7253;
+    caret-color: #4E7253;
   }
 
   .dark body,
   body.dark {
     background-color: #1D2520;
     color: #F5F1E8;
+    accent-color: #86A789;
+    caret-color: #86A789;
+  }
+
+  ::selection {
+    background-color: rgba(134, 167, 137, 0.32);
+    color: #26302B;
+  }
+
+  .dark ::selection {
+    background-color: rgba(196, 154, 108, 0.32);
+    color: #FCF9F2;
+  }
+
+  a,
+  button {
+    text-underline-offset: 3px;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #86A789;
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
   }
 
   /* Cozy warm scrollbar */
@@ -126,7 +170,7 @@
 
   ::-webkit-scrollbar-thumb {
     background-color: #DCD5C6;
-    border-radius: 9999px;
+    border-radius: 0px;
     border: 2px solid transparent;
     background-clip: content-box;
   }
@@ -192,22 +236,23 @@
 }
 
 .cozy-rich-editor blockquote {
-  border-left: 3px solid #C49A6C;
-  padding: 0.35rem 0.75rem;
-  margin: 0.5rem 0;
-  background-color: rgba(245, 241, 232, 0.65);
-  border-radius: 0 0.5rem 0.5rem 0;
+  border: 1px solid #E5CEAD;
+  padding: 0.5rem 0.85rem;
+  margin: 0.6rem 0;
+  background-color: rgba(250, 245, 236, 0.85);
+  border-radius: 2px;
   font-style: italic;
 }
 
 .dark .cozy-rich-editor blockquote {
+  border-color: rgba(196, 154, 108, 0.35);
   background-color: rgba(29, 37, 32, 0.75);
 }
 
 .cozy-rich-editor pre {
   background-color: #F3EDE0;
   border: 1px solid #DCD5C6;
-  border-radius: 0.75rem;
+  border-radius: 2px;
   padding: 0.75rem;
   margin: 0.5rem 0;
   overflow-x: auto;
@@ -223,7 +268,7 @@
 .cozy-rich-editor code {
   background-color: #F5F1E8;
   border: 1px solid #DCD5C6;
-  border-radius: 0.35rem;
+  border-radius: 2px;
   padding: 0.05rem 0.3rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.85em;

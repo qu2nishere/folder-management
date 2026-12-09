@@ -98,7 +98,7 @@ export function NoteListPanel({
         </div>
       ) : filteredNotes.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-900">
-          <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+          <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-sm bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
             <FileText className="h-5 w-5" />
           </div>
           <p className="text-sm font-medium text-slate-800 dark:text-slate-200">

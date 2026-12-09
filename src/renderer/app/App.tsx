@@ -590,10 +590,10 @@ export function App() {
           ) : activeSection === 'tasks' ? (
             <div className="space-y-5">
               <div>
-                <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+                <h1 className="text-2xl font-bold tracking-tight text-cozy-forest dark:text-cozy-cream">
                   {dict.tasksHeading}
                 </h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
                   {language === 'en'
                     ? 'Manage project tasks and standalone personal tasks, track due dates, and open linked resources.'
                     : 'Quản lý công việc theo dự án và việc cá nhân độc lập, theo dõi hạn hoàn thành và mở nhanh tài nguyên gắn kèm.'}
@@ -617,10 +617,10 @@ export function App() {
           ) : activeSection === 'resources' ? (
             <div className="space-y-5">
               <div>
-                <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+                <h1 className="text-2xl font-bold tracking-tight text-cozy-forest dark:text-cozy-cream">
                   {language === 'en' ? 'All Resources' : 'Tất cả tài nguyên'}
                 </h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
                   {language === 'en'
                     ? 'Quickly open folders, files, workspaces, and links across every project.'
                     : 'Truy cập nhanh thư mục, tệp tin, không gian làm việc và liên kết trên mọi dự án.'}

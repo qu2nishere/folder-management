@@ -27,3 +27,8 @@ Thumbs.db
 .env
 .env.local
 .env.*.local
+
+# Local agent skills & hooks (Impeccable)
+.agent/skills/impeccable/
+.agents/hooks.json
+

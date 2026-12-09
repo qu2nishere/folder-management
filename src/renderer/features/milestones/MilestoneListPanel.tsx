@@ -93,7 +93,7 @@ export function MilestoneListPanel({
         </div>
       ) : milestones.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-900">
-          <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400">
+          <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-sm bg-amber-50 text-amber-700 dark:bg-cozy-gold/15 dark:text-cozy-gold">
             <Flag className="h-5 w-5" />
           </div>
           <p className="text-sm font-medium text-slate-800 dark:text-slate-200">

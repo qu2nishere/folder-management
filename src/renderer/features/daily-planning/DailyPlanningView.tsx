@@ -11,10 +11,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import {
-  ProgressBar,
-  TaskPriorityBadge,
-} from '@renderer/components/ui/StatusBadge';
+import { TaskPriorityBadge } from '@renderer/components/ui/StatusBadge';
 import { TaskDetailModal } from '@renderer/features/tasks/TaskDetailModal';
 import { TaskFormModal } from '@renderer/features/tasks/TaskFormModal';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
@@ -237,10 +234,10 @@ export function DailyPlanningView({
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight text-cozy-forest dark:text-cozy-cream">
             {t('dailyPlanHeading')}
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
             {t('dailyPlanSubtitle')}
           </p>
         </div>
@@ -251,34 +248,53 @@ export function DailyPlanningView({
             aria-label="Chọn ngày lập kế hoạch"
             value={planDate}
             onChange={(e) => setPlanDate(e.target.value || localToday)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            className="h-9 rounded-xl border border-cozy-sand bg-white px-3 text-xs font-medium text-cozy-forest tabular-nums dark:border-slate-700 dark:bg-slate-900 dark:text-cozy-cream"
           />
           <button
             type="button"
             onClick={() => setPlanDate(localToday)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="h-9 rounded-xl border border-cozy-sand bg-white px-3.5 text-xs font-semibold text-cozy-forest transition-colors hover:bg-cozy-cream dark:border-slate-700 dark:bg-slate-900 dark:text-cozy-cream dark:hover:bg-slate-800"
           >
             {t('dailyPlanTodayBtn')}
           </button>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-cozy-sand bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-semibold text-cozy-forest dark:text-cozy-cream">
+      <div className="rounded-2xl border border-cozy-sand/90 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-cozy-forest tabular-nums dark:text-cozy-cream">
             {t('dailyPlanProgressLabel')} {planDate}
           </span>
-          <div className="flex items-center gap-3">
-            <span className="rounded-full border border-cozy-gold/45 bg-amber-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-800 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
+          <div className="flex flex-wrap items-center gap-2.5 tabular-nums">
+            <span className="rounded-sm border border-cozy-gold/45 bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-800 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
               {t('dailyXpLabel')}: {dailyPlanXpEarned} / {dailyPlanXpTotal} XP
             </span>
-            <span className="text-slate-500">
+            <span className="text-slate-600 dark:text-slate-300">
               {summary?.completedCount ?? 0}/{summary?.totalCount ?? 0}{' '}
               {t('dailyPlanItemsDone')}
             </span>
+            <span className="font-semibold text-cozy-forest dark:text-cozy-cream">
+              {planProgress.percent}%
+            </span>
           </div>
         </div>
-        <ProgressBar progress={planProgress} />
+        <div
+          role="progressbar"
+          aria-label={t('dailyPlanProgressLabel')}
+          aria-valuenow={planProgress.percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="h-2 w-full overflow-hidden rounded-none bg-cozy-sand/75 dark:bg-slate-800"
+        >
+          <div
+            className={`h-full rounded-none transition-all duration-300 ${
+              planProgress.percent === 100 && planProgress.hasTasks
+                ? 'bg-emerald-500'
+                : 'bg-blue-600'
+            }`}
+            style={{ width: `${planProgress.percent}%` }}
+          />
+        </div>
       </div>
 
       {error && (
@@ -289,10 +305,10 @@ export function DailyPlanningView({
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* Selected priority list */}
-        <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-2 dark:border-slate-800 dark:bg-slate-900">
+        <section className="space-y-3.5 rounded-2xl border border-cozy-sand/90 bg-white p-5 shadow-2xs lg:col-span-2 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-              <ListChecks className="h-4 w-4 text-blue-600" />
+            <h2 className="flex items-center gap-2 text-sm font-bold text-cozy-forest dark:text-cozy-cream">
+              <ListChecks className="h-4 w-4 text-blue-600 dark:text-cozy-sage" />
               <span>
                 {t('dailyPlanPriorityList')} ({summary?.items.length ?? 0})
               </span>
@@ -339,7 +355,7 @@ export function DailyPlanningView({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border border-cozy-sand bg-cozy-cream text-[11px] font-bold text-cozy-forest tabular-nums dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                           {idx + 1}
                         </span>
 
@@ -370,11 +386,11 @@ export function DailyPlanningView({
                               {item.task.title}
                             </button>
                             <TaskPriorityBadge priority={item.task.priority} />
-                            <span className="rounded-full border border-cozy-gold/45 bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-800 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
+                            <span className="rounded-sm border border-cozy-gold/45 bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-800 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
                               +{getTaskXpReward(item.task.priority)} XP
                             </span>
                             {overdue && (
-                              <span className="inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-700 dark:bg-red-950/60 dark:text-red-300">
+                              <span className="inline-flex items-center gap-0.5 rounded-sm bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-700 dark:bg-red-950/60 dark:text-red-300">
                                 <AlertTriangle className="h-2.5 w-2.5" />
                                 Quá hạn ({item.task.dueDate})
                               </span>
@@ -408,7 +424,7 @@ export function DailyPlanningView({
                               }
                             }}
                             placeholder="Thêm ghi chú ngắn cho mục tiêu hôm nay (Enter để lưu)..."
-                            className="mt-2 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                            className="mt-2.5 w-full rounded-xl border border-cozy-sand/85 bg-cozy-cream/55 px-3 py-1.5 text-xs text-cozy-forest placeholder:text-slate-500 transition-colors focus:border-cozy-sage focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950/70 dark:text-cozy-cream dark:placeholder:text-slate-400"
                           />
                         </div>
                       </div>
@@ -451,24 +467,24 @@ export function DailyPlanningView({
         </section>
 
         {/* Candidates pool */}
-        <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        <section className="space-y-3.5 rounded-2xl border border-cozy-sand/90 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
               {t('dailyPlanSuggestions')} ({summary?.candidates.length ?? 0})
             </h2>
             <button
               type="button"
               disabled={busy || !summary || summary.candidates.length === 0}
               onClick={() => void handleAddAllUrgentToday()}
-              className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50 dark:bg-blue-950/60 dark:text-blue-300"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-cozy-sage/40 bg-cozy-sage/15 px-2.5 py-1 text-[11px] font-semibold text-cozy-forest transition-colors hover:bg-cozy-sage/25 disabled:opacity-50 dark:border-cozy-sage/35 dark:bg-cozy-sage/18 dark:text-cozy-cream"
             >
-              <Sparkles className="h-3 w-3" />
+              <Sparkles className="h-3 w-3 text-blue-600 dark:text-cozy-sage" />
               <span>{t('dailyPlanAddAllToday')}</span>
             </button>
           </div>
 
           {!summary || summary.candidates.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+            <p className="rounded-xl border border-dashed border-cozy-sand px-4 py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
               Tất cả công việc đang mở đều đã nằm trong kế hoạch ngày hoặc đã hoàn thành.
             </p>
           ) : (
@@ -481,26 +497,26 @@ export function DailyPlanningView({
                 return (
                   <li
                     key={task.id}
-                    className="flex items-start justify-between gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-800"
+                    className="flex items-start justify-between gap-2.5 rounded-xl border border-cozy-sand/85 bg-cozy-cream/35 p-3 transition-colors hover:border-cozy-sage/60 dark:border-slate-800 dark:bg-slate-950/35"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      <p className="truncate text-xs font-semibold text-cozy-forest dark:text-cozy-cream">
                         {task.title}
                       </p>
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                         <TaskPriorityBadge priority={task.priority} />
                         {overdue ? (
-                          <span className="font-semibold text-red-600 dark:text-red-400">
+                          <span className="font-semibold text-red-600 tabular-nums dark:text-red-400">
                             Quá hạn • {task.dueDate}
                           </span>
                         ) : dueToday ? (
-                          <span className="font-semibold text-blue-600 dark:text-blue-400">
+                          <span className="font-semibold text-blue-600 dark:text-cozy-sage">
                             Hôm nay
                           </span>
                         ) : task.dueDate ? (
-                          <span>Hạn {task.dueDate}</span>
+                          <span className="tabular-nums">Hạn {task.dueDate}</span>
                         ) : null}
-                        <span>• {project ? project.name : 'Cá nhân'}</span>
+                        <span className="truncate">• {project ? project.name : 'Cá nhân'}</span>
                       </div>
                     </div>
 
@@ -509,9 +525,9 @@ export function DailyPlanningView({
                       disabled={busy}
                       onClick={() => void handleAddTask(task)}
                       aria-label={`Thêm ${task.title} vào kế hoạch`}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300"
+                      className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-cozy-sage/45 bg-white px-2.5 py-1 text-[11px] font-semibold text-cozy-forest transition-colors hover:bg-cozy-sage/18 disabled:opacity-50 dark:border-cozy-sage/35 dark:bg-slate-900 dark:text-cozy-cream dark:hover:bg-cozy-sage/20"
                     >
-                      <Plus className="h-3 w-3" />
+                      <Plus className="h-3 w-3 text-blue-600 dark:text-cozy-sage" />
                       <span>Thêm</span>
                     </button>
                   </li>

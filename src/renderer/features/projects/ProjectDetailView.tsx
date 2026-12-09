@@ -185,10 +185,10 @@ export function ProjectDetailView({
   }
 
   const tabClass = (tab: ProjectDetailTab) =>
-    `inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+    `inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
       activeTab === tab
-        ? 'bg-cozy-sage/20 text-cozy-forest dark:bg-cozy-sage/25 dark:text-cozy-cream'
-        : 'text-slate-600 hover:bg-cozy-sand/50 dark:text-slate-400 dark:hover:bg-slate-800'
+        ? 'border-cozy-sage/45 bg-cozy-sage/18 text-cozy-forest shadow-2xs dark:border-cozy-sage/40 dark:bg-cozy-sage/22 dark:text-cozy-cream'
+        : 'border-transparent text-slate-600 hover:bg-cozy-sand/50 hover:text-cozy-forest dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-cozy-cream'
     }`;
 
   return (

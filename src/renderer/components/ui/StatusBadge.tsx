@@ -59,7 +59,7 @@ export function ProjectStatusBadge({ status }: { status: ProjectStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${PROJECT_STATUS_STYLES[status]}`}
+      className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-medium ${PROJECT_STATUS_STYLES[status]}`}
     >
       <Icon className="h-3 w-3 shrink-0" />
       <span>{getProjectStatusLabel(status, language)}</span>
@@ -93,7 +93,7 @@ export function TaskStatusBadge({ status }: { status: TaskStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${TASK_STATUS_STYLES[status]}`}
+      className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-medium ${TASK_STATUS_STYLES[status]}`}
     >
       <Icon className="h-3 w-3 shrink-0" />
       <span>{getTaskStatusLabel(status, language)}</span>
@@ -115,7 +115,7 @@ export function TaskPriorityBadge({ priority }: { priority: TaskPriority }) {
   const Icon = priority === 'URGENT' ? Flame : Flag;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${PRIORITY_STYLES[priority]}`}
+      className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-medium ${PRIORITY_STYLES[priority]}`}
     >
       <Icon className="h-3 w-3 shrink-0" />
       <span>{getTaskPriorityLabel(priority, language)}</span>
@@ -143,7 +143,7 @@ export function MilestoneStatusBadge({ status }: { status: MilestoneStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${MILESTONE_STATUS_STYLES[status]}`}
+      className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-medium ${MILESTONE_STATUS_STYLES[status]}`}
     >
       <Icon className="h-3 w-3 shrink-0" />
       <span>{getMilestoneStatusLabel(status, language)}</span>
@@ -179,7 +179,7 @@ export function AvailabilityBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${AVAILABILITY_STYLES[availability]}`}
+      className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-medium ${AVAILABILITY_STYLES[availability]}`}
     >
       <Icon className="h-3 w-3 shrink-0" />
       <span>{getResourceAvailabilityLabel(availability, language)}</span>
@@ -203,9 +203,9 @@ export function ProgressBar({
   };
 
   return (
-    <div className={compact ? 'min-w-[140px] space-y-1' : 'space-y-1.5'}>
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-medium text-slate-700 dark:text-slate-300">
+    <div className={compact ? 'min-w-[140px] space-y-1.5' : 'space-y-1.5'}>
+      <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
+        <span className="font-semibold text-cozy-forest dark:text-cozy-cream">
           {safe.hasTasks
             ? `${safe.percent}%`
             : language === 'en'
@@ -213,7 +213,7 @@ export function ProgressBar({
               : '0% • Chưa có công việc'}
         </span>
         {safe.hasTasks && (
-          <span className="text-slate-500 dark:text-slate-400">
+          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
             {safe.doneTasks}/{safe.totalValidTasks}{' '}
             {language === 'en' ? 'done' : 'hoàn thành'}
           </span>
@@ -224,10 +224,12 @@ export function ProgressBar({
         aria-valuenow={safe.percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+        className={`w-full overflow-hidden rounded-none bg-cozy-sand/75 dark:bg-slate-800 ${
+          compact ? 'h-1.5' : 'h-2'
+        }`}
       >
         <div
-          className={`h-full rounded-full transition-all ${
+          className={`h-full rounded-none transition-all duration-300 ${
             safe.percent === 100 && safe.hasTasks ? 'bg-emerald-500' : 'bg-blue-600'
           }`}
           style={{ width: `${safe.percent}%` }}
