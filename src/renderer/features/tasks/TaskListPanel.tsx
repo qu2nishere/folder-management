@@ -19,10 +19,11 @@ import {
 } from '@renderer/components/ui/StatusBadge';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
 import {
-  TASK_PRIORITY_LABELS,
-  TASK_STATUS_LABELS,
-  TASK_VIEW_LABELS,
-} from '@renderer/lib/format';
+  getTaskPriorityLabel,
+  getTaskStatusLabel,
+  getTaskViewLabel,
+  useI18n,
+} from '@renderer/lib/i18n';
 import {
   getLocalTodayIso,
   isTaskOverdue,
@@ -70,6 +71,7 @@ export function TaskListPanel({
   onCategoriesChanged,
   onNotify,
 }: TaskListPanelProps) {
+  const { t, language } = useI18n();
   const [allTasks, setAllTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -264,7 +266,7 @@ export function TaskListPanel({
                     : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`}
               >
-                <span>{TASK_VIEW_LABELS[view]}</span>
+                <span>{getTaskViewLabel(view, language)}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.2 text-[10px] ${
                     active
@@ -295,7 +297,7 @@ export function TaskListPanel({
               }`}
             >
               <List className="h-3.5 w-3.5" />
-              <span>List</span>
+              <span>{t('viewList')}</span>
             </button>
             <button
               type="button"
@@ -309,7 +311,7 @@ export function TaskListPanel({
               }`}
             >
               <Columns3 className="h-3.5 w-3.5" />
-              <span>Kanban</span>
+              <span>{t('viewKanban')}</span>
             </button>
           </div>
 
@@ -405,7 +407,7 @@ export function TaskListPanel({
           <option value="ALL">Tất cả trạng thái</option>
           {TASK_STATUSES.map((s) => (
             <option key={s} value={s}>
-              {TASK_STATUS_LABELS[s]}
+              {getTaskStatusLabel(s, language)}
             </option>
           ))}
         </select>
@@ -419,7 +421,7 @@ export function TaskListPanel({
           <option value="ALL">Tất cả độ ưu tiên</option>
           {TASK_PRIORITIES.map((p) => (
             <option key={p} value={p}>
-              {TASK_PRIORITY_LABELS[p]}
+              {getTaskPriorityLabel(p, language)}
             </option>
           ))}
         </select>

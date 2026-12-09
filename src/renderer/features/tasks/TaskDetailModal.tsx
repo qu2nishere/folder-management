@@ -8,6 +8,7 @@ import {
   Pencil,
   Unlink,
 } from 'lucide-react';
+import { MarkdownView } from '@renderer/components/ui/MarkdownView';
 import { Modal } from '@renderer/components/ui/Modal';
 import {
   AvailabilityBadge,
@@ -15,7 +16,8 @@ import {
   TaskStatusBadge,
 } from '@renderer/components/ui/StatusBadge';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
-import { formatLocalDateTime, RESOURCE_TYPE_LABELS } from '@renderer/lib/format';
+import { formatLocalDateTime } from '@renderer/lib/format';
+import { getResourceTypeLabel, useI18n } from '@renderer/lib/i18n';
 import type { Category, Milestone, Project, Resource, TaskDetail } from '@shared/types';
 
 interface TaskDetailModalProps {
@@ -37,6 +39,7 @@ export function TaskDetailModal({
   onChanged,
   onNotify,
 }: TaskDetailModalProps) {
+  const { t, language } = useI18n();
   const [detail, setDetail] = useState<TaskDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [projectResources, setProjectResources] = useState<Resource[]>([]);
@@ -158,9 +161,9 @@ export function TaskDetailModal({
   return (
     <Modal
       open={Boolean(taskId)}
-      title={detail ? detail.title : 'Chi tiết công việc'}
+      title={detail ? detail.title : t('taskDetailTitle')}
       onClose={onClose}
-      maxWidthClass="max-w-2xl"
+      maxWidthClass="max-w-3xl"
     >
       {loading || !detail ? (
         <div className="h-40 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
@@ -212,26 +215,31 @@ export function TaskDetailModal({
             </button>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
-            <p className="whitespace-pre-wrap">
-              {detail.description || 'Chưa có mô tả chi tiết cho công việc này.'}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-4 border-t border-slate-200 pt-2.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          <div className="rounded-xl border border-cozy-sand bg-cozy-cream/55 p-4 text-sm text-cozy-forest dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
+            <MarkdownView
+              content={detail.description}
+              emptyText={t('taskDetailNoDesc')}
+            />
+            <div className="mt-4 flex flex-wrap gap-4 border-t border-cozy-sand/80 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
               <span className="inline-flex items-center gap-1">
                 <Calendar className="h-3.5 w-3.5" />
-                Deadline: {detail.dueDate ?? 'Không có'}
+                {t('taskDueDateLabel')}: {detail.dueDate ?? t('noDueDate')}
               </span>
               {detail.completedAt && (
-                <span>Hoàn thành lúc: {formatLocalDateTime(detail.completedAt)}</span>
+                <span>
+                  {t('taskCompletedAt')}: {formatLocalDateTime(detail.completedAt)}
+                </span>
               )}
             </div>
           </div>
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                <Paperclip className="h-4 w-4 text-blue-600" />
-                <span>Task Context — Tài nguyên liên kết ({detail.resources.length})</span>
+              <h3 className="flex items-center gap-1.5 text-sm font-semibold text-cozy-forest dark:text-cozy-cream">
+                <Paperclip className="h-4 w-4 text-cozy-gold" />
+                <span>
+                  {t('taskContextHeading')} ({detail.resources.length})
+                </span>
               </h3>
             </div>
 
@@ -252,7 +260,7 @@ export function TaskDetailModal({
                       <option value="">Chọn tài nguyên của dự án để gắn...</option>
                       {attachableResources.map((r) => (
                         <option key={r.id} value={r.id}>
-                          [{RESOURCE_TYPE_LABELS[r.type]}] {r.name}
+                          [{getResourceTypeLabel(r.type, language)}] {r.name}
                         </option>
                       ))}
                     </select>
@@ -285,7 +293,7 @@ export function TaskDetailModal({
                               {resource.name}
                             </span>
                             <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                              {RESOURCE_TYPE_LABELS[resource.type]}
+                              {getResourceTypeLabel(resource.type, language)}
                             </span>
                             <AvailabilityBadge availability={resource.availability} />
                           </div>

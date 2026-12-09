@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { FolderSearch } from 'lucide-react';
+import { MarkdownEditor } from '@renderer/components/ui/MarkdownEditor';
 import { Modal } from '@renderer/components/ui/Modal';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
-import { PROJECT_STATUS_LABELS } from '@renderer/lib/format';
+import { getProjectStatusLabel, useI18n } from '@renderer/lib/i18n';
 import { PROJECT_COLORS } from '@shared/constants';
 import { PROJECT_STATUSES, type Project, type ProjectStatus } from '@shared/types';
 
@@ -19,6 +20,7 @@ export function ProjectFormModal({
   onClose,
   onSaved,
 }: ProjectFormModalProps) {
+  const { t, language } = useI18n();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<ProjectStatus>('PLANNED');
@@ -77,7 +79,7 @@ export function ProjectFormModal({
     try {
       const payload = {
         name: name.trim(),
-        description: description.trim() || null,
+        description: description.trim() === '' ? null : description,
         status,
         rootPath: rootPath.trim() || null,
         color,
@@ -107,10 +109,22 @@ export function ProjectFormModal({
   return (
     <Modal
       open={open}
-      title={editingProject ? 'Chỉnh sửa dự án' : 'Tạo dự án mới'}
-      description="Gắn thư mục gốc trên máy tính để mở nhanh trong Windows Explorer bất cứ lúc nào."
+      title={
+        editingProject
+          ? language === 'en'
+            ? 'Edit Project'
+            : 'Chỉnh sửa dự án'
+          : language === 'en'
+            ? 'Create New Project'
+            : 'Tạo dự án mới'
+      }
+      description={
+        language === 'en'
+          ? 'Link a local root folder to open in File Explorer anytime.'
+          : 'Gắn thư mục gốc trên máy tính để mở nhanh trong trình quản lý tệp bất cứ lúc nào.'
+      }
       onClose={onClose}
-      maxWidthClass="max-w-xl"
+      maxWidthClass="max-w-3xl"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
@@ -138,29 +152,30 @@ export function ProjectFormModal({
           />
         </div>
 
-        <div>
-          <label
-            htmlFor="project-description"
-            className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
-          >
-            Mô tả ngắn
-          </label>
-          <textarea
-            id="project-description"
-            rows={2}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Mục tiêu, phạm vi hoặc ghi chú nhanh về dự án..."
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-          />
-        </div>
+        <MarkdownEditor
+          id="project-description"
+          label={t('projectDescriptionHeading')}
+          value={description}
+          onChange={setDescription}
+          minHeightClass="min-h-[180px]"
+          placeholder={
+            language === 'en'
+              ? 'Goals, scope, or paste a Markdown document...'
+              : 'Mục tiêu, phạm vi hoặc dán nội dung tệp Markdown về dự án...'
+          }
+          writeLabel={t('mdWrite')}
+          splitLabel={t('mdSplit')}
+          previewLabel={t('mdPreview')}
+          markdownHint={t('mdHint')}
+          emptyPreviewText={t('mdEmptyPreview')}
+        />
 
         <div>
           <label
             htmlFor="project-root-path"
             className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
           >
-            Thư mục gốc (Root Folder)
+            {t('rootFolderLabel')}
           </label>
           <div className="flex gap-2">
             <input
@@ -198,7 +213,7 @@ export function ProjectFormModal({
             >
               {PROJECT_STATUSES.map((s) => (
                 <option key={s} value={s}>
-                  {PROJECT_STATUS_LABELS[s]}
+                  {getProjectStatusLabel(s, language)}
                 </option>
               ))}
             </select>

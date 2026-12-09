@@ -14,7 +14,7 @@ import {
   ProgressBar,
   ProjectStatusBadge,
 } from '@renderer/components/ui/StatusBadge';
-import { PROJECT_STATUS_LABELS } from '@renderer/lib/format';
+import { getProjectStatusLabel, useI18n } from '@renderer/lib/i18n';
 import { PROJECT_STATUSES, type Project, type ProjectStatus } from '@shared/types';
 
 interface ProjectListViewProps {
@@ -60,15 +60,16 @@ export function ProjectListView({
   onOpenRootFolder,
   onRetry,
 }: ProjectListViewProps) {
+  const { t, language } = useI18n();
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-            Dự án
+            {t('projectsHeading')}
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Quản lý danh sách dự án và truy cập nhanh thư mục, tài liệu trên máy tính.
+            {t('projectsSubtitle')}
           </p>
         </div>
 
@@ -84,7 +85,7 @@ export function ProjectListView({
             <option value="ALL">Tất cả trạng thái</option>
             {PROJECT_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {PROJECT_STATUS_LABELS[s]}
+                {getProjectStatusLabel(s, language)}
               </option>
             ))}
           </select>

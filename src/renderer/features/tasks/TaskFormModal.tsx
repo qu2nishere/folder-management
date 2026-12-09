@@ -1,12 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Paperclip, Tag } from 'lucide-react';
+import { MarkdownEditor } from '@renderer/components/ui/MarkdownEditor';
 import { Modal } from '@renderer/components/ui/Modal';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
 import {
-  RESOURCE_TYPE_LABELS,
-  TASK_PRIORITY_LABELS,
-  TASK_STATUS_LABELS,
-} from '@renderer/lib/format';
+  getResourceTypeLabel,
+  getTaskPriorityLabel,
+  getTaskStatusLabel,
+  useI18n,
+} from '@renderer/lib/i18n';
 import {
   TASK_PRIORITIES,
   TASK_STATUSES,
@@ -41,6 +43,7 @@ export function TaskFormModal({
   onSaved,
   onOpenCategoryManager,
 }: TaskFormModalProps) {
+  const { t, language } = useI18n();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [projectId, setProjectId] = useState<string>('');
@@ -136,15 +139,17 @@ export function TaskFormModal({
     setSaving(true);
     try {
       const normalizedProjectId = projectId || null;
-      const normalizedMilestoneId = normalizedProjectId && milestoneId ? milestoneId : null;
+      const normalizedMilestoneId =
+        normalizedProjectId && milestoneId ? milestoneId : null;
       const normalizedCategoryId = categoryId || null;
+      const normalizedDesc = description.trim() === '' ? null : description;
 
       const saved = editingTask
         ? unwrapResult(
             await dataClient.tasks.update({
               id: editingTask.id,
               title: title.trim(),
-              description: description.trim() || null,
+              description: normalizedDesc,
               projectId: normalizedProjectId,
               milestoneId: normalizedMilestoneId,
               categoryId: normalizedCategoryId,
@@ -156,7 +161,7 @@ export function TaskFormModal({
         : unwrapResult(
             await dataClient.tasks.create({
               title: title.trim(),
-              description: description.trim() || null,
+              description: normalizedDesc,
               projectId: normalizedProjectId,
               milestoneId: normalizedMilestoneId,
               categoryId: normalizedCategoryId,
@@ -179,14 +184,14 @@ export function TaskFormModal({
   return (
     <Modal
       open={open}
-      title={editingTask ? 'Chỉnh sửa công việc' : 'Tạo công việc mới'}
-      description="Công việc có thể gắn với một dự án (kèm milestone & tài nguyên) hoặc là việc cá nhân độc lập."
+      title={editingTask ? t('taskEditTitle') : t('taskCreateTitle')}
+      description={t('taskModalDesc')}
       onClose={onClose}
-      maxWidthClass="max-w-xl"
+      maxWidthClass="max-w-4xl"
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300">
+          <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300">
             {error}
           </div>
         )}
@@ -194,9 +199,9 @@ export function TaskFormModal({
         <div>
           <label
             htmlFor="task-title"
-            className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
+            className="mb-1.5 block text-xs font-semibold text-cozy-forest dark:text-slate-200"
           >
-            Tiêu đề công việc <span className="text-red-500">*</span>
+            {t('taskTitleLabel')} <span className="text-red-500">*</span>
           </label>
           <input
             id="task-title"
@@ -205,44 +210,41 @@ export function TaskFormModal({
             autoFocus
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Ví dụ: Thiết kế schema SQLite, Ôn tập chương 3..."
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            placeholder={t('taskTitlePlaceholder')}
+            className="w-full rounded-xl border border-cozy-sand bg-white px-3.5 py-2.5 text-sm text-cozy-forest focus:border-cozy-sage focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-cozy-cream"
           />
         </div>
 
-        <div>
-          <label
-            htmlFor="task-description"
-            className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
-          >
-            Mô tả
-          </label>
-          <textarea
-            id="task-description"
-            rows={2}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Chi tiết đầu việc, tiêu chí hoàn thành..."
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-          />
-        </div>
+        <MarkdownEditor
+          id="task-description"
+          label={t('taskDescLabel')}
+          value={description}
+          onChange={setDescription}
+          placeholder={t('taskDescPlaceholder')}
+          minHeightClass="min-h-[240px]"
+          writeLabel={t('mdWrite')}
+          splitLabel={t('mdSplit')}
+          previewLabel={t('mdPreview')}
+          markdownHint={t('mdHint')}
+          emptyPreviewText={t('mdEmptyPreview')}
+        />
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label
               htmlFor="task-project"
-              className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
+              className="mb-1.5 block text-xs font-semibold text-cozy-forest dark:text-slate-200"
             >
-              Dự án
+              {t('taskProjectLabel')}
             </label>
             <select
               id="task-project"
               disabled={Boolean(fixedProjectId)}
               value={projectId}
               onChange={(e) => setProjectId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="w-full rounded-xl border border-cozy-sand bg-white px-3 py-2 text-sm text-cozy-forest disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-cozy-cream"
             >
-              <option value="">Việc cá nhân (Độc lập)</option>
+              <option value="">{t('taskStandaloneOption')}</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -254,19 +256,19 @@ export function TaskFormModal({
           <div>
             <label
               htmlFor="task-milestone"
-              className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
+              className="mb-1.5 block text-xs font-semibold text-cozy-forest dark:text-slate-200"
             >
-              Milestone
+              {t('taskMilestoneLabel')}
             </label>
             <select
               id="task-milestone"
               disabled={!projectId}
               value={milestoneId}
               onChange={(e) => setMilestoneId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="w-full rounded-xl border border-cozy-sand bg-white px-3 py-2 text-sm text-cozy-forest disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-cozy-cream"
             >
               <option value="">
-                {projectId ? 'Không chọn milestone' : 'Chỉ dùng cho task thuộc dự án'}
+                {projectId ? t('taskNoMilestoneOption') : t('taskMilestoneProjectOnly')}
               </option>
               {projectMilestones.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -277,23 +279,23 @@ export function TaskFormModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <label
               htmlFor="task-status"
-              className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
+              className="mb-1.5 block text-xs font-semibold text-cozy-forest dark:text-slate-200"
             >
-              Trạng thái
+              {t('taskStatusLabel')}
             </label>
             <select
               id="task-status"
               value={status}
               onChange={(e) => setStatus(e.target.value as TaskStatus)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="w-full rounded-xl border border-cozy-sand bg-white px-3 py-2 text-sm text-cozy-forest dark:border-slate-700 dark:bg-slate-950 dark:text-cozy-cream"
             >
               {TASK_STATUSES.map((s) => (
                 <option key={s} value={s}>
-                  {TASK_STATUS_LABELS[s]}
+                  {getTaskStatusLabel(s, language)}
                 </option>
               ))}
             </select>
@@ -302,19 +304,19 @@ export function TaskFormModal({
           <div>
             <label
               htmlFor="task-priority"
-              className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
+              className="mb-1.5 block text-xs font-semibold text-cozy-forest dark:text-slate-200"
             >
-              Độ ưu tiên
+              {t('taskPriorityLabel')}
             </label>
             <select
               id="task-priority"
               value={priority}
               onChange={(e) => setPriority(e.target.value as TaskPriority)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="w-full rounded-xl border border-cozy-sand bg-white px-3 py-2 text-sm text-cozy-forest dark:border-slate-700 dark:bg-slate-950 dark:text-cozy-cream"
             >
               {TASK_PRIORITIES.map((p) => (
                 <option key={p} value={p}>
-                  {TASK_PRIORITY_LABELS[p]}
+                  {getTaskPriorityLabel(p, language)}
                 </option>
               ))}
             </select>
@@ -323,44 +325,44 @@ export function TaskFormModal({
           <div>
             <label
               htmlFor="task-due-date"
-              className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
+              className="mb-1.5 block text-xs font-semibold text-cozy-forest dark:text-slate-200"
             >
-              Deadline (ngày)
+              {t('taskDueDateLabel')}
             </label>
             <input
               id="task-due-date"
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="w-full rounded-xl border border-cozy-sand bg-white px-3 py-2 text-sm text-cozy-forest dark:border-slate-700 dark:bg-slate-950 dark:text-cozy-cream"
             />
           </div>
         </div>
 
         <div>
-          <div className="mb-1 flex items-center justify-between">
+          <div className="mb-1.5 flex items-center justify-between">
             <label
               htmlFor="task-category"
-              className="text-xs font-medium text-slate-700 dark:text-slate-300"
+              className="text-xs font-semibold text-cozy-forest dark:text-slate-200"
             >
-              Danh mục (Category)
+              {t('taskCategoryLabel')}
             </label>
             <button
               type="button"
               onClick={onOpenCategoryManager}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline dark:text-blue-400"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline dark:text-cozy-sage"
             >
               <Tag className="h-3 w-3" />
-              <span>Quản lý danh mục</span>
+              <span>{t('taskManageCategories')}</span>
             </button>
           </div>
           <select
             id="task-category"
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="w-full rounded-xl border border-cozy-sand bg-white px-3 py-2 text-sm text-cozy-forest dark:border-slate-700 dark:bg-slate-950 dark:text-cozy-cream"
           >
-            <option value="">Không phân loại</option>
+            <option value="">{t('taskNoCategoryOption')}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -371,20 +373,20 @@ export function TaskFormModal({
 
         {!editingTask && projectId && (
           <div>
-            <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
-              <Paperclip className="h-3.5 w-3.5" />
-              <span>Gắn tài nguyên làm Task Context (tùy chọn)</span>
+            <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-cozy-forest dark:text-slate-200">
+              <Paperclip className="h-3.5 w-3.5 text-cozy-gold" />
+              <span>{t('taskAttachResourcesLabel')}</span>
             </div>
             {projectResources.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-200 px-3 py-2 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                Dự án này chưa có tài nguyên nào để gắn. Bạn có thể thêm tài nguyên và gắn sau.
+              <p className="rounded-xl border border-dashed border-cozy-sand px-3.5 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                {t('taskNoProjectResources')}
               </p>
             ) : (
-              <div className="max-h-32 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-2 dark:border-slate-800">
+              <div className="max-h-36 space-y-1 overflow-y-auto rounded-xl border border-cozy-sand p-2.5 dark:border-slate-800">
                 {projectResources.map((r) => (
                   <label
                     key={r.id}
-                    className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-xs hover:bg-cozy-cream dark:hover:bg-slate-800/60"
                   >
                     <input
                       type="checkbox"
@@ -392,11 +394,11 @@ export function TaskFormModal({
                       onChange={() => toggleResource(r.id)}
                       className="rounded border-slate-300 text-blue-600"
                     />
-                    <span className="font-medium text-slate-800 dark:text-slate-200">
+                    <span className="font-medium text-cozy-forest dark:text-cozy-cream">
                       {r.name}
                     </span>
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                      {RESOURCE_TYPE_LABELS[r.type]}
+                    <span className="rounded bg-cozy-cream px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                      {getResourceTypeLabel(r.type, language)}
                     </span>
                   </label>
                 ))}
@@ -405,25 +407,25 @@ export function TaskFormModal({
           </div>
         )}
 
-        <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+        <div className="flex justify-end gap-2 border-t border-cozy-sand pt-4 dark:border-slate-800">
           <button
             type="button"
             disabled={saving}
             onClick={onClose}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-xl border border-cozy-sand px-4 py-2 text-sm font-medium text-slate-700 hover:bg-cozy-cream dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
-            Hủy
+            {t('cancelBtn')}
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
             {saving
-              ? 'Đang lưu...'
+              ? t('savingBtn')
               : editingTask
-                ? 'Lưu thay đổi'
-                : 'Tạo công việc'}
+                ? t('taskSaveBtn')
+                : t('taskCreateBtn')}
           </button>
         </div>
       </form>
