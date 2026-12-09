@@ -31,6 +31,25 @@
 
 ## Nhật ký phiên làm việc
 
+### 09/12/2026 (Phiên 10) — Tinh chỉnh giao diện toàn ứng dụng (Impeccable UI Polish, giữ nguyên Cozy Workspace + RPG Theme)
+- **Kế hoạch**: [docs/plan/2026-12-09/ui-polish-cozy-workspace.md](./plan/2026-12-09/ui-polish-cozy-workspace.md)
+- **Nhánh**: `feat/ui-polish-cozy-workspace`
+- **Đã làm**:
+  - Tinh chỉnh nền tảng CSS trong `src/renderer/styles/globals.css`: tăng tương phản nút chính Sage và chữ phụ Dark mode đạt chuẩn WCAG AA, đồng bộ `accent-color` (hết checkbox cam mặc định trên Windows), `::selection`, `caret-color`, `:focus-visible`, và sửa anti-pattern `side-tab` ở `.cozy-rich-editor blockquote`.
+  - Mở rộng chiều rộng mặc định `Sidebar.tsx` (`252px` → `264px`) để dòng phụ đề không bị cắt `...`, làm dịu viền 2 cụm điều hướng, chuẩn hóa chiều cao `h-9` trên `Topbar.tsx` và thêm `tabular-nums` cho số liệu/tiến độ (`StatusBadge.tsx`).
+  - Tinh gọn bố cục Hero Banner, thẻ KPI và lịch cá nhân trong `DashboardView.tsx` (hiển thị trọn tiêu đề sự kiện, tăng độ tương phản Dark mode); sửa lỗi rớt dòng nút `Thêm hôm nay & quá hạn` và bỏ đếm tiến độ lặp ở `DailyPlanningView.tsx`.
+  - Xử lý anti-pattern `border-t-4` trên góc bo cột Kanban (`TaskKanbanBoard.tsx`) bằng chấm trạng thái ở tiêu đề cột; đồng bộ màu `Cột mốc` (Cozy Gold) và `Lịch cá nhân` (Misty Botanical Slate) thay cho tím/xanh lơ lệch theme trên `CalendarView.tsx`, `TaskKanbanBoard.tsx`, `TaskListPanel.tsx` và `ResourceListPanel.tsx`.
+  - Loại bỏ nút `+ Thêm công việc` / `+ Thêm lịch` bị trùng ngay dưới Topbar ở màn hình cấp cao nhất, Việt hóa nút `Context` → `Chi tiết`, và bổ sung biểu tượng + dấu tick chọn đồng nhất trong `SettingsView.tsx`.
+  - Chuyển hệ thống hình khối toàn ứng dụng từ bo tròn lớn (`rounded-xl`/`2xl`/`full`) sang **góc vuông sắc nét hài hòa** (`--radius-*: 2px`, thanh tiến độ/scrollbar `0px`, chuyển toàn bộ badge/pill/khung icon sang góc vuông `rounded-sm`, chỉ giữ hình tròn nhỏ cho chấm màu phân loại & nút tick hoàn thành).
+- **Test results**:
+  - `npm run typecheck`: **PASS** (0 errors)
+  - `npm run build`: **PASS** (renderer bundle `507.85 kB`)
+  - `npm run test:unit`: **PASS** (38/38 tests trên 7 files)
+  - `npm run test:integration`: **PASS** (14/14 tests trên 6 files)
+  - `npm run test:e2e`: **PASS** (7/7 Playwright Electron E2E suites)
+  - `impeccable detect src/renderer/`: **PASS** (0 anti-patterns found)
+  - Kiểm tra trực quan 10 ảnh chụp màn hình thật (Light & Dark mode) trước và sau khi tinh chỉnh.
+
 ### 09/12/2026 (Phiên 9) — Mô tả Markdown cho Dự án/Công việc, Hộp thoại Công việc rộng rãi & Cài đặt Ngôn ngữ (vi/en)
 - **Kế hoạch**: [docs/plan/2026-12-09/markdown-description-and-i18n.md](./plan/2026-12-09/markdown-description-and-i18n.md)
 - **Đã làm**:
