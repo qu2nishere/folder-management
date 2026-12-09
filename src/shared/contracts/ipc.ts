@@ -12,6 +12,7 @@ import type {
   DashboardSummaryInput,
   MilestoneListFilterInput,
   NoteListFilterInput,
+  OpenBatchResourcesInput,
   PickResourceInput,
   ProjectListFilterInput,
   ResourceListFilterInput,
@@ -41,6 +42,7 @@ import type {
   Schedule,
   Task,
   TaskDetail,
+  WorkspaceBatchOpenResult,
 } from '../types';
 
 export type ApiErrorCode =
@@ -77,6 +79,7 @@ export const IPC_CHANNELS = {
   RESOURCES_DELETE: 'resources:delete',
   RESOURCES_PICK: 'resources:pick',
   RESOURCES_OPEN: 'resources:open',
+  RESOURCES_OPEN_BATCH: 'resources:openBatch',
   RESOURCES_REVEAL: 'resources:reveal',
   RESOURCES_CHECK: 'resources:check',
   RESOURCES_ATTACH_TO_TASK: 'resources:attachToTask',
@@ -108,6 +111,7 @@ export const IPC_CHANNELS = {
   SETTINGS_OPEN_DATA_DIR: 'settings:openDataDir',
   BACKUP_EXPORT: 'backup:export',
   BACKUP_IMPORT: 'backup:import',
+  APP_QUICK_ACCESS_TRIGGERED: 'app:quickAccessTriggered',
 } as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS];
@@ -145,6 +149,7 @@ export interface ProjectHubApi {
     delete(id: string): Promise<ApiResult<{ id: string }>>;
     pick(input: PickResourceInput): Promise<ApiResult<PickPathResult>>;
     open(id: string): Promise<ApiResult<ResourceOpenResult>>;
+    openBatch(input: OpenBatchResourcesInput): Promise<ApiResult<WorkspaceBatchOpenResult>>;
     reveal(id: string): Promise<ApiResult<ResourceOpenResult>>;
     check(input: CheckResourceInput): Promise<ApiResult<ResourceCheckResult[]>>;
     attachToTask(input: TaskResourceLinkInput): Promise<ApiResult<TaskDetail>>;
@@ -192,5 +197,8 @@ export interface ProjectHubApi {
   backup: {
     export(input?: BackupExportInput): Promise<ApiResult<BackupExportResult>>;
     import(input?: BackupImportInput): Promise<ApiResult<BackupImportResult>>;
+  };
+  app: {
+    onQuickAccessOpen(callback: () => void): () => void;
   };
 }

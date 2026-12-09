@@ -1,5 +1,7 @@
 export const ALLOWED_URL_PROTOCOLS = ['http:', 'https:'] as const;
 
+export const MAX_WORKSPACE_BATCH_OPEN = 15;
+
 export const BLOCKED_EXECUTABLE_EXTENSIONS = [
   '.exe',
   '.bat',

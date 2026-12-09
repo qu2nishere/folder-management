@@ -90,6 +90,7 @@ export interface Resource {
   availability: ResourceAvailability;
   lastCheckedAt: string | null;
   deviceId: string | null;
+  inWorkspace?: boolean;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -204,12 +205,55 @@ export const THEME_PREFERENCES = ['light', 'dark', 'system'] as const;
 
 export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 
+export type GlobalShortcutStatus =
+  | 'REGISTERED'
+  | 'DISABLED'
+  | 'CONFLICT'
+  | 'INVALID';
+
 export interface AppSettings {
   theme: ThemePreference;
   dataDir: string;
   dbPath: string;
   appVersion: string;
   lastBackupAt: string | null;
+  globalShortcut: string;
+  globalShortcutEnabled: boolean;
+  globalShortcutStatus: GlobalShortcutStatus;
+}
+
+export interface WorkspaceBatchItemSuccess {
+  id: string;
+  name: string;
+  target: string;
+}
+
+export interface WorkspaceBatchItemFailure {
+  id: string;
+  name: string;
+  code: string;
+  message: string;
+}
+
+export interface WorkspaceBatchOpenResult {
+  total: number;
+  succeeded: WorkspaceBatchItemSuccess[];
+  failed: WorkspaceBatchItemFailure[];
+}
+
+export type QuickAccessItemKind = 'PROJECT' | 'RESOURCE' | 'TASK';
+
+export interface QuickAccessItem {
+  kind: QuickAccessItemKind;
+  id: string;
+  title: string;
+  subtitle: string;
+  projectId: string | null;
+  isPinned?: boolean;
+  resourceType?: ResourceType;
+  availability?: ResourceAvailability;
+  taskStatus?: TaskStatus;
+  score: number;
 }
 
 export interface BackupExportResult {

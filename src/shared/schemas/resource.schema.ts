@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { isAllowedHttpUrl, isBlockedExecutablePath } from '../constants/security';
+import {
+  isAllowedHttpUrl,
+  isBlockedExecutablePath,
+  MAX_WORKSPACE_BATCH_OPEN,
+} from '../constants/security';
 import { RESOURCE_AVAILABILITIES, RESOURCE_TYPES } from '../types/domain';
 
 export const resourceTypeSchema = z.enum(RESOURCE_TYPES);
@@ -41,6 +45,7 @@ export const createResourceSchema = z
       .max(2000, 'Đường dẫn quá dài'),
     description: optionalDescriptionSchema,
     isPinned: z.boolean().optional().default(false),
+    inWorkspace: z.boolean().optional().default(true),
   })
   .superRefine((data, ctx) => {
     if (data.type === 'URL') {
@@ -84,6 +89,7 @@ export const updateResourceSchema = z
       .optional(),
     description: optionalDescriptionSchema,
     isPinned: z.boolean().optional(),
+    inWorkspace: z.boolean().optional(),
   })
   .superRefine((data, ctx) => {
     if (!data.target) return;
@@ -120,8 +126,26 @@ export const checkResourceSchema = z
     message: 'Cần cung cấp resource id hoặc projectId để kiểm tra',
   });
 
+export const openBatchResourcesSchema = z
+  .object({
+    projectId: z.string().uuid('Project ID không hợp lệ'),
+    resourceIds: z
+      .array(z.string().uuid('Resource ID không hợp lệ'))
+      .max(
+        MAX_WORKSPACE_BATCH_OPEN,
+        `Chỉ được mở tối đa ${MAX_WORKSPACE_BATCH_OPEN} tài nguyên trong một lần`,
+      )
+      .default([]),
+    includeRootFolder: z.boolean().optional().default(false),
+    saveSelection: z.boolean().optional().default(true),
+  })
+  .refine((data) => data.resourceIds.length > 0 || data.includeRootFolder, {
+    message: 'Hãy chọn ít nhất một tài nguyên hoặc thư mục gốc để mở',
+  });
+
 export type ResourceListFilterInput = z.input<typeof resourceListFilterSchema>;
 export type CreateResourceInput = z.input<typeof createResourceSchema>;
 export type UpdateResourceInput = z.input<typeof updateResourceSchema>;
 export type PickResourceInput = z.input<typeof pickResourceSchema>;
 export type CheckResourceInput = z.input<typeof checkResourceSchema>;
+export type OpenBatchResourcesInput = z.input<typeof openBatchResourcesSchema>;
