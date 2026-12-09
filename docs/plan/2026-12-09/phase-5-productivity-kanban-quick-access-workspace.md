@@ -1,7 +1,7 @@
 # Plan 05 — Phase 5: Productivity (Kanban, Quick Access, Global Shortcut & Workspace Launcher)
 
 > **Ngày lập**: 2026-12-09  
-> **Trạng thái**: In Progress  
+> **Trạng thái**: Completed — xem báo cáo kết quả tại [progress-phase-5.md](./progress-phase-5.md)  
 > **Tham chiếu**: [PROJECT_HUB_PDD_v0.1.md](../../../PROJECT_HUB_PDD_v0.1.md) (Mục 5.2, 5.3, 7.3, 13, 16) | [DECISIONS.md](../../DECISIONS.md) | [Phase 4 Progress](./progress-phase-4.md)  
 > **Nhánh Git dự kiến**:
 > - `feat/phase5-productivity` (chia atomic commits theo từng hạng mục: `shared`, `db`, `workspace-launcher`, `global-shortcut`, `kanban`, `quick-access`, `tests`, `docs`)
@@ -156,9 +156,9 @@ ALTER TABLE resources
 
 ## 6. Tiêu chí hoàn thành (Definition of Done)
 
-- [ ] Migration `005_workspace_selection.sql` chạy sạch trên DB mới và DB đã có dữ liệu Phase 0–4.
-- [ ] **Kanban Board** hiển thị đủ các cột trạng thái, đổi trạng thái bằng kéo thả hoặc nút chuyển nhanh, đồng bộ ngay `completed_at` & Progress.
-- [ ] **Quick Access Command Palette** (`Ctrl+K`) tìm nhanh Project / Resource / Task và mở trực tiếp bằng bàn phím.
-- [ ] **Global Shortcut** đăng ký/hủy sạch sẽ ở Main Process, lưu trong SQLite `settings`, phát hiện và báo lỗi rõ ràng khi bị xung đột phím tắt mà không làm hỏng cài đặt cũ.
-- [ ] **Project Workspace Launcher** hiển thị danh sách chọn & xác nhận trước khi mở nhiều tài nguyên; lỗi ở 1 tài nguyên không ngăn các tài nguyên còn lại tiếp tục mở.
-- [ ] Toàn bộ `typecheck`, `build`, `test:unit`, `test:integration` và 5/5 bộ `test:e2e` đều pass 100%.
+- [x] Migration `005_workspace_selection.sql` chạy sạch trên DB mới và DB đã có dữ liệu Phase 0–4.
+- [x] **Kanban Board** hiển thị đủ các cột trạng thái, đổi trạng thái bằng kéo thả hoặc nút chuyển nhanh, đồng bộ ngay `completed_at` & Progress.
+- [x] **Quick Access Command Palette** (`Ctrl+K`) tìm nhanh Project / Resource / Task và mở trực tiếp bằng bàn phím.
+- [x] **Global Shortcut** đăng ký/hủy sạch sẽ ở Main Process, lưu trong SQLite `settings`, phát hiện và báo lỗi rõ ràng khi bị xung đột phím tắt mà không làm hỏng cài đặt cũ.
+- [x] **Project Workspace Launcher** hiển thị danh sách chọn & xác nhận trước khi mở nhiều tài nguyên; lỗi ở 1 tài nguyên không ngăn các tài nguyên còn lại tiếp tục mở.
+- [x] Toàn bộ `typecheck`, `build`, `test:unit`, `test:integration` và 5/5 bộ `test:e2e` đều pass 100%.

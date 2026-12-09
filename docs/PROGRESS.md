@@ -14,6 +14,7 @@
 - [x] Triển khai **Phase 2 (Task Management, Milestones, Categories & Task Context)**.
 - [x] Triển khai **Phase 3 (Dashboard, Calendar, Schedules & Project Notes)**.
 - [x] Triển khai **Phase 4 — MVP Release (Settings, Backup/Restore có rollback & Windows NSIS Installer)**.
+- [x] Triển khai **Phase 5 — Productivity (Kanban, Quick Access `Ctrl+K`, Global Shortcut & Workspace Launcher)**.
 
 ## Roadmap theo Phase
 
@@ -24,10 +25,29 @@
 | **Phase 2 — Task Management** | Task CRUD, category, priority, deadline, Task Context, milestone, progress | Lọc Today/Upcoming/Overdue đúng, progress chính xác, ràng buộc cùng project | **Hoàn thành** |
 | **Phase 3 — Dashboard & Calendar** | Dashboard summary, Today/Overdue, Calendar month view, schedules, notes | Dữ liệu đồng nhất giữa Dashboard, Projects, Tasks, Calendar | **Hoàn thành** |
 | **Phase 4 — MVP Release** | Backup/restore an toàn, light/dark/system theme, unit/integration/E2E tests, Windows installer | Cài và chạy trên Windows sạch, không mất dữ liệu | **Hoàn thành (chờ cài thử `.exe` trên máy Windows sạch)** |
-| **Phase 5 — Productivity** | Kanban, Quick Access (command palette), global shortcut, workspace launcher | Mở nhanh tài nguyên, xử lý shortcut conflict | Chưa bắt đầu |
+| **Phase 5 — Productivity** | Kanban, Quick Access (command palette), global shortcut, workspace launcher | Mở nhanh tài nguyên, xử lý shortcut conflict | **Hoàn thành** |
 | **Phase 6 — Integrations** | Git read-only (branch/dirty), daily planning, relative path | Git read-only không commit/push; kế hoạch ngày chỉnh sửa được | Chưa bắt đầu |
 
 ## Nhật ký phiên làm việc
+
+### 09/12/2026 (Phiên 6) — Triển khai Phase 5 (Productivity)
+- **Chi tiết đầy đủ**: [docs/plan/2026-12-09/progress-phase-5.md](./plan/2026-12-09/progress-phase-5.md)
+- **Đã làm**:
+  - Thêm migration `005_workspace_selection.sql` (`in_workspace`), `ResourceService.openBatch()` mở nhiều tài nguyên độc lập chịu lỗi (tối đa 15 mục), và `WorkspaceLauncherModal` gắn vào nút `Open Workspace` trên Project Detail.
+  - Xây dựng **Kanban Board** (`TaskKanbanBoard.tsx`) hỗ trợ kéo thả & chuyển cột nhanh bên cạnh List View.
+  - Xây dựng **Quick Access Command Palette** (`Ctrl+K`, tìm kiếm không phân biệt dấu tiếng Việt cho Project/Resource/Task, mở thẳng tài nguyên bằng `Enter`).
+  - Triển khai **Global Shortcut** (`src/main/adapters/shortcut/`, `SettingsService`, `will-quit` cleanup, phát hiện & phục hồi xung đột phím tắt) kèm giao diện cấu hình trong Settings.
+- **Đang làm**: Hoàn tất Phase 5; sẵn sàng chuyển sang Phase 6 (Integrations) hoặc rebuild bản Windows installer mới.
+- **Blockers**: Không có (smoke test phím tắt toàn cục thật trên Windows & Explorer thật để người dùng xác minh thủ công).
+- **Next steps**:
+  1. Lập plan và triển khai **Phase 6 — Integrations** (Git read-only, Daily Planning, Relative Path).
+  2. Chạy lại `npm.cmd run dist:win` khi cần xuất bộ cài Windows mới nhất chứa đủ tính năng.
+- **Test results**:
+  - `npm run typecheck`: **PASS** (0 errors)
+  - `npm run build`: **PASS** (renderer bundle `424.67 kB`)
+  - `npm run test:unit`: **PASS** (24/24 tests)
+  - `npm run test:integration`: **PASS** (11/11 SQLite integration tests)
+  - `npm run test:e2e`: **PASS** (5/5 Playwright Electron E2E suites)
 
 ### 09/12/2026 (Phiên 5) — Hoàn tất Phase 4 (MVP Release: Settings, Backup/Restore & Windows Installer)
 - **Chi tiết đầy đủ**: [docs/plan/2026-12-09/progress-phase-4.md](./plan/2026-12-09/progress-phase-4.md)
