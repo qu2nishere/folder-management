@@ -6,8 +6,20 @@ import { createElectronShellAdapter } from '@main/adapters/shell';
 import { createMainWindow } from '@main/app/createMainWindow';
 import { openDatabase } from '@main/database';
 import { registerAllIpcHandlers } from '@main/ipc';
-import { ProjectRepository, ResourceRepository } from '@main/repositories';
-import { ProjectService, ResourceService } from '@main/services';
+import {
+  CategoryRepository,
+  MilestoneRepository,
+  ProjectRepository,
+  ResourceRepository,
+  TaskRepository,
+} from '@main/repositories';
+import {
+  CategoryService,
+  MilestoneService,
+  ProjectService,
+  ResourceService,
+  TaskService,
+} from '@main/services';
 
 let mainWindow: BrowserWindow | null = null;
 let database: Database.Database | null = null;
@@ -36,6 +48,10 @@ function bootstrap(): void {
   database = openDatabase(dbPath);
   const projectRepo = new ProjectRepository(database);
   const resourceRepo = new ResourceRepository(database);
+  const milestoneRepo = new MilestoneRepository(database);
+  const categoryRepo = new CategoryRepository(database);
+  const taskRepo = new TaskRepository(database);
+
   const fsAdapter = createElectronFilesystemAdapter(() => mainWindow);
   const shellAdapter = createElectronShellAdapter();
 
@@ -46,8 +62,27 @@ function bootstrap(): void {
     fsAdapter,
     shellAdapter,
   );
+  const milestoneService = new MilestoneService(milestoneRepo, projectRepo);
+  const categoryService = new CategoryService(categoryRepo);
+  const taskService = new TaskService(
+    database,
+    taskRepo,
+    projectRepo,
+    milestoneRepo,
+    categoryRepo,
+    resourceRepo,
+  );
 
-  registerAllIpcHandlers({ projectService, resourceService }, senderConfig);
+  registerAllIpcHandlers(
+    {
+      projectService,
+      resourceService,
+      taskService,
+      milestoneService,
+      categoryService,
+    },
+    senderConfig,
+  );
 
   const openWindow = () => {
     mainWindow = createMainWindow({ preloadPath, senderConfig });

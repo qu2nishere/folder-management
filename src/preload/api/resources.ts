@@ -5,6 +5,7 @@ import type {
   CreateResourceInput,
   PickResourceInput,
   ResourceListFilterInput,
+  TaskResourceLinkInput,
   UpdateResourceInput,
 } from '@shared/schemas';
 
@@ -22,4 +23,8 @@ export const resourcesApi: ProjectHubApi['resources'] = {
   reveal: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_REVEAL, id),
   check: (input: CheckResourceInput) =>
     ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_CHECK, input),
+  attachToTask: (input: TaskResourceLinkInput) =>
+    ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_ATTACH_TO_TASK, input),
+  detachFromTask: (input: TaskResourceLinkInput) =>
+    ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_DETACH_FROM_TASK, input),
 };

@@ -51,5 +51,26 @@ export const dataClient: ProjectHubApi = {
     open: (id) => resolveTransport().resources.open(id),
     reveal: (id) => resolveTransport().resources.reveal(id),
     check: (input) => resolveTransport().resources.check(input),
+    attachToTask: (input) => resolveTransport().resources.attachToTask(input),
+    detachFromTask: (input) => resolveTransport().resources.detachFromTask(input),
+  },
+  tasks: {
+    list: (filter) => resolveTransport().tasks.list(filter),
+    get: (id) => resolveTransport().tasks.get(id),
+    create: (input) => resolveTransport().tasks.create(input),
+    update: (input) => resolveTransport().tasks.update(input),
+    delete: (id) => resolveTransport().tasks.delete(id),
+  },
+  milestones: {
+    list: (filter) => resolveTransport().milestones.list(filter),
+    create: (input) => resolveTransport().milestones.create(input),
+    update: (input) => resolveTransport().milestones.update(input),
+    delete: (id) => resolveTransport().milestones.delete(id),
+  },
+  categories: {
+    list: () => resolveTransport().categories.list(),
+    create: (input) => resolveTransport().categories.create(input),
+    update: (input) => resolveTransport().categories.update(input),
+    delete: (id) => resolveTransport().categories.delete(id),
   },
 };

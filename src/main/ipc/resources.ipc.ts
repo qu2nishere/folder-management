@@ -1,17 +1,19 @@
 import type { TrustedSenderConfig } from '@main/security';
-import type { ResourceService } from '@main/services';
+import type { ResourceService, TaskService } from '@main/services';
 import { IPC_CHANNELS } from '@shared/contracts';
 import type {
   CheckResourceInput,
   CreateResourceInput,
   PickResourceInput,
   ResourceListFilterInput,
+  TaskResourceLinkInput,
   UpdateResourceInput,
 } from '@shared/schemas';
 import { registerSecureHandler } from './register';
 
 export function registerResourceIpc(
   resourceService: ResourceService,
+  taskService: TaskService,
   senderConfig: TrustedSenderConfig,
 ): void {
   registerSecureHandler(
@@ -54,5 +56,17 @@ export function registerResourceIpc(
     IPC_CHANNELS.RESOURCES_CHECK,
     senderConfig,
     (input: CheckResourceInput) => resourceService.check(input),
+  );
+
+  registerSecureHandler(
+    IPC_CHANNELS.RESOURCES_ATTACH_TO_TASK,
+    senderConfig,
+    (input: TaskResourceLinkInput) => taskService.attachResource(input),
+  );
+
+  registerSecureHandler(
+    IPC_CHANNELS.RESOURCES_DETACH_FROM_TASK,
+    senderConfig,
+    (input: TaskResourceLinkInput) => taskService.detachResource(input),
   );
 }
