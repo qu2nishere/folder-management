@@ -3,6 +3,7 @@ import { FileText, Pencil, Plus, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '@renderer/components/ui/ConfirmDialog';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
 import { formatLocalDateTime } from '@renderer/lib/format';
+import { useI18n } from '@renderer/lib/i18n';
 import type { Note } from '@shared/types';
 import { NoteEditorModal } from './NoteEditorModal';
 
@@ -25,6 +26,7 @@ export function NoteListPanel({
   onRefresh,
   onNotify,
 }: NoteListPanelProps) {
+  const { language } = useI18n();
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Note | null>(null);
@@ -59,7 +61,7 @@ export function NoteListPanel({
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Ghi chú dự án (Notes)
+            {language === 'en' ? 'Project Notes' : 'Ghi chú dự án'}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Ghi lại quyết định kỹ thuật, checklist hoặc ghi chú nhanh gắn với dự án này.

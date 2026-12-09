@@ -10,6 +10,7 @@ import {
 import { TaskDetailModal } from '@renderer/features/tasks/TaskDetailModal';
 import { TaskFormModal } from '@renderer/features/tasks/TaskFormModal';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
+import { useI18n } from '@renderer/lib/i18n';
 import {
   aggregateCalendarEvents,
   buildMonthGrid,
@@ -46,6 +47,7 @@ export function CalendarView({
   onDataChanged,
   onNotify,
 }: CalendarViewProps) {
+  const { t, language } = useI18n();
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [monthIndex, setMonthIndex] = useState(today.getMonth());
@@ -183,10 +185,12 @@ export function CalendarView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold capitalize text-slate-900 dark:text-slate-100">
-            Lịch — {monthTitle}
+            {t('calendarHeading')} — {monthTitle}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Hiển thị trực tiếp deadline Công việc, Milestone và Lịch cá nhân từ dữ liệu gốc.
+            {language === 'en'
+              ? 'Displays task due dates, project milestones, and personal schedules directly from source data.'
+              : 'Hiển thị trực tiếp hạn công việc, cột mốc dự án và lịch cá nhân từ dữ liệu gốc.'}
           </p>
         </div>
 

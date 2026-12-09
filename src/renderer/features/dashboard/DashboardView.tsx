@@ -30,6 +30,7 @@ import {
 import { TaskDetailModal } from '@renderer/features/tasks/TaskDetailModal';
 import { TaskFormModal } from '@renderer/features/tasks/TaskFormModal';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
+import { getRankLabel, useI18n } from '@renderer/lib/i18n';
 import {
   DEFAULT_RPG_SKILLS,
   calculateRpgProfile,
@@ -60,7 +61,13 @@ interface DashboardViewProps {
   onNavigateDailyPlan: () => void;
   onOpenProject: (
     projectId: string,
-    initialTab?: 'resources' | 'tasks' | 'milestones' | 'notes' | 'overview',
+    initialTab?:
+      | 'description'
+      | 'resources'
+      | 'tasks'
+      | 'milestones'
+      | 'notes'
+      | 'overview',
   ) => void;
   onDataChanged: () => void;
   onNotify: (kind: 'success' | 'error' | 'info', text: string) => void;
@@ -93,6 +100,7 @@ export function DashboardView({
   onDataChanged,
   onNotify,
 }: DashboardViewProps) {
+  const { t, language } = useI18n();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [allTasks, setAllTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
@@ -243,17 +251,20 @@ export function DashboardView({
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 rounded-full border border-cozy-gold/40 bg-cozy-gold/12 px-3 py-1 text-xs font-semibold text-amber-800 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
               <Compass className="h-3.5 w-3.5" />
-              <span>Life Adventure</span>
+              <span>{t('rpgTitle')}</span>
               <span className="opacity-60">•</span>
-              <span className="font-normal italic">Every day is a new quest.</span>
+              <span className="font-normal italic">{t('rpgSubtitle')}</span>
             </div>
 
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h1 className="text-xl font-bold tracking-tight text-cozy-forest dark:text-cozy-cream">
-                Tổng quan (Dashboard)
+                {t('dashboardHeading')}
               </h1>
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Hôm nay: <strong className="text-cozy-forest dark:text-cozy-cream">{localToday}</strong>
+                {t('todayLabel')}:{' '}
+                <strong className="text-cozy-forest dark:text-cozy-cream">
+                  {localToday}
+                </strong>
               </span>
             </div>
 
@@ -265,7 +276,7 @@ export function DashboardView({
                 className="inline-flex items-center gap-2 rounded-xl border border-cozy-sage/45 bg-cozy-sage/18 px-3.5 py-2 text-xs font-semibold text-cozy-forest transition hover:bg-cozy-sage/28 dark:border-cozy-sage/40 dark:bg-cozy-sage/20 dark:text-cozy-cream dark:hover:bg-cozy-sage/30"
               >
                 <ListChecks className="h-4 w-4 text-blue-600 dark:text-cozy-sage" />
-                <span>Lập Kế hoạch ngày</span>
+                <span>{t('openDailyPlanBtn')}</span>
               </button>
 
               <span
@@ -273,7 +284,9 @@ export function DashboardView({
                 className="inline-flex items-center gap-1.5 rounded-xl border border-cozy-gold/45 bg-white/80 px-3 py-2 text-xs font-semibold text-amber-800 dark:border-cozy-gold/30 dark:bg-slate-900/70 dark:text-cozy-gold"
               >
                 <Sparkles className="h-3.5 w-3.5 text-cozy-gold" />
-                <span>Daily XP earned: {rpg.dailyXpEarned}</span>
+                <span>
+                  {t('dailyXpLabel')}: {rpg.dailyXpEarned}
+                </span>
               </span>
             </div>
           </div>
@@ -290,10 +303,11 @@ export function DashboardView({
                 </div>
                 <div>
                   <p className="text-[11px] font-medium tracking-wider text-cozy-sand/80 uppercase">
-                    Adventurer Status
+                    {t('adventurerStatus')}
                   </p>
                   <p className="text-sm font-bold text-cozy-cream">
-                    Level {rpg.level} — {rpg.rankTitle}
+                    {t('levelWord')} {rpg.level} —{' '}
+                    {getRankLabel(rpg.rankTitle, language)}
                   </p>
                 </div>
               </div>
@@ -303,7 +317,7 @@ export function DashboardView({
                   {rpg.xpInCurrentLevel} / {rpg.xpForNextLevel} XP
                 </p>
                 <p className="text-[11px] text-cozy-sand/75">
-                  Tổng {rpg.totalXp} XP
+                  {t('totalXpLabel')} {rpg.totalXp} XP
                 </p>
               </div>
             </div>
@@ -323,8 +337,14 @@ export function DashboardView({
                 />
               </div>
               <div className="flex items-center justify-between text-[11px] text-cozy-sand/75">
-                <span>{rpg.completedQuestsCount} quests hoàn thành</span>
-                <span>Còn {rpg.xpForNextLevel - rpg.xpInCurrentLevel} XP lên Lv.{rpg.level + 1}</span>
+                <span>
+                  {rpg.completedQuestsCount} {t('questsDoneLabel')}
+                </span>
+                <span>
+                  {t('xpToNextPrefix') ? `${t('xpToNextPrefix')} ` : ''}
+                  {rpg.xpForNextLevel - rpg.xpInCurrentLevel} {t('xpToNextSuffix')}{' '}
+                  {rpg.level + 1}
+                </span>
               </div>
             </div>
           </div>
@@ -341,7 +361,7 @@ export function DashboardView({
         >
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Dự án đang hoạt động
+              {t('kpiActiveProjects')}
             </p>
             <p className="mt-1 text-2xl font-bold text-cozy-forest dark:text-cozy-cream">
               {summary.counts.activeProjects}
@@ -360,7 +380,7 @@ export function DashboardView({
         >
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Task hôm nay
+              {t('kpiTodayTasks')}
             </p>
             <p className="mt-1 text-2xl font-bold text-cozy-forest dark:text-cozy-cream">
               {summary.counts.todayTasks}
@@ -383,7 +403,7 @@ export function DashboardView({
         >
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Task quá hạn
+              {t('kpiOverdueTasks')}
             </p>
             <p
               className={`mt-1 text-2xl font-bold ${
@@ -408,7 +428,7 @@ export function DashboardView({
         >
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Task hoàn thành
+              {t('kpiCompletedTasks')}
             </p>
             <p className="mt-1 text-2xl font-bold text-cozy-forest dark:text-cozy-cream">
               {summary.counts.completedTasks}
@@ -433,26 +453,26 @@ export function DashboardView({
               <div className="flex items-center gap-2">
                 <ScrollText className="h-4 w-4 text-cozy-gold" />
                 <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
-                  Daily Quests — Cần xử lý hôm nay & quá hạn
+                  {t('dailyQuestsTitle')}
                 </h2>
               </div>
               <div className="flex items-center gap-3">
                 <span className="rounded-full border border-cozy-gold/40 bg-cozy-gold/12 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-cozy-gold">
-                  +{rpg.dailyXpEarned} XP hôm nay
+                  +{rpg.dailyXpEarned} XP
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigateTasks('TODAY')}
                   className="text-xs font-medium text-blue-600 hover:underline dark:text-cozy-sage"
                 >
-                  Mở Tasks
+                  {t('openTasksLink')}
                 </button>
               </div>
             </div>
 
             {focusTasks.length === 0 ? (
               <p className="rounded-xl border border-dashed border-cozy-sand bg-cozy-cream/55 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400">
-                Tuyệt vời! Bạn đã hoàn tất mọi nhiệm vụ hôm nay và không có quest nào quá hạn.
+                {t('noFocusTasks')}
               </p>
             ) : (
               <ul className="space-y-2">
@@ -514,21 +534,21 @@ export function DashboardView({
           <section className="rounded-2xl border border-cozy-sand bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
-                Dự án gần đây & tiến độ
+                {t('recentProjectsTitle')}
               </h2>
               <button
                 type="button"
                 onClick={() => onNavigateProjects('ALL')}
                 className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-cozy-sage"
               >
-                <span>Xem tất cả</span>
+                <span>{t('viewAll')}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
 
             {summary.recentProjects.length === 0 ? (
               <p className="rounded-xl border border-dashed border-cozy-sand px-4 py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                Chưa có dự án nào. Nhấn nút "Tạo dự án" ở góc trên để bắt đầu.
+                {t('noProjectsYet')}
               </p>
             ) : (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -571,16 +591,16 @@ export function DashboardView({
           <section className="rounded-2xl border border-cozy-sand bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
-                Quick Access — Tài nguyên mở nhanh
+                {t('quickAccessResourcesTitle')}
               </h2>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                Ưu tiên tài nguyên đã ghim
+                {t('quickAccessResourcesHint')}
               </span>
             </div>
 
             {summary.quickAccessResources.length === 0 ? (
               <p className="rounded-xl border border-dashed border-cozy-sand px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                Chưa có tài nguyên nào. Hãy thêm thư mục, tệp tin hoặc URL trong dự án của bạn.
+                {t('noResourcesYet')}
               </p>
             ) : (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -624,18 +644,18 @@ export function DashboardView({
               <div className="flex items-center gap-2">
                 <Trees className="h-4 w-4 text-cozy-sage" />
                 <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
-                  Skill Tree
+                  {t('skillTreeTitle')}
                 </h2>
               </div>
               <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Theo danh mục công việc
+                {t('skillTreeHint')}
               </span>
             </div>
 
             {rpg.skills.length === 0 ? (
               <div className="space-y-3 rounded-xl border border-dashed border-cozy-sand bg-cozy-cream/55 p-4 dark:border-slate-800 dark:bg-slate-950/40">
                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                  Mỗi danh mục (Category) của task là một nhánh kỹ năng phát triển theo XP bạn kiếm được.
+                  {t('skillTreeEmptyDesc')}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {DEFAULT_RPG_SKILLS.map((seed) => (
@@ -660,9 +680,7 @@ export function DashboardView({
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>
-                    {seedingSkills
-                      ? 'Đang mở khóa...'
-                      : 'Khởi tạo 5 kỹ năng mẫu'}
+                    {seedingSkills ? t('seedingSkillsBtn') : t('seedSkillsBtn')}
                   </span>
                 </button>
               </div>
@@ -700,7 +718,7 @@ export function DashboardView({
           <section className="rounded-2xl border border-cozy-sand bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-bold text-cozy-forest dark:text-cozy-cream">
-                Sắp tới (14 ngày) & Lịch
+                {t('upcomingTitle')}
               </h2>
               <button
                 type="button"
@@ -708,21 +726,21 @@ export function DashboardView({
                 className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-cozy-sage"
               >
                 <Calendar className="h-3.5 w-3.5" />
-                <span>Mở Lịch</span>
+                <span>{t('openCalendarLink')}</span>
               </button>
             </div>
 
             {summary.upcomingSchedules.length === 0 &&
             summary.upcomingDeadlines.length === 0 ? (
               <p className="rounded-xl border border-dashed border-cozy-sand px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                Chưa có deadline hay sự kiện lịch nào trong 14 ngày tới.
+                {t('noUpcomingItems')}
               </p>
             ) : (
               <div className="space-y-3">
                 {summary.upcomingSchedules.length > 0 && (
                   <div className="space-y-1.5">
                     <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
-                      Lịch cá nhân
+                      {t('personalSchedulesLabel')}
                     </p>
                     {summary.upcomingSchedules.slice(0, 4).map((sch) => (
                       <button
@@ -746,7 +764,7 @@ export function DashboardView({
                 {summary.upcomingDeadlines.length > 0 && (
                   <div className="space-y-1.5">
                     <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
-                      Deadline sắp tới
+                      {t('upcomingDeadlinesLabel')}
                     </p>
                     {summary.upcomingDeadlines.slice(0, 5).map((item) => (
                       <button

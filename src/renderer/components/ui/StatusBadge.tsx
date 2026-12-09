@@ -15,12 +15,13 @@ import {
   XCircle,
 } from 'lucide-react';
 import {
-  MILESTONE_STATUS_LABELS,
-  PROJECT_STATUS_LABELS,
-  RESOURCE_AVAILABILITY_LABELS,
-  TASK_PRIORITY_LABELS,
-  TASK_STATUS_LABELS,
-} from '@renderer/lib/format';
+  getMilestoneStatusLabel,
+  getProjectStatusLabel,
+  getResourceAvailabilityLabel,
+  getTaskPriorityLabel,
+  getTaskStatusLabel,
+  useI18n,
+} from '@renderer/lib/i18n';
 import type {
   MilestoneStatus,
   ProgressSummary,
@@ -44,6 +45,7 @@ const PROJECT_STATUS_STYLES: Record<ProjectStatus, string> = {
 };
 
 export function ProjectStatusBadge({ status }: { status: ProjectStatus }) {
+  const { language } = useI18n();
   const Icon =
     status === 'IN_PROGRESS'
       ? Clock
@@ -60,7 +62,7 @@ export function ProjectStatusBadge({ status }: { status: ProjectStatus }) {
       className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${PROJECT_STATUS_STYLES[status]}`}
     >
       <Icon className="h-3 w-3 shrink-0" />
-      <span>{PROJECT_STATUS_LABELS[status]}</span>
+      <span>{getProjectStatusLabel(status, language)}</span>
     </span>
   );
 }
@@ -77,6 +79,7 @@ const TASK_STATUS_STYLES: Record<TaskStatus, string> = {
 };
 
 export function TaskStatusBadge({ status }: { status: TaskStatus }) {
+  const { language } = useI18n();
   const Icon =
     status === 'IN_PROGRESS'
       ? PlayCircle
@@ -93,7 +96,7 @@ export function TaskStatusBadge({ status }: { status: TaskStatus }) {
       className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${TASK_STATUS_STYLES[status]}`}
     >
       <Icon className="h-3 w-3 shrink-0" />
-      <span>{TASK_STATUS_LABELS[status]}</span>
+      <span>{getTaskStatusLabel(status, language)}</span>
     </span>
   );
 }
@@ -108,13 +111,14 @@ const PRIORITY_STYLES: Record<TaskPriority, string> = {
 };
 
 export function TaskPriorityBadge({ priority }: { priority: TaskPriority }) {
+  const { language } = useI18n();
   const Icon = priority === 'URGENT' ? Flame : Flag;
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${PRIORITY_STYLES[priority]}`}
     >
       <Icon className="h-3 w-3 shrink-0" />
-      <span>{TASK_PRIORITY_LABELS[priority]}</span>
+      <span>{getTaskPriorityLabel(priority, language)}</span>
     </span>
   );
 }
@@ -129,6 +133,7 @@ const MILESTONE_STATUS_STYLES: Record<MilestoneStatus, string> = {
 };
 
 export function MilestoneStatusBadge({ status }: { status: MilestoneStatus }) {
+  const { language } = useI18n();
   const Icon =
     status === 'IN_PROGRESS'
       ? Clock
@@ -141,7 +146,7 @@ export function MilestoneStatusBadge({ status }: { status: MilestoneStatus }) {
       className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${MILESTONE_STATUS_STYLES[status]}`}
     >
       <Icon className="h-3 w-3 shrink-0" />
-      <span>{MILESTONE_STATUS_LABELS[status]}</span>
+      <span>{getMilestoneStatusLabel(status, language)}</span>
     </span>
   );
 }
@@ -162,6 +167,7 @@ export function AvailabilityBadge({
 }: {
   availability: ResourceAvailability;
 }) {
+  const { language } = useI18n();
   const Icon =
     availability === 'AVAILABLE'
       ? CheckCircle2
@@ -176,7 +182,7 @@ export function AvailabilityBadge({
       className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${AVAILABILITY_STYLES[availability]}`}
     >
       <Icon className="h-3 w-3 shrink-0" />
-      <span>{RESOURCE_AVAILABILITY_LABELS[availability]}</span>
+      <span>{getResourceAvailabilityLabel(availability, language)}</span>
     </span>
   );
 }
@@ -188,6 +194,7 @@ export function ProgressBar({
   progress?: ProgressSummary;
   compact?: boolean;
 }) {
+  const { language } = useI18n();
   const safe: ProgressSummary = progress ?? {
     doneTasks: 0,
     totalValidTasks: 0,
@@ -199,11 +206,16 @@ export function ProgressBar({
     <div className={compact ? 'min-w-[140px] space-y-1' : 'space-y-1.5'}>
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="font-medium text-slate-700 dark:text-slate-300">
-          {safe.hasTasks ? `${safe.percent}%` : '0% • Chưa có task'}
+          {safe.hasTasks
+            ? `${safe.percent}%`
+            : language === 'en'
+              ? '0% • No tasks yet'
+              : '0% • Chưa có công việc'}
         </span>
         {safe.hasTasks && (
           <span className="text-slate-500 dark:text-slate-400">
-            {safe.doneTasks}/{safe.totalValidTasks} hoàn thành
+            {safe.doneTasks}/{safe.totalValidTasks}{' '}
+            {language === 'en' ? 'done' : 'hoàn thành'}
           </span>
         )}
       </div>

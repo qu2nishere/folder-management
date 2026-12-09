@@ -6,6 +6,7 @@ import {
   ProgressBar,
 } from '@renderer/components/ui/StatusBadge';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
+import { useI18n } from '@renderer/lib/i18n';
 import type { Milestone } from '@shared/types';
 import { MilestoneFormModal } from './MilestoneFormModal';
 
@@ -26,6 +27,7 @@ export function MilestoneListPanel({
   onRefresh,
   onNotify,
 }: MilestoneListPanelProps) {
+  const { language } = useI18n();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Milestone | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Milestone | null>(null);
@@ -54,7 +56,7 @@ export function MilestoneListPanel({
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Cột mốc dự án (Milestones)
+            {language === 'en' ? 'Project Milestones' : 'Cột mốc dự án'}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Theo dõi tiến độ theo từng giai đoạn bàn giao của dự án.

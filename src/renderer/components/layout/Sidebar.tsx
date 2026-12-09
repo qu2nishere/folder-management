@@ -14,6 +14,7 @@ import {
   Settings,
   Sun,
 } from 'lucide-react';
+import { useI18n } from '@renderer/lib/i18n';
 import type { Project, ThemePreference } from '@shared/types';
 
 export type NavSection =
@@ -66,6 +67,7 @@ export function Sidebar({
   onSelectProject,
   onToggleTheme,
 }: SidebarProps) {
+  const { t } = useI18n();
   const [width, setWidth] = useState<number>(() => readInitialSidebarWidth());
   const [isResizing, setIsResizing] = useState(false);
   const lastExpandedWidthRef = useRef<number>(
@@ -159,7 +161,7 @@ export function Sidebar({
                 PROJECT HUB
               </p>
               <p className="truncate text-[11px] font-medium text-cozy-gold">
-                Life Adventure • Offline
+                {t('appTagline')}
               </p>
             </div>
           )}
@@ -169,8 +171,8 @@ export function Sidebar({
           <button
             type="button"
             onClick={handleToggleCompact}
-            title="Thu gọn thanh bên"
-            aria-label="Thu gọn thanh bên"
+            title={t('navCollapseSidebar')}
+            aria-label={t('navCollapseSidebar')}
             className="rounded-lg p-1 text-slate-500 transition hover:bg-cozy-sand/60 hover:text-cozy-forest dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-cozy-cream"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -183,8 +185,8 @@ export function Sidebar({
           <button
             type="button"
             onClick={handleToggleCompact}
-            title="Mở rộng thanh bên"
-            aria-label="Mở rộng thanh bên"
+            title={t('navExpandSidebar')}
+            aria-label={t('navExpandSidebar')}
             className="rounded-lg p-1 text-slate-500 transition hover:bg-cozy-sand/60 hover:text-cozy-forest dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-cozy-cream"
           >
             <ChevronRight className="h-4 w-4" />
@@ -199,18 +201,18 @@ export function Sidebar({
         {/* Cụm 1: Tổng quan & Lịch */}
         <section
           data-testid="sidebar-group-overview"
-          aria-label="Cụm tổng quan và lịch"
+          aria-label={t('navGroupOverview')}
           className="rounded-2xl border border-cozy-sand/85 bg-cozy-cream/70 p-1.5 dark:border-slate-800 dark:bg-[#1E2622]/75"
         >
           {!isCompact && (
             <p className="px-2.5 pt-1 pb-1.5 text-[10px] font-bold tracking-wider text-cozy-gold uppercase">
-              Tổng quan & Lịch
+              {t('navGroupOverview')}
             </p>
           )}
           <div className="space-y-1">
             <button
               type="button"
-              title="Tổng quan (Dashboard)"
+              title={t('navDashboard')}
               onClick={() => onSelectSection('dashboard')}
               className={navBtnClass(
                 activeSection === 'dashboard' && !selectedProjectId,
@@ -218,19 +220,19 @@ export function Sidebar({
             >
               <LayoutDashboard className="h-4 w-4 shrink-0 text-cozy-sage" />
               <span className={isCompact ? 'sr-only' : 'truncate'}>
-                Tổng quan (Dashboard)
+                {t('navDashboard')}
               </span>
             </button>
 
             <button
               type="button"
-              title="Lịch (Calendar)"
+              title={t('navCalendar')}
               onClick={() => onSelectSection('calendar')}
               className={navBtnClass(activeSection === 'calendar')}
             >
               <Calendar className="h-4 w-4 shrink-0 text-cozy-gold" />
               <span className={isCompact ? 'sr-only' : 'truncate'}>
-                Lịch (Calendar)
+                {t('navCalendar')}
               </span>
             </button>
           </div>
@@ -239,30 +241,30 @@ export function Sidebar({
         {/* Cụm 2: Các chức năng làm việc còn lại */}
         <section
           data-testid="sidebar-group-workspace"
-          aria-label="Cụm không gian làm việc"
+          aria-label={t('navGroupWorkspace')}
           className="rounded-2xl border border-cozy-sand/85 bg-cozy-cream/70 p-1.5 dark:border-slate-800 dark:bg-[#1E2622]/75"
         >
           {!isCompact && (
             <p className="px-2.5 pt-1 pb-1.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
-              Không gian làm việc
+              {t('navGroupWorkspace')}
             </p>
           )}
           <div className="space-y-1">
             <button
               type="button"
-              title="Kế hoạch ngày (Daily Plan)"
+              title={t('navDailyPlan')}
               onClick={() => onSelectSection('daily-plan')}
               className={navBtnClass(activeSection === 'daily-plan')}
             >
               <ListChecks className="h-4 w-4 shrink-0 text-cozy-sage" />
               <span className={isCompact ? 'sr-only' : 'truncate'}>
-                Kế hoạch ngày (Daily Plan)
+                {t('navDailyPlan')}
               </span>
             </button>
 
             <button
               type="button"
-              title="Dự án (Projects)"
+              title={t('navProjects')}
               onClick={() => onSelectSection('projects')}
               className={navBtnClass(
                 activeSection === 'projects' && !selectedProjectId,
@@ -270,31 +272,31 @@ export function Sidebar({
             >
               <FolderKanban className="h-4 w-4 shrink-0 text-cozy-sage" />
               <span className={isCompact ? 'sr-only' : 'truncate'}>
-                Dự án (Projects)
+                {t('navProjects')}
               </span>
             </button>
 
             <button
               type="button"
-              title="Công việc (Tasks)"
+              title={t('navTasks')}
               onClick={() => onSelectSection('tasks')}
               className={navBtnClass(activeSection === 'tasks')}
             >
               <CheckSquare className="h-4 w-4 shrink-0 text-cozy-sage" />
               <span className={isCompact ? 'sr-only' : 'truncate'}>
-                Công việc (Tasks)
+                {t('navTasks')}
               </span>
             </button>
 
             <button
               type="button"
-              title="Tài nguyên (Resources)"
+              title={t('navResources')}
               onClick={() => onSelectSection('resources')}
               className={navBtnClass(activeSection === 'resources')}
             >
               <FolderOpen className="h-4 w-4 shrink-0 text-cozy-gold" />
               <span className={isCompact ? 'sr-only' : 'truncate'}>
-                Tài nguyên (Resources)
+                {t('navResources')}
               </span>
             </button>
           </div>
@@ -305,12 +307,12 @@ export function Sidebar({
           <div className="pt-1">
             <div className="mb-2 flex items-center gap-1.5 px-2.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
               <Pin className="h-3 w-3 text-cozy-gold" />
-              <span>Dự án đã ghim</span>
+              <span>{t('navPinnedProjects')}</span>
             </div>
 
             {pinnedProjects.length === 0 ? (
               <p className="px-2.5 text-xs text-slate-400 dark:text-slate-500">
-                Chưa có dự án nào được ghim
+                {t('navNoPinnedProjects')}
               </p>
             ) : (
               <ul className="space-y-1">
@@ -346,19 +348,19 @@ export function Sidebar({
       <div className="space-y-1 border-t border-cozy-sand/90 p-3 dark:border-slate-800">
         <button
           type="button"
-          title="Cài đặt (Settings)"
+          title={t('navSettings')}
           onClick={() => onSelectSection('settings')}
           className={navBtnClass(activeSection === 'settings')}
         >
           <Settings className="h-4 w-4 shrink-0" />
           <span className={isCompact ? 'sr-only' : 'truncate'}>
-            Cài đặt (Settings)
+            {t('navSettings')}
           </span>
         </button>
 
         <button
           type="button"
-          title={resolvedDark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
+          title={resolvedDark ? t('themeLight') : t('themeDark')}
           onClick={onToggleTheme}
           className={`flex w-full items-center rounded-xl text-xs font-medium text-slate-600 transition hover:bg-cozy-sand/55 hover:text-cozy-forest dark:text-slate-300 dark:hover:bg-slate-800 ${
             isCompact ? 'justify-center px-2 py-2' : 'justify-between px-3 py-2'
@@ -371,12 +373,16 @@ export function Sidebar({
               <Moon className="h-4 w-4 shrink-0 text-cozy-forest" />
             )}
             <span className={isCompact ? 'sr-only' : 'truncate'}>
-              {resolvedDark ? 'Chế độ sáng' : 'Chế độ tối'}
+              {resolvedDark ? t('themeLight') : t('themeDark')}
             </span>
           </span>
           {!isCompact && (
-            <span className="shrink-0 rounded-md border border-cozy-sand bg-cozy-cream px-1.5 py-0.5 text-[10px] font-semibold text-cozy-forest uppercase dark:border-slate-700 dark:bg-slate-800 dark:text-cozy-gold">
-              {theme}
+            <span className="shrink-0 rounded-md border border-cozy-sand bg-cozy-cream px-1.5 py-0.5 text-[10px] font-semibold text-cozy-forest dark:border-slate-700 dark:bg-slate-800 dark:text-cozy-gold">
+              {theme === 'light'
+                ? t('themeLabelLight')
+                : theme === 'dark'
+                  ? t('themeLabelDark')
+                  : t('themeLabelSystem')}
             </span>
           )}
         </button>
@@ -386,12 +392,12 @@ export function Sidebar({
       <div
         role="separator"
         aria-orientation="vertical"
-        aria-label="Kéo để co giãn thanh bên"
+        aria-label={t('navResizeHint')}
         aria-valuemin={COMPACT_WIDTH}
         aria-valuemax={MAX_WIDTH}
         aria-valuenow={width}
         data-testid="sidebar-resize-handle"
-        title="Kéo trái/phải để co giãn (nháy đúp để đặt lại mặc định)"
+        title={t('navResizeHint')}
         onMouseDown={(e) => {
           e.preventDefault();
           setIsResizing(true);

@@ -18,6 +18,7 @@ import {
 import { TaskDetailModal } from '@renderer/features/tasks/TaskDetailModal';
 import { TaskFormModal } from '@renderer/features/tasks/TaskFormModal';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
+import { useI18n } from '@renderer/lib/i18n';
 import {
   calculateProgressFromCounts,
   getLocalTodayIso,
@@ -48,6 +49,7 @@ export function DailyPlanningView({
   onDataChanged,
   onNotify,
 }: DailyPlanningViewProps) {
+  const { t } = useI18n();
   const localToday = getLocalTodayIso();
   const [planDate, setPlanDate] = useState(localToday);
   const [summary, setSummary] = useState<DailyPlanSummary | null>(null);
@@ -236,10 +238,10 @@ export function DailyPlanningView({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-            Kế hoạch ngày (Daily Planning)
+            {t('dailyPlanHeading')}
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Chọn danh sách công việc ưu tiên cần tập trung trong ngày — không tự thay đổi deadline gốc của task.
+            {t('dailyPlanSubtitle')}
           </p>
         </div>
 
@@ -256,7 +258,7 @@ export function DailyPlanningView({
             onClick={() => setPlanDate(localToday)}
             className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
-            Hôm nay
+            {t('dailyPlanTodayBtn')}
           </button>
         </div>
       </div>
@@ -264,14 +266,15 @@ export function DailyPlanningView({
       <div className="rounded-2xl border border-cozy-sand bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="font-semibold text-cozy-forest dark:text-cozy-cream">
-            Tiến độ Daily Quests ngày {planDate}
+            {t('dailyPlanProgressLabel')} {planDate}
           </span>
           <div className="flex items-center gap-3">
             <span className="rounded-full border border-cozy-gold/45 bg-amber-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-800 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold">
-              Daily XP: {dailyPlanXpEarned} / {dailyPlanXpTotal} XP
+              {t('dailyXpLabel')}: {dailyPlanXpEarned} / {dailyPlanXpTotal} XP
             </span>
             <span className="text-slate-500">
-              {summary?.completedCount ?? 0}/{summary?.totalCount ?? 0} mục hoàn thành
+              {summary?.completedCount ?? 0}/{summary?.totalCount ?? 0}{' '}
+              {t('dailyPlanItemsDone')}
             </span>
           </div>
         </div>
@@ -290,7 +293,9 @@ export function DailyPlanningView({
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
               <ListChecks className="h-4 w-4 text-blue-600" />
-              <span>Danh sách ưu tiên ({summary?.items.length ?? 0})</span>
+              <span>
+                {t('dailyPlanPriorityList')} ({summary?.items.length ?? 0})
+              </span>
             </h2>
           </div>
 
@@ -449,7 +454,7 @@ export function DailyPlanningView({
         <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Đề xuất công việc ({summary?.candidates.length ?? 0})
+              {t('dailyPlanSuggestions')} ({summary?.candidates.length ?? 0})
             </h2>
             <button
               type="button"
@@ -458,7 +463,7 @@ export function DailyPlanningView({
               className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50 dark:bg-blue-950/60 dark:text-blue-300"
             >
               <Sparkles className="h-3 w-3" />
-              <span>Thêm Hôm nay & Quá hạn</span>
+              <span>{t('dailyPlanAddAllToday')}</span>
             </button>
           </div>
 
