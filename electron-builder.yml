@@ -1,0 +1,28 @@
+appId: com.projecthub.desktop
+productName: Project Hub
+copyright: Copyright © 2026 Project Hub
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - package.json
+  - '!dist/**/*.map'
+asar: true
+asarUnpack:
+  - node_modules/better-sqlite3/**
+  - dist/main/migrations/**
+npmRebuild: false
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Project Hub
+  artifactName: Project-Hub-Setup-${version}.exe

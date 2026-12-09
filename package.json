@@ -16,7 +16,9 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "node scripts/run-integration-tests.mjs",
     "test:e2e": "node scripts/run-e2e-tests.mjs",
-    "rebuild:native": "electron-rebuild -f -w better-sqlite3"
+    "rebuild:native": "electron-rebuild -f -w better-sqlite3",
+    "dist:win:dir": "npm run build && electron-builder --win --dir",
+    "dist:win": "npm run build && electron-builder --win nsis"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
@@ -34,6 +36,7 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.0.0",
     "electron": "40.10.6",
+    "electron-builder": "^26.18.0",
     "esbuild": "^0.28.0",
     "playwright": "^1.65.2",
     "tailwindcss": "^4.3.5",
