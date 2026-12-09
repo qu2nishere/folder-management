@@ -1,4 +1,5 @@
 import {
+  CheckSquare,
   FolderKanban,
   FolderOpen,
   Moon,
@@ -7,7 +8,7 @@ import {
 } from 'lucide-react';
 import type { Project } from '@shared/types';
 
-export type NavSection = 'projects' | 'resources';
+export type NavSection = 'projects' | 'tasks' | 'resources';
 
 interface SidebarProps {
   activeSection: NavSection;
@@ -39,7 +40,7 @@ export function Sidebar({
             PROJECT HUB
           </p>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            Phase 0–1 • Offline MVP
+            Phase 0–2 • Offline MVP
           </p>
         </div>
       </div>
@@ -57,6 +58,19 @@ export function Sidebar({
           >
             <FolderKanban className="h-4 w-4 shrink-0" />
             <span>Dự án (Projects)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectSection('tasks')}
+            className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
+              activeSection === 'tasks'
+                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+            }`}
+          >
+            <CheckSquare className="h-4 w-4 shrink-0" />
+            <span>Công việc (Tasks)</span>
           </button>
 
           <button

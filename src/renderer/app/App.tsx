@@ -7,8 +7,15 @@ import { ProjectDetailView } from '@renderer/features/projects/ProjectDetailView
 import { ProjectFormModal } from '@renderer/features/projects/ProjectFormModal';
 import { ProjectListView } from '@renderer/features/projects/ProjectListView';
 import { ResourceListPanel } from '@renderer/features/resources/ResourceListPanel';
+import { TaskListPanel } from '@renderer/features/tasks/TaskListPanel';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
-import type { Project, ProjectStatus, Resource } from '@shared/types';
+import type {
+  Category,
+  Milestone,
+  Project,
+  ProjectStatus,
+  Resource,
+} from '@shared/types';
 
 function readInitialTheme(): 'light' | 'dark' {
   try {
@@ -33,6 +40,12 @@ export function App() {
   const [resourcesLoading, setResourcesLoading] = useState(false);
   const [resourcesError, setResourcesError] = useState<string | null>(null);
 
+  const [milestones, setMilestones] = useState<Milestone[]>([]);
+  const [milestonesLoading, setMilestonesLoading] = useState(false);
+  const [milestonesError, setMilestonesError] = useState<string | null>(null);
+
+  const [categories, setCategories] = useState<Category[]>([]);
+
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | 'ALL'>('ALL');
@@ -45,6 +58,7 @@ export function App() {
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [confirmDeleteProject, setConfirmDeleteProject] = useState<Project | null>(null);
   const [deletingProject, setDeletingProject] = useState(false);
+  const [taskCreateTrigger, setTaskCreateTrigger] = useState(0);
 
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastCounter = useRef(0);
@@ -76,13 +90,17 @@ export function App() {
       }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'n') {
         event.preventDefault();
-        setEditingProject(null);
-        setProjectModalOpen(true);
+        if (activeSection === 'tasks') {
+          setTaskCreateTrigger((n) => n + 1);
+        } else {
+          setEditingProject(null);
+          setProjectModalOpen(true);
+        }
       }
     };
     window.addEventListener('keydown', handleShortcuts);
     return () => window.removeEventListener('keydown', handleShortcuts);
-  }, []);
+  }, [activeSection]);
 
   const loadProjects = useCallback(async () => {
     setProjectsLoading(true);
@@ -111,6 +129,19 @@ export function App() {
     void loadProjects();
   }, [loadProjects]);
 
+  const loadCategories = useCallback(async () => {
+    try {
+      const list = unwrapResult(await dataClient.categories.list());
+      setCategories(list);
+    } catch {
+      // Ignore silent load error; modal surfaces actionable errors
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadCategories();
+  }, [loadCategories]);
+
   const loadResources = useCallback(async () => {
     if (!selectedProjectId && activeSection !== 'resources') return;
     setResourcesLoading(true);
@@ -134,6 +165,31 @@ export function App() {
   useEffect(() => {
     void loadResources();
   }, [loadResources]);
+
+  const loadMilestones = useCallback(async () => {
+    if (!selectedProjectId) {
+      setMilestones([]);
+      return;
+    }
+    setMilestonesLoading(true);
+    setMilestonesError(null);
+    try {
+      const list = unwrapResult(
+        await dataClient.milestones.list({ projectId: selectedProjectId }),
+      );
+      setMilestones(list);
+    } catch (err) {
+      setMilestonesError(
+        err instanceof Error ? err.message : 'Không thể tải danh sách milestone',
+      );
+    } finally {
+      setMilestonesLoading(false);
+    }
+  }, [selectedProjectId]);
+
+  useEffect(() => {
+    void loadMilestones();
+  }, [loadMilestones]);
 
   const selectedProject = useMemo(
     () => projects.find((p) => p.id === selectedProjectId) ?? null,
@@ -205,6 +261,18 @@ export function App() {
     notify('success', `Đã mở thư mục gốc của "${project.name}"`);
   }
 
+  const searchPlaceholder =
+    activeSection === 'resources'
+      ? 'Tìm tài nguyên theo tên, đường dẫn, URL... (Ctrl+K)'
+      : activeSection === 'tasks'
+        ? 'Tìm công việc theo tiêu đề hoặc mô tả... (Ctrl+K)'
+        : selectedProject
+          ? 'Tìm trong dự án hiện tại... (Ctrl+K)'
+          : 'Tìm dự án theo tên hoặc mô tả... (Ctrl+K)';
+
+  const primaryActionLabel =
+    activeSection === 'tasks' ? 'Tạo công việc' : 'Tạo dự án';
+
   return (
     <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <Sidebar
@@ -227,17 +295,17 @@ export function App() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
           search={search}
-          searchPlaceholder={
-            activeSection === 'resources'
-              ? 'Tìm tài nguyên theo tên, đường dẫn, URL... (Ctrl+K)'
-              : 'Tìm dự án theo tên hoặc mô tả... (Ctrl+K)'
-          }
+          searchPlaceholder={searchPlaceholder}
           searchInputRef={searchInputRef}
-          primaryActionLabel="Tạo dự án"
+          primaryActionLabel={primaryActionLabel}
           onSearchChange={setSearch}
           onPrimaryAction={() => {
-            setEditingProject(null);
-            setProjectModalOpen(true);
+            if (activeSection === 'tasks') {
+              setTaskCreateTrigger((n) => n + 1);
+            } else {
+              setEditingProject(null);
+              setProjectModalOpen(true);
+            }
           }}
         />
 
@@ -245,9 +313,15 @@ export function App() {
           {selectedProject ? (
             <ProjectDetailView
               project={selectedProject}
+              projects={projects}
               resources={resources}
               resourcesLoading={resourcesLoading}
               resourcesError={resourcesError}
+              milestones={milestones}
+              milestonesLoading={milestonesLoading}
+              milestonesError={milestonesError}
+              categories={categories}
+              searchQuery={search}
               onBack={() => setSelectedProjectId(null)}
               onEditProject={() => {
                 setEditingProject(selectedProject);
@@ -261,8 +335,36 @@ export function App() {
                 void loadResources();
                 void loadProjects();
               }}
+              onRefreshMilestonesAndProject={() => {
+                void loadMilestones();
+                void loadProjects();
+              }}
+              onRefreshCategories={() => void loadCategories()}
               onNotify={notify}
             />
+          ) : activeSection === 'tasks' ? (
+            <div className="space-y-5">
+              <div>
+                <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+                  Công việc (Tasks)
+                </h1>
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  Quản lý công việc theo dự án và việc cá nhân độc lập, theo dõi deadline và mở nhanh tài nguyên gắn kèm.
+                </p>
+              </div>
+              <TaskListPanel
+                projects={projects}
+                categories={categories}
+                searchQuery={search}
+                externalCreateTrigger={taskCreateTrigger}
+                onTasksChanged={() => {
+                  void loadProjects();
+                  void loadCategories();
+                }}
+                onCategoriesChanged={() => void loadCategories()}
+                onNotify={notify}
+              />
+            </div>
           ) : activeSection === 'resources' ? (
             <div className="space-y-5">
               <div>
@@ -336,7 +438,7 @@ export function App() {
       <ConfirmDialog
         open={Boolean(confirmDeleteProject)}
         title="Xóa dự án này?"
-        message={`Xóa "${confirmDeleteProject?.name ?? ''}" sẽ xóa toàn bộ danh sách liên kết tài nguyên của dự án trong ứng dụng.`}
+        message={`Xóa "${confirmDeleteProject?.name ?? ''}" sẽ xóa toàn bộ công việc, milestone và danh sách liên kết tài nguyên của dự án trong ứng dụng.`}
         safetyNote="An toàn dữ liệu: Xóa dự án trong Project Hub tuyệt đối không xóa bất kỳ thư mục hay tệp gốc nào trên ổ đĩa của bạn."
         confirmLabel="Xóa dự án"
         destructive

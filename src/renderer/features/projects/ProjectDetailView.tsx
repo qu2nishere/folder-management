@@ -9,16 +9,27 @@ import {
   PinOff,
   Trash2,
 } from 'lucide-react';
-import { ProjectStatusBadge } from '@renderer/components/ui/StatusBadge';
+import {
+  ProgressBar,
+  ProjectStatusBadge,
+} from '@renderer/components/ui/StatusBadge';
+import { MilestoneListPanel } from '@renderer/features/milestones/MilestoneListPanel';
 import { ResourceListPanel } from '@renderer/features/resources/ResourceListPanel';
+import { TaskListPanel } from '@renderer/features/tasks/TaskListPanel';
 import { formatLocalDateTime } from '@renderer/lib/format';
-import type { Project, Resource } from '@shared/types';
+import type { Category, Milestone, Project, Resource } from '@shared/types';
 
 interface ProjectDetailViewProps {
   project: Project;
+  projects: Project[];
   resources: Resource[];
   resourcesLoading: boolean;
   resourcesError: string | null;
+  milestones: Milestone[];
+  milestonesLoading: boolean;
+  milestonesError: string | null;
+  categories: Category[];
+  searchQuery?: string;
   onBack: () => void;
   onEditProject: () => void;
   onTogglePin: () => void;
@@ -26,14 +37,22 @@ interface ProjectDetailViewProps {
   onDeleteProject: () => void;
   onOpenRootFolder: () => void;
   onRefreshResources: () => void;
+  onRefreshMilestonesAndProject: () => void;
+  onRefreshCategories: () => void;
   onNotify: (kind: 'success' | 'error' | 'info', text: string) => void;
 }
 
 export function ProjectDetailView({
   project,
+  projects,
   resources,
   resourcesLoading,
   resourcesError,
+  milestones,
+  milestonesLoading,
+  milestonesError,
+  categories,
+  searchQuery = '',
   onBack,
   onEditProject,
   onTogglePin,
@@ -41,15 +60,19 @@ export function ProjectDetailView({
   onDeleteProject,
   onOpenRootFolder,
   onRefreshResources,
+  onRefreshMilestonesAndProject,
+  onRefreshCategories,
   onNotify,
 }: ProjectDetailViewProps) {
-  const [activeTab, setActiveTab] = useState<'resources' | 'overview'>('resources');
+  const [activeTab, setActiveTab] = useState<
+    'resources' | 'tasks' | 'milestones' | 'overview'
+  >('resources');
 
   return (
     <div className="space-y-5">
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2">
+          <div className="min-w-0 flex-1 space-y-2">
             <button
               type="button"
               onClick={onBack}
@@ -75,6 +98,10 @@ export function ProjectDetailView({
                 Root: {project.rootPath}
               </p>
             )}
+
+            <div className="max-w-md pt-1">
+              <ProgressBar progress={project.progress} />
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -142,7 +169,7 @@ export function ProjectDetailView({
           </div>
         </div>
 
-        <div className="mt-5 flex gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+        <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
           <button
             type="button"
             onClick={() => setActiveTab('resources')}
@@ -154,6 +181,31 @@ export function ProjectDetailView({
           >
             Tài nguyên ({resources.length})
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('tasks')}
+            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              activeTab === 'tasks'
+                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
+            }`}
+          >
+            Công việc ({project.progress?.totalValidTasks ?? 0})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('milestones')}
+            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              activeTab === 'milestones'
+                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
+            }`}
+          >
+            Milestones ({milestones.length})
+          </button>
+
           <button
             type="button"
             onClick={() => setActiveTab('overview')}
@@ -175,7 +227,28 @@ export function ProjectDetailView({
           resources={resources}
           loading={resourcesLoading}
           error={resourcesError}
+          searchQuery={searchQuery}
           onRefresh={onRefreshResources}
+          onNotify={onNotify}
+        />
+      ) : activeTab === 'tasks' ? (
+        <TaskListPanel
+          fixedProjectId={project.id}
+          projects={projects}
+          milestones={milestones}
+          categories={categories}
+          searchQuery={searchQuery}
+          onTasksChanged={onRefreshMilestonesAndProject}
+          onCategoriesChanged={onRefreshCategories}
+          onNotify={onNotify}
+        />
+      ) : activeTab === 'milestones' ? (
+        <MilestoneListPanel
+          projectId={project.id}
+          milestones={milestones}
+          loading={milestonesLoading}
+          error={milestonesError}
+          onRefresh={onRefreshMilestonesAndProject}
           onNotify={onNotify}
         />
       ) : (

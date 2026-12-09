@@ -10,7 +10,10 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { ProjectStatusBadge } from '@renderer/components/ui/StatusBadge';
+import {
+  ProgressBar,
+  ProjectStatusBadge,
+} from '@renderer/components/ui/StatusBadge';
 import { PROJECT_STATUS_LABELS } from '@renderer/lib/format';
 import { PROJECT_STATUSES, type Project, type ProjectStatus } from '@shared/types';
 
@@ -246,6 +249,10 @@ export function ProjectListView({
                     {project.rootPath}
                   </p>
                 )}
+
+                <div className="mt-3">
+                  <ProgressBar progress={project.progress} />
+                </div>
               </div>
 
               <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
@@ -308,6 +315,7 @@ export function ProjectListView({
               <tr>
                 <th className="px-4 py-3 font-medium">Dự án</th>
                 <th className="px-4 py-3 font-medium">Trạng thái</th>
+                <th className="px-4 py-3 font-medium">Tiến độ</th>
                 <th className="px-4 py-3 font-medium">Root Folder</th>
                 <th className="px-4 py-3 font-medium">Tài nguyên</th>
                 <th className="px-4 py-3 text-right font-medium">Thao tác</th>
@@ -334,6 +342,9 @@ export function ProjectListView({
                   </td>
                   <td className="px-4 py-3">
                     <ProjectStatusBadge status={project.status} />
+                  </td>
+                  <td className="px-4 py-3">
+                    <ProgressBar progress={project.progress} compact />
                   </td>
                   <td className="max-w-xs truncate px-4 py-3 font-mono text-xs text-slate-500 dark:text-slate-400">
                     {project.rootPath ?? '—'}

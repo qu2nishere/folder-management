@@ -1,7 +1,11 @@
 import type {
+  MilestoneStatus,
   ProjectStatus,
   ResourceAvailability,
   ResourceType,
+  TaskPriority,
+  TaskStatus,
+  TaskView,
 } from '@shared/types';
 
 export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
@@ -10,6 +14,35 @@ export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
   ON_HOLD: 'Tạm dừng',
   COMPLETED: 'Hoàn thành',
   ARCHIVED: 'Đã lưu trữ',
+};
+
+export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
+  TODO: 'Cần làm',
+  IN_PROGRESS: 'Đang làm',
+  BLOCKED: 'Bị chặn',
+  DONE: 'Hoàn thành',
+  CANCELLED: 'Đã hủy',
+};
+
+export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
+  LOW: 'Thấp',
+  MEDIUM: 'Trung bình',
+  HIGH: 'Cao',
+  URGENT: 'Khẩn cấp',
+};
+
+export const MILESTONE_STATUS_LABELS: Record<MilestoneStatus, string> = {
+  PLANNED: 'Dự kiến',
+  IN_PROGRESS: 'Đang thực hiện',
+  COMPLETED: 'Hoàn thành',
+};
+
+export const TASK_VIEW_LABELS: Record<TaskView, string> = {
+  ALL: 'Tất cả',
+  TODAY: 'Hôm nay',
+  UPCOMING: 'Sắp tới',
+  OVERDUE: 'Quá hạn',
+  COMPLETED: 'Hoàn thành',
 };
 
 export const RESOURCE_TYPE_LABELS: Record<ResourceType, string> = {
