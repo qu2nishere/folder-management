@@ -37,6 +37,7 @@
   - Bổ sung `app.setAppUserModelId('com.projecthub.desktop')` trong `src/main/index.ts` (khớp `appId` trong `electron-builder.yml`) để Windows Taskbar, Start Menu và thanh tìm kiếm nhận diện chuẩn ứng dụng **Project Hub**.
   - Đóng gói lại bản cài đặt mới nhất `release/Project-Hub-Setup-0.1.0.exe` (chứa toàn bộ Phase 0 → Phase 6, Cozy RPG, Rich Text, i18n và UI góc vuông mới nhất).
   - Cài đặt ứng dụng trên máy Windows và xác minh shortcut Start Menu + `Get-StartApps` để tìm nhanh từ thanh tìm kiếm Taskbar.
+  - Gỡ bỏ hiển thị mô tả thô (HTML) trên thẻ dự án trong `ProjectListView.tsx` cho gọn và đóng gói/cài đặt lại bộ cài `.exe` mới nhất.
 - **Test results**:
   - `npm run typecheck`: **PASS** (0 errors)
   - `npm run test:unit`: **PASS** (38/38)
