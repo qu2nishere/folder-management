@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Archive,
   ArrowLeft,
@@ -14,20 +14,32 @@ import {
   ProjectStatusBadge,
 } from '@renderer/components/ui/StatusBadge';
 import { MilestoneListPanel } from '@renderer/features/milestones/MilestoneListPanel';
+import { NoteListPanel } from '@renderer/features/notes/NoteListPanel';
 import { ResourceListPanel } from '@renderer/features/resources/ResourceListPanel';
 import { TaskListPanel } from '@renderer/features/tasks/TaskListPanel';
 import { formatLocalDateTime } from '@renderer/lib/format';
-import type { Category, Milestone, Project, Resource } from '@shared/types';
+import type { Category, Milestone, Note, Project, Resource } from '@shared/types';
+
+export type ProjectDetailTab =
+  | 'resources'
+  | 'tasks'
+  | 'milestones'
+  | 'notes'
+  | 'overview';
 
 interface ProjectDetailViewProps {
   project: Project;
   projects: Project[];
+  initialTab?: ProjectDetailTab;
   resources: Resource[];
   resourcesLoading: boolean;
   resourcesError: string | null;
   milestones: Milestone[];
   milestonesLoading: boolean;
   milestonesError: string | null;
+  notes: Note[];
+  notesLoading: boolean;
+  notesError: string | null;
   categories: Category[];
   searchQuery?: string;
   onBack: () => void;
@@ -38,6 +50,7 @@ interface ProjectDetailViewProps {
   onOpenRootFolder: () => void;
   onRefreshResources: () => void;
   onRefreshMilestonesAndProject: () => void;
+  onRefreshNotes: () => void;
   onRefreshCategories: () => void;
   onNotify: (kind: 'success' | 'error' | 'info', text: string) => void;
 }
@@ -45,12 +58,16 @@ interface ProjectDetailViewProps {
 export function ProjectDetailView({
   project,
   projects,
+  initialTab = 'resources',
   resources,
   resourcesLoading,
   resourcesError,
   milestones,
   milestonesLoading,
   milestonesError,
+  notes,
+  notesLoading,
+  notesError,
   categories,
   searchQuery = '',
   onBack,
@@ -61,12 +78,22 @@ export function ProjectDetailView({
   onOpenRootFolder,
   onRefreshResources,
   onRefreshMilestonesAndProject,
+  onRefreshNotes,
   onRefreshCategories,
   onNotify,
 }: ProjectDetailViewProps) {
-  const [activeTab, setActiveTab] = useState<
-    'resources' | 'tasks' | 'milestones' | 'overview'
-  >('resources');
+  const [activeTab, setActiveTab] = useState<ProjectDetailTab>(initialTab);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab, project.id]);
+
+  const tabClass = (tab: ProjectDetailTab) =>
+    `rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+      activeTab === tab
+        ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+        : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
+    }`;
 
   return (
     <div className="space-y-5">
@@ -173,11 +200,7 @@ export function ProjectDetailView({
           <button
             type="button"
             onClick={() => setActiveTab('resources')}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-              activeTab === 'resources'
-                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
-            }`}
+            className={tabClass('resources')}
           >
             Tài nguyên ({resources.length})
           </button>
@@ -185,11 +208,7 @@ export function ProjectDetailView({
           <button
             type="button"
             onClick={() => setActiveTab('tasks')}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-              activeTab === 'tasks'
-                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
-            }`}
+            className={tabClass('tasks')}
           >
             Công việc ({project.progress?.totalValidTasks ?? 0})
           </button>
@@ -197,23 +216,23 @@ export function ProjectDetailView({
           <button
             type="button"
             onClick={() => setActiveTab('milestones')}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-              activeTab === 'milestones'
-                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
-            }`}
+            className={tabClass('milestones')}
           >
             Milestones ({milestones.length})
           </button>
 
           <button
             type="button"
+            onClick={() => setActiveTab('notes')}
+            className={tabClass('notes')}
+          >
+            Ghi chú ({notes.length})
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('overview')}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-              activeTab === 'overview'
-                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
-            }`}
+            className={tabClass('overview')}
           >
             Tổng quan
           </button>
@@ -249,6 +268,16 @@ export function ProjectDetailView({
           loading={milestonesLoading}
           error={milestonesError}
           onRefresh={onRefreshMilestonesAndProject}
+          onNotify={onNotify}
+        />
+      ) : activeTab === 'notes' ? (
+        <NoteListPanel
+          projectId={project.id}
+          notes={notes}
+          loading={notesLoading}
+          error={notesError}
+          searchQuery={searchQuery}
+          onRefresh={onRefreshNotes}
           onNotify={onNotify}
         />
       ) : (

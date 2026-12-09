@@ -3,7 +3,12 @@ import { Sidebar, type NavSection } from '@renderer/components/layout/Sidebar';
 import { Topbar } from '@renderer/components/layout/Topbar';
 import { ConfirmDialog } from '@renderer/components/ui/ConfirmDialog';
 import { ToastBanner, type ToastMessage } from '@renderer/components/ui/Toast';
-import { ProjectDetailView } from '@renderer/features/projects/ProjectDetailView';
+import { CalendarView } from '@renderer/features/calendar/CalendarView';
+import { DashboardView } from '@renderer/features/dashboard/DashboardView';
+import {
+  ProjectDetailView,
+  type ProjectDetailTab,
+} from '@renderer/features/projects/ProjectDetailView';
 import { ProjectFormModal } from '@renderer/features/projects/ProjectFormModal';
 import { ProjectListView } from '@renderer/features/projects/ProjectListView';
 import { ResourceListPanel } from '@renderer/features/resources/ResourceListPanel';
@@ -12,9 +17,11 @@ import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
 import type {
   Category,
   Milestone,
+  Note,
   Project,
   ProjectStatus,
   Resource,
+  TaskView,
 } from '@shared/types';
 
 function readInitialTheme(): 'light' | 'dark' {
@@ -29,8 +36,12 @@ function readInitialTheme(): 'light' | 'dark' {
 
 export function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(readInitialTheme);
-  const [activeSection, setActiveSection] = useState<NavSection>('projects');
+  const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [projectDetailInitialTab, setProjectDetailInitialTab] =
+    useState<ProjectDetailTab>('resources');
+  const [initialTaskView, setInitialTaskView] = useState<TaskView>('ALL');
+  const [dashboardRefreshToken, setDashboardRefreshToken] = useState(0);
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectsLoading, setProjectsLoading] = useState(true);
@@ -43,6 +54,10 @@ export function App() {
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [milestonesLoading, setMilestonesLoading] = useState(false);
   const [milestonesError, setMilestonesError] = useState<string | null>(null);
+
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [notesLoading, setNotesLoading] = useState(false);
+  const [notesError, setNotesError] = useState<string | null>(null);
 
   const [categories, setCategories] = useState<Category[]>([]);
 
@@ -59,6 +74,7 @@ export function App() {
   const [confirmDeleteProject, setConfirmDeleteProject] = useState<Project | null>(null);
   const [deletingProject, setDeletingProject] = useState(false);
   const [taskCreateTrigger, setTaskCreateTrigger] = useState(0);
+  const [scheduleCreateTrigger, setScheduleCreateTrigger] = useState(0);
 
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastCounter = useRef(0);
@@ -71,6 +87,10 @@ export function App() {
     window.setTimeout(() => {
       setToast((curr) => (curr?.id === id ? null : curr));
     }, 4500);
+  }, []);
+
+  const bumpDashboard = useCallback(() => {
+    setDashboardRefreshToken((n) => n + 1);
   }, []);
 
   useEffect(() => {
@@ -92,6 +112,8 @@ export function App() {
         event.preventDefault();
         if (activeSection === 'tasks') {
           setTaskCreateTrigger((n) => n + 1);
+        } else if (activeSection === 'calendar') {
+          setScheduleCreateTrigger((n) => n + 1);
         } else {
           setEditingProject(null);
           setProjectModalOpen(true);
@@ -109,8 +131,9 @@ export function App() {
       const list = unwrapResult(
         await dataClient.projects.list({
           search: activeSection === 'projects' && !selectedProjectId ? search : undefined,
-          status: statusFilter,
-          includeArchived,
+          status: activeSection === 'projects' && !selectedProjectId ? statusFilter : 'ALL',
+          includeArchived:
+            activeSection === 'projects' && !selectedProjectId ? includeArchived : true,
           sortBy,
           sortOrder: sortBy === 'name' || sortBy === 'dueDate' ? 'asc' : 'desc',
         }),
@@ -134,7 +157,7 @@ export function App() {
       const list = unwrapResult(await dataClient.categories.list());
       setCategories(list);
     } catch {
-      // Ignore silent load error; modal surfaces actionable errors
+      // Ignore silent load error
     }
   }, []);
 
@@ -191,15 +214,66 @@ export function App() {
     void loadMilestones();
   }, [loadMilestones]);
 
+  const loadNotes = useCallback(async () => {
+    if (!selectedProjectId) {
+      setNotes([]);
+      return;
+    }
+    setNotesLoading(true);
+    setNotesError(null);
+    try {
+      const list = unwrapResult(
+        await dataClient.notes.list({ projectId: selectedProjectId }),
+      );
+      setNotes(list);
+    } catch (err) {
+      setNotesError(
+        err instanceof Error ? err.message : 'Không thể tải danh sách ghi chú',
+      );
+    } finally {
+      setNotesLoading(false);
+    }
+  }, [selectedProjectId]);
+
+  useEffect(() => {
+    void loadNotes();
+  }, [loadNotes]);
+
   const selectedProject = useMemo(
     () => projects.find((p) => p.id === selectedProjectId) ?? null,
     [projects, selectedProjectId],
   );
 
-  const pinnedProjects = useMemo(
-    () => projects.filter((p) => p.isPinned && p.status !== 'ARCHIVED'),
+  const visibleProjects = useMemo(
+    () =>
+      projects.filter((p) => {
+        if (statusFilter !== 'ALL' && p.status !== statusFilter) return false;
+        if (!includeArchived && statusFilter === 'ALL' && p.status === 'ARCHIVED') {
+          return false;
+        }
+        return true;
+      }),
+    [projects, statusFilter, includeArchived],
+  );
+
+  const nonArchivedProjects = useMemo(
+    () => projects.filter((p) => p.status !== 'ARCHIVED'),
     [projects],
   );
+
+  const pinnedProjects = useMemo(
+    () => nonArchivedProjects.filter((p) => p.isPinned),
+    [nonArchivedProjects],
+  );
+
+  function openProjectDetail(
+    projectId: string,
+    tab: ProjectDetailTab = 'resources',
+  ) {
+    setActiveSection('projects');
+    setProjectDetailInitialTab(tab);
+    setSelectedProjectId(projectId);
+  }
 
   async function handleTogglePin(project: Project) {
     try {
@@ -210,6 +284,7 @@ export function App() {
         }),
       );
       await loadProjects();
+      bumpDashboard();
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'Không thể cập nhật ghim');
     }
@@ -223,6 +298,7 @@ export function App() {
         setSelectedProjectId(null);
       }
       await loadProjects();
+      bumpDashboard();
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'Không thể lưu trữ dự án');
     }
@@ -242,6 +318,7 @@ export function App() {
       }
       setConfirmDeleteProject(null);
       await loadProjects();
+      bumpDashboard();
       if (activeSection === 'resources') {
         await loadResources();
       }
@@ -266,12 +343,18 @@ export function App() {
       ? 'Tìm tài nguyên theo tên, đường dẫn, URL... (Ctrl+K)'
       : activeSection === 'tasks'
         ? 'Tìm công việc theo tiêu đề hoặc mô tả... (Ctrl+K)'
-        : selectedProject
-          ? 'Tìm trong dự án hiện tại... (Ctrl+K)'
-          : 'Tìm dự án theo tên hoặc mô tả... (Ctrl+K)';
+        : activeSection === 'calendar'
+          ? 'Tìm kiếm nhanh... (Ctrl+K)'
+          : selectedProject
+            ? 'Tìm trong dự án hiện tại... (Ctrl+K)'
+            : 'Tìm dự án theo tên hoặc mô tả... (Ctrl+K)';
 
   const primaryActionLabel =
-    activeSection === 'tasks' ? 'Tạo công việc' : 'Tạo dự án';
+    activeSection === 'tasks'
+      ? 'Tạo công việc'
+      : activeSection === 'calendar'
+        ? 'Thêm lịch'
+        : 'Tạo dự án';
 
   return (
     <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -284,11 +367,9 @@ export function App() {
           setActiveSection(section);
           setSelectedProjectId(null);
           setSearch('');
+          if (section === 'tasks') setInitialTaskView('ALL');
         }}
-        onSelectProject={(projectId) => {
-          setActiveSection('projects');
-          setSelectedProjectId(projectId);
-        }}
+        onSelectProject={(projectId) => openProjectDetail(projectId, 'resources')}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
       />
 
@@ -302,6 +383,8 @@ export function App() {
           onPrimaryAction={() => {
             if (activeSection === 'tasks') {
               setTaskCreateTrigger((n) => n + 1);
+            } else if (activeSection === 'calendar') {
+              setScheduleCreateTrigger((n) => n + 1);
             } else {
               setEditingProject(null);
               setProjectModalOpen(true);
@@ -313,13 +396,17 @@ export function App() {
           {selectedProject ? (
             <ProjectDetailView
               project={selectedProject}
-              projects={projects}
+              projects={nonArchivedProjects}
+              initialTab={projectDetailInitialTab}
               resources={resources}
               resourcesLoading={resourcesLoading}
               resourcesError={resourcesError}
               milestones={milestones}
               milestonesLoading={milestonesLoading}
               milestonesError={milestonesError}
+              notes={notes}
+              notesLoading={notesLoading}
+              notesError={notesError}
               categories={categories}
               searchQuery={search}
               onBack={() => setSelectedProjectId(null)}
@@ -334,12 +421,56 @@ export function App() {
               onRefreshResources={() => {
                 void loadResources();
                 void loadProjects();
+                bumpDashboard();
               }}
               onRefreshMilestonesAndProject={() => {
                 void loadMilestones();
                 void loadProjects();
+                bumpDashboard();
               }}
+              onRefreshNotes={() => void loadNotes()}
               onRefreshCategories={() => void loadCategories()}
+              onNotify={notify}
+            />
+          ) : activeSection === 'dashboard' ? (
+            <DashboardView
+              projects={nonArchivedProjects}
+              categories={categories}
+              refreshToken={dashboardRefreshToken}
+              onNavigateProjects={(status) => {
+                setStatusFilter(status);
+                setIncludeArchived(status === 'ARCHIVED');
+                setActiveSection('projects');
+                setSelectedProjectId(null);
+              }}
+              onNavigateTasks={(view) => {
+                setInitialTaskView(view);
+                setActiveSection('tasks');
+                setSelectedProjectId(null);
+              }}
+              onNavigateCalendar={() => {
+                setActiveSection('calendar');
+                setSelectedProjectId(null);
+              }}
+              onOpenProject={(projectId, tab) => openProjectDetail(projectId, tab)}
+              onDataChanged={() => {
+                void loadProjects();
+                bumpDashboard();
+              }}
+              onNotify={notify}
+            />
+          ) : activeSection === 'calendar' ? (
+            <CalendarView
+              projects={nonArchivedProjects}
+              categories={categories}
+              externalCreateTrigger={scheduleCreateTrigger}
+              onOpenProjectMilestone={(projectId) =>
+                openProjectDetail(projectId, 'milestones')
+              }
+              onDataChanged={() => {
+                void loadProjects();
+                bumpDashboard();
+              }}
               onNotify={notify}
             />
           ) : activeSection === 'tasks' ? (
@@ -353,13 +484,15 @@ export function App() {
                 </p>
               </div>
               <TaskListPanel
-                projects={projects}
+                initialView={initialTaskView}
+                projects={nonArchivedProjects}
                 categories={categories}
                 searchQuery={search}
                 externalCreateTrigger={taskCreateTrigger}
                 onTasksChanged={() => {
                   void loadProjects();
                   void loadCategories();
+                  bumpDashboard();
                 }}
                 onCategoriesChanged={() => void loadCategories()}
                 onNotify={notify}
@@ -376,7 +509,7 @@ export function App() {
                 </p>
               </div>
               <ResourceListPanel
-                projects={projects}
+                projects={nonArchivedProjects}
                 resources={resources}
                 loading={resourcesLoading}
                 error={resourcesError}
@@ -384,13 +517,14 @@ export function App() {
                 onRefresh={() => {
                   void loadResources();
                   void loadProjects();
+                  bumpDashboard();
                 }}
                 onNotify={notify}
               />
             </div>
           ) : (
             <ProjectListView
-              projects={projects}
+              projects={visibleProjects}
               loading={projectsLoading}
               error={projectsError}
               viewMode={viewMode}
@@ -405,7 +539,7 @@ export function App() {
                 setEditingProject(null);
                 setProjectModalOpen(true);
               }}
-              onOpenProject={(project) => setSelectedProjectId(project.id)}
+              onOpenProject={(project) => openProjectDetail(project.id, 'resources')}
               onEditProject={(project) => {
                 setEditingProject(project);
                 setProjectModalOpen(true);
@@ -426,6 +560,7 @@ export function App() {
         onClose={() => setProjectModalOpen(false)}
         onSaved={(saved) => {
           void loadProjects();
+          bumpDashboard();
           notify(
             'success',
             editingProject
@@ -438,7 +573,7 @@ export function App() {
       <ConfirmDialog
         open={Boolean(confirmDeleteProject)}
         title="Xóa dự án này?"
-        message={`Xóa "${confirmDeleteProject?.name ?? ''}" sẽ xóa toàn bộ công việc, milestone và danh sách liên kết tài nguyên của dự án trong ứng dụng.`}
+        message={`Xóa "${confirmDeleteProject?.name ?? ''}" sẽ xóa toàn bộ công việc, milestone, ghi chú, lịch gắn kèm và danh sách liên kết tài nguyên của dự án trong ứng dụng.`}
         safetyNote="An toàn dữ liệu: Xóa dự án trong Project Hub tuyệt đối không xóa bất kỳ thư mục hay tệp gốc nào trên ổ đĩa của bạn."
         confirmLabel="Xóa dự án"
         destructive

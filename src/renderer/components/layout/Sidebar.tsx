@@ -1,14 +1,21 @@
 import {
+  Calendar,
   CheckSquare,
   FolderKanban,
   FolderOpen,
+  LayoutDashboard,
   Moon,
   Pin,
   Sun,
 } from 'lucide-react';
 import type { Project } from '@shared/types';
 
-export type NavSection = 'projects' | 'tasks' | 'resources';
+export type NavSection =
+  | 'dashboard'
+  | 'projects'
+  | 'tasks'
+  | 'resources'
+  | 'calendar';
 
 interface SidebarProps {
   activeSection: NavSection;
@@ -29,6 +36,13 @@ export function Sidebar({
   onSelectProject,
   onToggleTheme,
 }: SidebarProps) {
+  const navBtnClass = (active: boolean) =>
+    `flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
+      active
+        ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+    }`;
+
   return (
     <aside className="flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <div className="flex h-14 items-center gap-2.5 border-b border-slate-200 px-4 dark:border-slate-800">
@@ -40,7 +54,7 @@ export function Sidebar({
             PROJECT HUB
           </p>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            Phase 0–2 • Offline MVP
+            Phase 0–3 • Offline MVP
           </p>
         </div>
       </div>
@@ -49,12 +63,17 @@ export function Sidebar({
         <div className="space-y-1">
           <button
             type="button"
+            onClick={() => onSelectSection('dashboard')}
+            className={navBtnClass(activeSection === 'dashboard' && !selectedProjectId)}
+          >
+            <LayoutDashboard className="h-4 w-4 shrink-0" />
+            <span>Tổng quan (Dashboard)</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => onSelectSection('projects')}
-            className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
-              activeSection === 'projects' && !selectedProjectId
-                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-            }`}
+            className={navBtnClass(activeSection === 'projects' && !selectedProjectId)}
           >
             <FolderKanban className="h-4 w-4 shrink-0" />
             <span>Dự án (Projects)</span>
@@ -63,11 +82,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => onSelectSection('tasks')}
-            className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
-              activeSection === 'tasks'
-                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-            }`}
+            className={navBtnClass(activeSection === 'tasks')}
           >
             <CheckSquare className="h-4 w-4 shrink-0" />
             <span>Công việc (Tasks)</span>
@@ -76,14 +91,19 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => onSelectSection('resources')}
-            className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
-              activeSection === 'resources'
-                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-            }`}
+            className={navBtnClass(activeSection === 'resources')}
           >
             <FolderOpen className="h-4 w-4 shrink-0" />
             <span>Tài nguyên (Resources)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectSection('calendar')}
+            className={navBtnClass(activeSection === 'calendar')}
+          >
+            <Calendar className="h-4 w-4 shrink-0" />
+            <span>Lịch (Calendar)</span>
           </button>
         </div>
 

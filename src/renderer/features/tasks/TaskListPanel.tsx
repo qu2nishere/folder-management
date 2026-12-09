@@ -44,6 +44,7 @@ import { TaskFormModal } from './TaskFormModal';
 
 interface TaskListPanelProps {
   fixedProjectId?: string;
+  initialView?: TaskView;
   projects: Project[];
   milestones?: Milestone[];
   categories: Category[];
@@ -56,6 +57,7 @@ interface TaskListPanelProps {
 
 export function TaskListPanel({
   fixedProjectId,
+  initialView = 'ALL',
   projects,
   milestones = [],
   categories,
@@ -69,7 +71,11 @@ export function TaskListPanel({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [activeView, setActiveView] = useState<TaskView>('ALL');
+  const [activeView, setActiveView] = useState<TaskView>(initialView);
+
+  useEffect(() => {
+    setActiveView(initialView);
+  }, [initialView]);
   const [projectFilter, setProjectFilter] = useState<string>('ALL');
   const [milestoneFilter, setMilestoneFilter] = useState<string>('ALL');
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
