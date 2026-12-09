@@ -1,10 +1,10 @@
 import path from 'node:path';
 import { app, BrowserWindow } from 'electron';
-import type Database from 'better-sqlite3';
+import { createElectronBackupDialogAdapter } from '@main/adapters/backup';
 import { createElectronFilesystemAdapter } from '@main/adapters/filesystem';
 import { createElectronShellAdapter } from '@main/adapters/shell';
 import { createMainWindow } from '@main/app/createMainWindow';
-import { openDatabase } from '@main/database';
+import { DatabaseContext } from '@main/database';
 import { registerAllIpcHandlers } from '@main/ipc';
 import {
   CategoryRepository,
@@ -13,9 +13,11 @@ import {
   ProjectRepository,
   ResourceRepository,
   ScheduleRepository,
+  SettingsRepository,
   TaskRepository,
 } from '@main/repositories';
 import {
+  BackupService,
   CategoryService,
   DashboardService,
   MilestoneService,
@@ -23,11 +25,12 @@ import {
   ProjectService,
   ResourceService,
   ScheduleService,
+  SettingsService,
   TaskService,
 } from '@main/services';
 
 let mainWindow: BrowserWindow | null = null;
-let database: Database.Database | null = null;
+let dbContext: DatabaseContext | null = null;
 
 function resolvePaths() {
   const distDir = path.resolve(__dirname, '..');
@@ -50,17 +53,19 @@ function bootstrap(): void {
   const { preloadPath, rendererDistDir, devServerUrl, dbPath } = resolvePaths();
   const senderConfig = { rendererDistDir, devServerUrl };
 
-  database = openDatabase(dbPath);
-  const projectRepo = new ProjectRepository(database);
-  const resourceRepo = new ResourceRepository(database);
-  const milestoneRepo = new MilestoneRepository(database);
-  const categoryRepo = new CategoryRepository(database);
-  const taskRepo = new TaskRepository(database);
-  const noteRepo = new NoteRepository(database);
-  const scheduleRepo = new ScheduleRepository(database);
+  dbContext = new DatabaseContext(dbPath);
+  const projectRepo = new ProjectRepository(dbContext);
+  const resourceRepo = new ResourceRepository(dbContext);
+  const milestoneRepo = new MilestoneRepository(dbContext);
+  const categoryRepo = new CategoryRepository(dbContext);
+  const taskRepo = new TaskRepository(dbContext);
+  const noteRepo = new NoteRepository(dbContext);
+  const scheduleRepo = new ScheduleRepository(dbContext);
+  const settingsRepo = new SettingsRepository(dbContext);
 
   const fsAdapter = createElectronFilesystemAdapter(() => mainWindow);
   const shellAdapter = createElectronShellAdapter();
+  const backupDialogAdapter = createElectronBackupDialogAdapter(() => mainWindow);
 
   const projectService = new ProjectService(projectRepo, fsAdapter, shellAdapter);
   const resourceService = new ResourceService(
@@ -72,7 +77,7 @@ function bootstrap(): void {
   const milestoneService = new MilestoneService(milestoneRepo, projectRepo);
   const categoryService = new CategoryService(categoryRepo);
   const taskService = new TaskService(
-    database,
+    dbContext,
     taskRepo,
     projectRepo,
     milestoneRepo,
@@ -88,6 +93,15 @@ function bootstrap(): void {
     resourceRepo,
     scheduleRepo,
   );
+  const settingsService = new SettingsService(settingsRepo, shellAdapter, {
+    dbPath,
+    appVersion: app.getVersion(),
+  });
+  const backupService = new BackupService(
+    dbContext,
+    settingsService,
+    backupDialogAdapter,
+  );
 
   registerAllIpcHandlers(
     {
@@ -99,6 +113,8 @@ function bootstrap(): void {
       noteService,
       scheduleService,
       dashboardService,
+      settingsService,
+      backupService,
     },
     senderConfig,
   );
@@ -128,12 +144,12 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', () => {
-  if (database) {
+  if (dbContext) {
     try {
-      database.close();
+      dbContext.close();
     } catch {
       // Ignore close error on shutdown
     }
-    database = null;
+    dbContext = null;
   }
 });

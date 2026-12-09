@@ -1,5 +1,6 @@
 import type { TrustedSenderConfig } from '@main/security';
 import type {
+  BackupService,
   CategoryService,
   DashboardService,
   MilestoneService,
@@ -7,8 +8,10 @@ import type {
   ProjectService,
   ResourceService,
   ScheduleService,
+  SettingsService,
   TaskService,
 } from '@main/services';
+import { registerBackupIpc } from './backup.ipc';
 import { registerCategoryIpc } from './categories.ipc';
 import { registerDashboardIpc } from './dashboard.ipc';
 import { registerMilestoneIpc } from './milestones.ipc';
@@ -16,6 +19,7 @@ import { registerNoteIpc } from './notes.ipc';
 import { registerProjectIpc } from './projects.ipc';
 import { registerResourceIpc } from './resources.ipc';
 import { registerScheduleIpc } from './schedules.ipc';
+import { registerSettingsIpc } from './settings.ipc';
 import { registerTaskIpc } from './tasks.ipc';
 
 export interface IpcServices {
@@ -27,6 +31,8 @@ export interface IpcServices {
   noteService: NoteService;
   scheduleService: ScheduleService;
   dashboardService: DashboardService;
+  settingsService: SettingsService;
+  backupService: BackupService;
 }
 
 export function registerAllIpcHandlers(
@@ -41,4 +47,6 @@ export function registerAllIpcHandlers(
   registerNoteIpc(services.noteService, senderConfig);
   registerScheduleIpc(services.scheduleService, senderConfig);
   registerDashboardIpc(services.dashboardService, senderConfig);
+  registerSettingsIpc(services.settingsService, senderConfig);
+  registerBackupIpc(services.backupService, senderConfig);
 }

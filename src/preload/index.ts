@@ -1,5 +1,6 @@
 import { contextBridge } from 'electron';
 import type { ProjectHubApi } from '@shared/contracts';
+import { backupApi } from './api/backup';
 import { categoriesApi } from './api/categories';
 import { dashboardApi } from './api/dashboard';
 import { milestonesApi } from './api/milestones';
@@ -7,6 +8,7 @@ import { notesApi } from './api/notes';
 import { projectsApi } from './api/projects';
 import { resourcesApi } from './api/resources';
 import { schedulesApi } from './api/schedules';
+import { settingsApi } from './api/settings';
 import { tasksApi } from './api/tasks';
 
 const api: ProjectHubApi = {
@@ -18,6 +20,8 @@ const api: ProjectHubApi = {
   notes: notesApi,
   schedules: schedulesApi,
   dashboard: dashboardApi,
+  settings: settingsApi,
+  backup: backupApi,
 };
 
 contextBridge.exposeInMainWorld('api', api);

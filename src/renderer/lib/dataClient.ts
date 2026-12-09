@@ -88,4 +88,13 @@ export const dataClient: ProjectHubApi = {
   dashboard: {
     getSummary: (input) => resolveTransport().dashboard.getSummary(input),
   },
+  settings: {
+    get: () => resolveTransport().settings.get(),
+    update: (input) => resolveTransport().settings.update(input),
+    openDataDir: () => resolveTransport().settings.openDataDir(),
+  },
+  backup: {
+    export: (input) => resolveTransport().backup.export(input),
+    import: (input) => resolveTransport().backup.import(input),
+  },
 };
