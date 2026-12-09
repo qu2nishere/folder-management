@@ -12,6 +12,7 @@ import {
 import { ProjectFormModal } from '@renderer/features/projects/ProjectFormModal';
 import { ProjectListView } from '@renderer/features/projects/ProjectListView';
 import { ResourceListPanel } from '@renderer/features/resources/ResourceListPanel';
+import { SettingsView } from '@renderer/features/settings/SettingsView';
 import { TaskListPanel } from '@renderer/features/tasks/TaskListPanel';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
 import type {
@@ -22,12 +23,13 @@ import type {
   ProjectStatus,
   Resource,
   TaskView,
+  ThemePreference,
 } from '@shared/types';
 
-function readInitialTheme(): 'light' | 'dark' {
+function readInitialTheme(): ThemePreference {
   try {
     const saved = window.localStorage.getItem('project-hub-theme');
-    if (saved === 'dark' || saved === 'light') return saved;
+    if (saved === 'dark' || saved === 'light' || saved === 'system') return saved;
   } catch {
     // Ignore storage error
   }
@@ -35,7 +37,12 @@ function readInitialTheme(): 'light' | 'dark' {
 }
 
 export function App() {
-  const [theme, setTheme] = useState<'light' | 'dark'>(readInitialTheme);
+  const [theme, setTheme] = useState<ThemePreference>(readInitialTheme);
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : false,
+  );
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [projectDetailInitialTab, setProjectDetailInitialTab] =
@@ -93,14 +100,42 @@ export function App() {
     setDashboardRefreshToken((n) => n + 1);
   }, []);
 
+  const resolvedDark = theme === 'dark' || (theme === 'system' && systemPrefersDark);
+
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function syncSettingsFromDb() {
+      try {
+        const persisted = unwrapResult(await dataClient.settings.get());
+        if (!cancelled) {
+          setTheme(persisted.theme);
+        }
+      } catch {
+        // Fallback to localStorage preference
+      }
+    }
+    void syncSettingsFromDb();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', resolvedDark);
     try {
       window.localStorage.setItem('project-hub-theme', theme);
     } catch {
       // Ignore storage error
     }
-  }, [theme]);
+  }, [theme, resolvedDark]);
 
   useEffect(() => {
     const handleShortcuts = (event: KeyboardEvent) => {
@@ -363,6 +398,7 @@ export function App() {
         selectedProjectId={selectedProjectId}
         pinnedProjects={pinnedProjects}
         theme={theme}
+        resolvedDark={resolvedDark}
         onSelectSection={(section) => {
           setActiveSection(section);
           setSelectedProjectId(null);
@@ -370,7 +406,11 @@ export function App() {
           if (section === 'tasks') setInitialTaskView('ALL');
         }}
         onSelectProject={(projectId) => openProjectDetail(projectId, 'resources')}
-        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        onToggleTheme={() => {
+          const next: ThemePreference = resolvedDark ? 'light' : 'dark';
+          setTheme(next);
+          void dataClient.settings.update({ theme: next });
+        }}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -455,6 +495,18 @@ export function App() {
               onOpenProject={(projectId, tab) => openProjectDetail(projectId, tab)}
               onDataChanged={() => {
                 void loadProjects();
+                bumpDashboard();
+              }}
+              onNotify={notify}
+            />
+          ) : activeSection === 'settings' ? (
+            <SettingsView
+              theme={theme}
+              onThemeChange={setTheme}
+              onRestored={() => {
+                setSelectedProjectId(null);
+                void loadProjects();
+                void loadCategories();
                 bumpDashboard();
               }}
               onNotify={notify}

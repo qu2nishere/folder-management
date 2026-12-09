@@ -1,0 +1,316 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  Copy,
+  Database,
+  Download,
+  FolderOpen,
+  Monitor,
+  Moon,
+  ShieldAlert,
+  Sun,
+  Upload,
+} from 'lucide-react';
+import { ConfirmDialog } from '@renderer/components/ui/ConfirmDialog';
+import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
+import { formatLocalDateTime } from '@renderer/lib/format';
+import type { AppSettings, ThemePreference } from '@shared/types';
+
+interface SettingsViewProps {
+  theme: ThemePreference;
+  onThemeChange: (nextTheme: ThemePreference) => void;
+  onRestored: () => void;
+  onNotify: (kind: 'success' | 'error' | 'info', text: string) => void;
+}
+
+const THEME_OPTIONS: Array<{
+  value: ThemePreference;
+  label: string;
+  desc: string;
+}> = [
+  { value: 'light', label: 'Sáng (Light)', desc: 'Giao diện sáng rõ nét cho ban ngày' },
+  { value: 'dark', label: 'Tối (Dark)', desc: 'Giảm chói mắt khi làm việc buổi tối' },
+  {
+    value: 'system',
+    label: 'Theo hệ thống',
+    desc: 'Tự động khớp chế độ sáng/tối của Windows',
+  },
+];
+
+export function SettingsView({
+  theme,
+  onThemeChange,
+  onRestored,
+  onNotify,
+}: SettingsViewProps) {
+  const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [confirmRestoreOpen, setConfirmRestoreOpen] = useState(false);
+
+  const loadSettings = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = unwrapResult(await dataClient.settings.get());
+      setSettings(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể tải cấu hình ứng dụng');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSettings();
+  }, [loadSettings]);
+
+  async function handleSelectTheme(next: ThemePreference) {
+    try {
+      const updated = unwrapResult(await dataClient.settings.update({ theme: next }));
+      setSettings(updated);
+      onThemeChange(updated.theme);
+      onNotify('success', 'Đã lưu cài đặt giao diện');
+    } catch (err) {
+      onNotify(
+        'error',
+        err instanceof Error ? err.message : 'Không thể cập nhật giao diện',
+      );
+    }
+  }
+
+  async function handleOpenDataDir() {
+    const res = await dataClient.settings.openDataDir();
+    if (!res.ok) {
+      onNotify('error', res.error.message);
+      return;
+    }
+    onNotify('info', 'Đã mở thư mục dữ liệu trong File Explorer');
+  }
+
+  async function handleCopyPath(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      onNotify('success', 'Đã sao chép đường dẫn vào clipboard');
+    } catch {
+      onNotify('error', 'Không thể sao chép đường dẫn');
+    }
+  }
+
+  async function handleExportBackup() {
+    setExporting(true);
+    try {
+      const result = unwrapResult(await dataClient.backup.export({}));
+      if (result.canceled) return;
+      await loadSettings();
+      onNotify('success', `Đã xuất bản sao lưu thành công: ${result.path}`);
+    } catch (err) {
+      onNotify('error', err instanceof Error ? err.message : 'Không thể xuất bản sao lưu');
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  async function handleConfirmRestore() {
+    setConfirmRestoreOpen(false);
+    setImporting(true);
+    try {
+      const result = unwrapResult(await dataClient.backup.import({}));
+      if (result.canceled) return;
+      const freshSettings = unwrapResult(await dataClient.settings.get());
+      setSettings(freshSettings);
+      onThemeChange(freshSettings.theme);
+      onRestored();
+      onNotify(
+        'success',
+        'Đã khôi phục dữ liệu thành công (bản dự phòng trước khi khôi phục đã được lưu tự động)',
+      );
+    } catch (err) {
+      onNotify(
+        'error',
+        err instanceof Error ? err.message : 'Không thể khôi phục từ file sao lưu',
+      );
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+          Cài đặt (Settings)
+        </h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Quản lý giao diện, thư mục dữ liệu cục bộ và sao lưu / khôi phục cơ sở dữ liệu SQLite.
+        </p>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300">
+          {error}
+        </div>
+      )}
+
+      {/* Theme section */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          Giao diện (Theme)
+        </h2>
+        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          Lựa chọn giao diện được lưu trực tiếp trong cơ sở dữ liệu ứng dụng.
+        </p>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {THEME_OPTIONS.map((opt) => {
+            const active = theme === opt.value;
+            const Icon =
+              opt.value === 'light' ? Sun : opt.value === 'dark' ? Moon : Monitor;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                data-testid={`theme-option-${opt.value}`}
+                aria-pressed={active}
+                onClick={() => handleSelectTheme(opt.value)}
+                className={`flex flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition ${
+                  active
+                    ? 'border-blue-600 bg-blue-50/70 ring-1 ring-blue-600 dark:border-blue-500 dark:bg-blue-950/50 dark:ring-blue-500'
+                    : 'border-slate-200 hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700'
+                }`}
+              >
+                <Icon
+                  className={`h-4 w-4 ${
+                    active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500'
+                  }`}
+                />
+                <div>
+                  <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    {opt.label}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    {opt.desc}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Data directory section */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2">
+          <Database className="h-4 w-4 text-blue-600" />
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            Dữ liệu cục bộ (Offline SQLite)
+          </h2>
+        </div>
+
+        {loading || !settings ? (
+          <div className="mt-4 h-20 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
+        ) : (
+          <div className="mt-4 space-y-3 text-xs">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+              <p className="font-medium text-slate-500 dark:text-slate-400">
+                File cơ sở dữ liệu
+              </p>
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <code
+                  data-testid="settings-db-path"
+                  className="truncate font-mono text-xs text-slate-800 dark:text-slate-200"
+                >
+                  {settings.dbPath}
+                </code>
+                <button
+                  type="button"
+                  onClick={() => handleCopyPath(settings.dbPath)}
+                  title="Sao chép đường dẫn DB"
+                  className="shrink-0 rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-slate-500 dark:text-slate-400">
+                Phiên bản ứng dụng:{' '}
+                <strong className="text-slate-800 dark:text-slate-200">
+                  v{settings.appVersion}
+                </strong>
+              </span>
+
+              <button
+                type="button"
+                onClick={handleOpenDataDir}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <FolderOpen className="h-3.5 w-3.5" />
+                <span>Mở thư mục dữ liệu</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Backup & Restore section */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          Sao lưu & Khôi phục (Backup & Restore)
+        </h2>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          Sử dụng SQLite Online Backup API để tạo bản snapshot nhất quán (an toàn khi đang chạy WAL).
+          Khi khôi phục, hệ thống kiểm tra tính toàn vẹn file trước và tự động sao lưu dự phòng dữ liệu hiện tại để rollback nếu có lỗi.
+        </p>
+
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            disabled={exporting || importing}
+            onClick={handleExportBackup}
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" />
+            <span>{exporting ? 'Đang xuất sao lưu...' : 'Xuất bản sao lưu (.sqlite)'}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={exporting || importing}
+            onClick={() => setConfirmRestoreOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <Upload className="h-4 w-4" />
+            <span>{importing ? 'Đang khôi phục...' : 'Khôi phục từ bản sao lưu'}</span>
+          </button>
+        </div>
+
+        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+          Lần sao lưu gần nhất:{' '}
+          <span className="font-medium text-slate-700 dark:text-slate-300">
+            {settings?.lastBackupAt ? formatLocalDateTime(settings.lastBackupAt) : 'Chưa từng sao lưu'}
+          </span>
+        </p>
+
+        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-200">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <p>
+            <strong>Lưu ý quyền riêng tư:</strong> File sao lưu chứa metadata dự án, công việc, ghi chú và <em>đường dẫn cục bộ</em> trên máy tính — không chứa nội dung file gốc. Hãy cân nhắc trước khi chia sẻ vì đường dẫn có thể tiết lộ tên người dùng hoặc cấu trúc thư mục cá nhân.
+          </p>
+        </div>
+      </section>
+
+      <ConfirmDialog
+        open={confirmRestoreOpen}
+        title="Khôi phục dữ liệu từ bản sao lưu?"
+        message="Dữ liệu trong Project Hub sẽ được thay thế bằng nội dung của file sao lưu bạn chọn. Tiếp tục để mở hộp thoại chọn file?"
+        safetyNote="An toàn: Ứng dụng sẽ kiểm tra toàn vẹn file backup trước, đồng thời tự động chụp một bản dự phòng (pre-restore) dữ liệu hiện tại và tự rollback nếu gặp lỗi. Thao tác này không tác động tới file/thư mục gốc của các dự án."
+        confirmLabel="Chọn file để khôi phục"
+        onConfirm={handleConfirmRestore}
+        onCancel={() => setConfirmRestoreOpen(false)}
+      />
+    </div>
+  );
+}

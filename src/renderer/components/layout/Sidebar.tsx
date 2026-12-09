@@ -6,22 +6,25 @@ import {
   LayoutDashboard,
   Moon,
   Pin,
+  Settings,
   Sun,
 } from 'lucide-react';
-import type { Project } from '@shared/types';
+import type { Project, ThemePreference } from '@shared/types';
 
 export type NavSection =
   | 'dashboard'
   | 'projects'
   | 'tasks'
   | 'resources'
-  | 'calendar';
+  | 'calendar'
+  | 'settings';
 
 interface SidebarProps {
   activeSection: NavSection;
   selectedProjectId: string | null;
   pinnedProjects: Project[];
-  theme: 'light' | 'dark';
+  theme: ThemePreference;
+  resolvedDark: boolean;
   onSelectSection: (section: NavSection) => void;
   onSelectProject: (projectId: string) => void;
   onToggleTheme: () => void;
@@ -32,6 +35,7 @@ export function Sidebar({
   selectedProjectId,
   pinnedProjects,
   theme,
+  resolvedDark,
   onSelectSection,
   onSelectProject,
   onToggleTheme,
@@ -54,7 +58,7 @@ export function Sidebar({
             PROJECT HUB
           </p>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            Phase 0–3 • Offline MVP
+            MVP v0.1 • Offline
           </p>
         </div>
       </div>
@@ -146,19 +150,28 @@ export function Sidebar({
         </div>
       </nav>
 
-      <div className="border-t border-slate-200 p-3 dark:border-slate-800">
+      <div className="space-y-1 border-t border-slate-200 p-3 dark:border-slate-800">
+        <button
+          type="button"
+          onClick={() => onSelectSection('settings')}
+          className={navBtnClass(activeSection === 'settings')}
+        >
+          <Settings className="h-4 w-4 shrink-0" />
+          <span>Cài đặt (Settings)</span>
+        </button>
+
         <button
           type="button"
           onClick={onToggleTheme}
           className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <span className="flex items-center gap-2">
-            {theme === 'dark' ? (
+            {resolvedDark ? (
               <Sun className="h-4 w-4 text-amber-400" />
             ) : (
               <Moon className="h-4 w-4 text-slate-500" />
             )}
-            <span>{theme === 'dark' ? 'Chế độ sáng' : 'Chế độ tối'}</span>
+            <span>{resolvedDark ? 'Chế độ sáng' : 'Chế độ tối'}</span>
           </span>
           <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] uppercase dark:bg-slate-800">
             {theme}
