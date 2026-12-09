@@ -1,7 +1,7 @@
 # Plan 04 — Phase 4: MVP Release (Settings, Backup/Restore an toàn & Windows Installer)
 
 > **Ngày lập**: 2026-12-09  
-> **Trạng thái**: In Progress  
+> **Trạng thái**: Completed — xem báo cáo kết quả tại [progress-phase-4.md](./progress-phase-4.md)  
 > **Tham chiếu**: [PROJECT_HUB_PDD_v0.1.md](../../../PROJECT_HUB_PDD_v0.1.md) (Mục 5.6, 9, 10, 12, 13, 14, 15) | [DECISIONS.md](../../DECISIONS.md) (`DEC-005`, `DEC-007`) | [Phase 3 Progress](./progress-phase-3.md)  
 > **Nhánh Git dự kiến**:
 > - `feat/phase4-settings-backup-restore` (Bước 1–5: DB `settings`, `DatabaseContext`, Backup/Restore adapter có rollback, Settings UI & tests)
@@ -165,10 +165,10 @@ Hiện tại các repository đang giữ trực tiếp tham chiếu `Database.Da
 
 ## 7. Tiêu chí hoàn thành (Definition of Done)
 
-- [ ] Migration `004_settings.sql` chạy mượt trên DB mới và DB đã có dữ liệu Phase 0–3.
-- [ ] Màn hình **Settings** hỗ trợ chuyển Theme (`light` / `dark` / `system`) bền vững trong SQLite và hiển thị/mở thư mục dữ liệu `userData`.
-- [ ] **Backup** dùng SQLite Backup API tạo file `.sqlite` nhất quán khi đang chạy WAL.
-- [ ] **Restore** kiểm tra tính toàn vẹn & schema, tự tạo bản `pre-restore`, đóng/mở lại DB live mà không crash, và tự rollback nếu gặp lỗi; file backup hỏng tuyệt đối không ghi đè mất dữ liệu hiện tại.
-- [ ] UI hiển thị rõ cảnh báo backup chứa metadata/đường dẫn cục bộ, không chứa file gốc.
-- [ ] `npm run dist:win` đóng gói thành công Windows NSIS installer `.exe` trong `release/` (có kèm native `better-sqlite3` unpack đúng cách).
-- [ ] Toàn bộ `typecheck`, `build`, `test:unit`, `test:integration` và 4/4 bộ `test:e2e` đều pass 100%.
+- [x] Migration `004_settings.sql` chạy mượt trên DB mới và DB đã có dữ liệu Phase 0–3.
+- [x] Màn hình **Settings** hỗ trợ chuyển Theme (`light` / `dark` / `system`) bền vững trong SQLite và hiển thị/mở thư mục dữ liệu `userData`.
+- [x] **Backup** dùng SQLite Backup API tạo file `.sqlite` nhất quán khi đang chạy WAL.
+- [x] **Restore** kiểm tra tính toàn vẹn & schema, tự tạo bản `pre-restore`, đóng/mở lại DB live mà không crash, và tự rollback nếu gặp lỗi; file backup hỏng tuyệt đối không ghi đè mất dữ liệu hiện tại.
+- [x] UI hiển thị rõ cảnh báo backup chứa metadata/đường dẫn cục bộ, không chứa file gốc.
+- [x] `npm run dist:win` đóng gói thành công Windows NSIS installer `.exe` trong `release/` (có kèm native `better-sqlite3` unpack đúng cách và đã smoke test bản `.exe`).
+- [x] Toàn bộ `typecheck`, `build`, `test:unit`, `test:integration` và 4/4 bộ `test:e2e` đều pass 100%.

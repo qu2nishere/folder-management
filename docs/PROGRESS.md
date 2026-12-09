@@ -13,6 +13,7 @@
 - [x] Triển khai **Phase 0 (Foundation)** và **Phase 1 (Project & Resource vertical slice)**.
 - [x] Triển khai **Phase 2 (Task Management, Milestones, Categories & Task Context)**.
 - [x] Triển khai **Phase 3 (Dashboard, Calendar, Schedules & Project Notes)**.
+- [x] Triển khai **Phase 4 — MVP Release (Settings, Backup/Restore có rollback & Windows NSIS Installer)**.
 
 ## Roadmap theo Phase
 
@@ -22,11 +23,32 @@
 | **Phase 1 — Project & Resource** | Project CRUD, root folder, Resource CRUD, file/folder picker, open/reveal/check/relink | Tạo project và mở folder/file; xử lý missing path & relink; không xóa file gốc | **Hoàn thành (chờ smoke test thủ công Explorer thật)** |
 | **Phase 2 — Task Management** | Task CRUD, category, priority, deadline, Task Context, milestone, progress | Lọc Today/Upcoming/Overdue đúng, progress chính xác, ràng buộc cùng project | **Hoàn thành** |
 | **Phase 3 — Dashboard & Calendar** | Dashboard summary, Today/Overdue, Calendar month view, schedules, notes | Dữ liệu đồng nhất giữa Dashboard, Projects, Tasks, Calendar | **Hoàn thành** |
-| **Phase 4 — MVP Release** | Backup/restore an toàn, light/dark theme, unit/integration/E2E tests, Windows installer | Cài và chạy trên Windows sạch, không mất dữ liệu | Chưa bắt đầu |
+| **Phase 4 — MVP Release** | Backup/restore an toàn, light/dark/system theme, unit/integration/E2E tests, Windows installer | Cài và chạy trên Windows sạch, không mất dữ liệu | **Hoàn thành (chờ cài thử `.exe` trên máy Windows sạch)** |
 | **Phase 5 — Productivity** | Kanban, Quick Access (command palette), global shortcut, workspace launcher | Mở nhanh tài nguyên, xử lý shortcut conflict | Chưa bắt đầu |
 | **Phase 6 — Integrations** | Git read-only (branch/dirty), daily planning, relative path | Git read-only không commit/push; kế hoạch ngày chỉnh sửa được | Chưa bắt đầu |
 
 ## Nhật ký phiên làm việc
+
+### 09/12/2026 (Phiên 5) — Hoàn tất Phase 4 (MVP Release: Settings, Backup/Restore & Windows Installer)
+- **Chi tiết đầy đủ**: [docs/plan/2026-12-09/progress-phase-4.md](./plan/2026-12-09/progress-phase-4.md)
+- **Đã làm**:
+  - Thêm migration `004_settings.sql`, lớp `DatabaseContext` hỗ trợ live reconnect cho toàn bộ 8 repositories, và `SettingsRepository`.
+  - Triển khai Backup/Restore SQLite an toàn (`src/main/adapters/backup/`): export bằng SQLite Online Backup API (`db.backup()`), restore 6 bước có kiểm tra toàn vẹn/schema trước, tự tạo bản `pre-restore`, đóng/xóa WAL cũ/mở lại và tự động rollback nếu có lỗi.
+  - Xây dựng màn hình **Settings** (Theme `light`/`dark`/`system` lưu SQLite, mở thư mục dữ liệu `userData`, xuất/khôi phục backup kèm cảnh báo quyền riêng tư).
+  - Cấu hình `electron-builder.yml`, tạo icon Windows `build/icon.ico`, và đóng gói thành công `release/Project-Hub-Setup-0.1.0.exe` (109.7 MB) kèm smoke test chạy thật `release/win-unpacked/Project Hub.exe`.
+- **Đang làm**: Hoàn tất toàn bộ phạm vi **MVP (Phase 0 → Phase 4)**.
+- **Blockers / Lưu ý chưa xác minh tự động**:
+  - Smoke test thủ công mở Windows Explorer thật (`Open Root Folder` / `Explorer`) và cài thử `release/Project-Hub-Setup-0.1.0.exe` trên một máy Windows sạch không có môi trường dev.
+- **Next steps**:
+  1. Kiểm thử thủ công bản cài đặt `release/Project-Hub-Setup-0.1.0.exe` trên Windows.
+  2. Nếu muốn tiếp tục hậu MVP: lập kế hoạch **Phase 5 — Productivity** (Kanban, Quick Access Command Palette, global shortcut, workspace launcher).
+- **Test results**:
+  - `npm run typecheck`: **PASS** (0 errors)
+  - `npm run build`: **PASS**
+  - `npm run test:unit`: **PASS** (20/20 tests)
+  - `npm run test:integration`: **PASS** (9/9 SQLite integration tests, gồm corrupt backup & rollback)
+  - `npm run test:e2e`: **PASS** (4/4 Playwright Electron E2E suites)
+  - `npm run dist:win` + packaged `.exe` smoke test: **PASS** (`Project-Hub-Setup-0.1.0.exe` 109.7 MB)
 
 ### 09/12/2026 (Phiên 4) — Triển khai Phase 3 (Dashboard, Calendar, Schedules & Project Notes)
 - **Chi tiết đầy đủ**: [docs/plan/2026-12-09/progress-phase-3.md](./plan/2026-12-09/progress-phase-3.md)
