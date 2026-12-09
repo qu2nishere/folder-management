@@ -31,6 +31,20 @@
 
 ## Nhật ký phiên làm việc
 
+### 09/12/2026 (Phiên 8) — Giao diện Cozy Workspace + RPG & Sidebar 2 cụm co giãn
+- **Kế hoạch**: [docs/plan/2026-12-09/cozy-rpg-theme-and-resizable-sidebar.md](./plan/2026-12-09/cozy-rpg-theme-and-resizable-sidebar.md)
+- **Đã làm**:
+  - Áp dụng bảng màu **Cozy Workspace + RPG** (`Cream #F5F1E8`, `Sand #DCD5C6`, `Sage #86A789`, `Gold #C49A6C`, `Forest #303B35`) đồng bộ toàn ứng dụng trong `src/renderer/styles/globals.css` cho cả Light & Dark mode.
+  - Thêm mô-đun thuần `src/shared/domain/rpg.ts` tính **Level, Rank, XP, Daily XP earned và Skill Tree** từ dữ liệu task & category thật trong SQLite (không đổi schema DB).
+  - Thiết kế lại `Sidebar.tsx`: tách rõ thành **2 cụm** (`Tổng quan & Lịch` và `Không gian làm việc`), bổ sung **thanh kéo co giãn trái/phải** (`188px–400px` + chế độ thu gọn icon `72px`, double-click đặt lại mặc định, lưu trong `localStorage`) và căn chữ gọn 1 dòng không bị gãy hàng.
+  - Nâng cấp `DashboardView.tsx` & `DailyPlanningView.tsx` với Hero Banner **Life Adventure — Every day is a new quest.**, thẻ `Level / XP`, **Daily Quests (+XP)**, **Skill Tree** (kèm nút khởi tạo nhanh 5 kỹ năng mẫu) và `Daily XP earned`.
+- **Test results**:
+  - `npm run typecheck`: **PASS** (0 errors)
+  - `npm run build`: **PASS** (renderer bundle `461.77 kB`)
+  - `npm run test:unit`: **PASS** (33/33 tests trên 6 files)
+  - `npm run test:integration`: **PASS** (14/14 tests trên 6 files)
+  - `npm run test:e2e`: **PASS** (7/7 Playwright Electron E2E suites)
+
 ### 09/12/2026 (Phiên 7) — Hoàn tất Phase 6 (Integrations: Git Read-Only, Daily Planning & Relative Path)
 - **Chi tiết đầy đủ**: [docs/plan/2026-12-09/progress-phase-6.md](./plan/2026-12-09/progress-phase-6.md)
 - **Đã làm**:
