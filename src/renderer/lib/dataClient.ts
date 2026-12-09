@@ -54,6 +54,7 @@ export const dataClient: ProjectHubApi = {
     check: (input) => resolveTransport().resources.check(input),
     attachToTask: (input) => resolveTransport().resources.attachToTask(input),
     detachFromTask: (input) => resolveTransport().resources.detachFromTask(input),
+    convertToRelative: (input) => resolveTransport().resources.convertToRelative(input),
   },
   tasks: {
     list: (filter) => resolveTransport().tasks.list(filter),
@@ -97,6 +98,16 @@ export const dataClient: ProjectHubApi = {
   backup: {
     export: (input) => resolveTransport().backup.export(input),
     import: (input) => resolveTransport().backup.import(input),
+  },
+  git: {
+    getStatus: (input) => resolveTransport().git.getStatus(input),
+  },
+  dailyPlan: {
+    get: (input) => resolveTransport().dailyPlan.get(input),
+    addTask: (input) => resolveTransport().dailyPlan.addTask(input),
+    updateItem: (input) => resolveTransport().dailyPlan.updateItem(input),
+    reorder: (input) => resolveTransport().dailyPlan.reorder(input),
+    removeItem: (id) => resolveTransport().dailyPlan.removeItem(id),
   },
   app: {
     onQuickAccessOpen: (callback) => resolveTransport().app.onQuickAccessOpen(callback),

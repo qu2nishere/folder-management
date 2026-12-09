@@ -2,6 +2,7 @@ import path from 'node:path';
 import { app, BrowserWindow } from 'electron';
 import { createElectronBackupDialogAdapter } from '@main/adapters/backup';
 import { createElectronFilesystemAdapter } from '@main/adapters/filesystem';
+import { createSystemGitAdapter } from '@main/adapters/git';
 import { createElectronShellAdapter } from '@main/adapters/shell';
 import { createElectronShortcutAdapter } from '@main/adapters/shortcut';
 import { createMainWindow } from '@main/app/createMainWindow';
@@ -10,6 +11,7 @@ import { registerAllIpcHandlers } from '@main/ipc';
 import { IPC_CHANNELS } from '@shared/contracts';
 import {
   CategoryRepository,
+  DailyPlanRepository,
   MilestoneRepository,
   NoteRepository,
   ProjectRepository,
@@ -21,7 +23,9 @@ import {
 import {
   BackupService,
   CategoryService,
+  DailyPlanService,
   DashboardService,
+  GitService,
   MilestoneService,
   NoteService,
   ProjectService,
@@ -65,11 +69,13 @@ function bootstrap(): void {
   const noteRepo = new NoteRepository(dbContext);
   const scheduleRepo = new ScheduleRepository(dbContext);
   const settingsRepo = new SettingsRepository(dbContext);
+  const dailyPlanRepo = new DailyPlanRepository(dbContext);
 
   const fsAdapter = createElectronFilesystemAdapter(() => mainWindow);
   const shellAdapter = createElectronShellAdapter();
   const backupDialogAdapter = createElectronBackupDialogAdapter(() => mainWindow);
   const shortcutAdapter = createElectronShortcutAdapter();
+  const gitAdapter = createSystemGitAdapter();
 
   const projectService = new ProjectService(projectRepo, fsAdapter, shellAdapter);
   const resourceService = new ResourceService(
@@ -112,6 +118,13 @@ function bootstrap(): void {
     settingsService,
     backupDialogAdapter,
   );
+  const gitService = new GitService(
+    projectRepo,
+    resourceRepo,
+    resourceService,
+    gitAdapter,
+  );
+  const dailyPlanService = new DailyPlanService(dailyPlanRepo, taskRepo);
 
   registerAllIpcHandlers(
     {
@@ -125,6 +138,8 @@ function bootstrap(): void {
       dashboardService,
       settingsService,
       backupService,
+      gitService,
+      dailyPlanService,
     },
     senderConfig,
   );

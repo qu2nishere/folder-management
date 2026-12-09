@@ -2,6 +2,7 @@ import { ipcRenderer } from 'electron';
 import { IPC_CHANNELS, type ProjectHubApi } from '@shared/contracts';
 import type {
   CheckResourceInput,
+  ConvertToRelativeInput,
   CreateResourceInput,
   OpenBatchResourcesInput,
   PickResourceInput,
@@ -30,4 +31,6 @@ export const resourcesApi: ProjectHubApi['resources'] = {
     ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_ATTACH_TO_TASK, input),
   detachFromTask: (input: TaskResourceLinkInput) =>
     ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_DETACH_FROM_TASK, input),
+  convertToRelative: (input: ConvertToRelativeInput) =>
+    ipcRenderer.invoke(IPC_CHANNELS.RESOURCES_CONVERT_TO_RELATIVE, input),
 };

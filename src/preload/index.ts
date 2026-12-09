@@ -3,7 +3,9 @@ import type { ProjectHubApi } from '@shared/contracts';
 import { appEventsApi } from './api/app';
 import { backupApi } from './api/backup';
 import { categoriesApi } from './api/categories';
+import { dailyPlanApi } from './api/dailyPlan';
 import { dashboardApi } from './api/dashboard';
+import { gitApi } from './api/git';
 import { milestonesApi } from './api/milestones';
 import { notesApi } from './api/notes';
 import { projectsApi } from './api/projects';
@@ -23,6 +25,8 @@ const api: ProjectHubApi = {
   dashboard: dashboardApi,
   settings: settingsApi,
   backup: backupApi,
+  git: gitApi,
+  dailyPlan: dailyPlanApi,
   app: appEventsApi,
 };
 

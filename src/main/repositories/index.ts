@@ -1,4 +1,5 @@
 export { CategoryRepository } from './category.repository';
+export { DailyPlanRepository } from './dailyPlan.repository';
 export { MilestoneRepository } from './milestone.repository';
 export { NoteRepository } from './note.repository';
 export { ProjectRepository } from './project.repository';

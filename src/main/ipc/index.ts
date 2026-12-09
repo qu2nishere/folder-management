@@ -2,7 +2,9 @@ import type { TrustedSenderConfig } from '@main/security';
 import type {
   BackupService,
   CategoryService,
+  DailyPlanService,
   DashboardService,
+  GitService,
   MilestoneService,
   NoteService,
   ProjectService,
@@ -13,7 +15,9 @@ import type {
 } from '@main/services';
 import { registerBackupIpc } from './backup.ipc';
 import { registerCategoryIpc } from './categories.ipc';
+import { registerDailyPlanIpc } from './dailyPlan.ipc';
 import { registerDashboardIpc } from './dashboard.ipc';
+import { registerGitIpc } from './git.ipc';
 import { registerMilestoneIpc } from './milestones.ipc';
 import { registerNoteIpc } from './notes.ipc';
 import { registerProjectIpc } from './projects.ipc';
@@ -33,6 +37,8 @@ export interface IpcServices {
   dashboardService: DashboardService;
   settingsService: SettingsService;
   backupService: BackupService;
+  gitService: GitService;
+  dailyPlanService: DailyPlanService;
 }
 
 export function registerAllIpcHandlers(
@@ -49,4 +55,6 @@ export function registerAllIpcHandlers(
   registerDashboardIpc(services.dashboardService, senderConfig);
   registerSettingsIpc(services.settingsService, senderConfig);
   registerBackupIpc(services.backupService, senderConfig);
+  registerGitIpc(services.gitService, senderConfig);
+  registerDailyPlanIpc(services.dailyPlanService, senderConfig);
 }

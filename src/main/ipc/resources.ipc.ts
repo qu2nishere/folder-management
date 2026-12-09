@@ -3,6 +3,7 @@ import type { ResourceService, TaskService } from '@main/services';
 import { IPC_CHANNELS } from '@shared/contracts';
 import type {
   CheckResourceInput,
+  ConvertToRelativeInput,
   CreateResourceInput,
   OpenBatchResourcesInput,
   PickResourceInput,
@@ -75,5 +76,12 @@ export function registerResourceIpc(
     IPC_CHANNELS.RESOURCES_DETACH_FROM_TASK,
     senderConfig,
     (input: TaskResourceLinkInput) => taskService.detachResource(input),
+  );
+
+  registerSecureHandler(
+    IPC_CHANNELS.RESOURCES_CONVERT_TO_RELATIVE,
+    senderConfig,
+    (input: ConvertToRelativeInput) =>
+      resourceService.convertProjectResourcesToRelative(input),
   );
 }
