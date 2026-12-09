@@ -14,6 +14,7 @@ import {
   FolderKanban,
   Globe,
   Layers,
+  ListChecks,
   Pin,
 } from 'lucide-react';
 import {
@@ -48,6 +49,7 @@ interface DashboardViewProps {
   onNavigateProjects: (status: ProjectStatus | 'ALL') => void;
   onNavigateTasks: (view: TaskView) => void;
   onNavigateCalendar: () => void;
+  onNavigateDailyPlan: () => void;
   onOpenProject: (projectId: string, initialTab?: 'resources' | 'tasks' | 'milestones' | 'notes' | 'overview') => void;
   onDataChanged: () => void;
   onNotify: (kind: 'success' | 'error' | 'info', text: string) => void;
@@ -75,6 +77,7 @@ export function DashboardView({
   onNavigateProjects,
   onNavigateTasks,
   onNavigateCalendar,
+  onNavigateDailyPlan,
   onOpenProject,
   onDataChanged,
   onNotify,
@@ -178,13 +181,24 @@ export function DashboardView({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-          Tổng quan (Dashboard)
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Ngày hôm nay: <span className="font-medium text-slate-700 dark:text-slate-200">{localToday}</span> — Mọi số liệu đồng bộ trực tiếp từ dữ liệu dự án, công việc và lịch.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+            Tổng quan (Dashboard)
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Ngày hôm nay: <span className="font-medium text-slate-700 dark:text-slate-200">{localToday}</span> — Mọi số liệu đồng bộ trực tiếp từ dữ liệu dự án, công việc và lịch.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onNavigateDailyPlan}
+          data-testid="dashboard-open-daily-plan"
+          className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-950"
+        >
+          <ListChecks className="h-4 w-4" />
+          Lập Kế hoạch ngày
+        </button>
       </div>
 
       {/* 4 clickable KPI Cards */}

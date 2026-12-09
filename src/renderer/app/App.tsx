@@ -4,6 +4,7 @@ import { Topbar } from '@renderer/components/layout/Topbar';
 import { ConfirmDialog } from '@renderer/components/ui/ConfirmDialog';
 import { ToastBanner, type ToastMessage } from '@renderer/components/ui/Toast';
 import { CalendarView } from '@renderer/features/calendar/CalendarView';
+import { DailyPlanningView } from '@renderer/features/daily-planning/DailyPlanningView';
 import { DashboardView } from '@renderer/features/dashboard/DashboardView';
 import {
   ProjectDetailView,
@@ -510,7 +511,21 @@ export function App() {
                 setActiveSection('calendar');
                 setSelectedProjectId(null);
               }}
+              onNavigateDailyPlan={() => {
+                setActiveSection('daily-plan');
+                setSelectedProjectId(null);
+              }}
               onOpenProject={(projectId, tab) => openProjectDetail(projectId, tab)}
+              onDataChanged={() => {
+                void loadProjects();
+                bumpDashboard();
+              }}
+              onNotify={notify}
+            />
+          ) : activeSection === 'daily-plan' ? (
+            <DailyPlanningView
+              projects={nonArchivedProjects}
+              categories={categories}
               onDataChanged={() => {
                 void loadProjects();
                 bumpDashboard();

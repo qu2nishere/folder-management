@@ -4,6 +4,7 @@ import {
   FolderKanban,
   FolderOpen,
   LayoutDashboard,
+  ListChecks,
   Moon,
   Pin,
   Settings,
@@ -13,6 +14,7 @@ import type { Project, ThemePreference } from '@shared/types';
 
 export type NavSection =
   | 'dashboard'
+  | 'daily-plan'
   | 'projects'
   | 'tasks'
   | 'resources'
@@ -58,7 +60,7 @@ export function Sidebar({
             PROJECT HUB
           </p>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            MVP v0.1 • Offline
+            v0.1 • Full Offline
           </p>
         </div>
       </div>
@@ -72,6 +74,15 @@ export function Sidebar({
           >
             <LayoutDashboard className="h-4 w-4 shrink-0" />
             <span>Tổng quan (Dashboard)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectSection('daily-plan')}
+            className={navBtnClass(activeSection === 'daily-plan')}
+          >
+            <ListChecks className="h-4 w-4 shrink-0" />
+            <span>Kế hoạch ngày (Daily Plan)</span>
           </button>
 
           <button
