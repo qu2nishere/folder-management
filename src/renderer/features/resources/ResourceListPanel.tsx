@@ -28,12 +28,17 @@ import {
 import {
   RESOURCE_AVAILABILITIES,
   RESOURCE_TYPES,
+  type ExternalApp,
   type GitRepoStatus,
   type Project,
   type Resource,
   type ResourceAvailability,
   type ResourceType,
 } from '@shared/types';
+import {
+  ExternalAppLogo,
+  OpenWithAppModal,
+} from '@renderer/features/projects/OpenWithAppModal';
 import { ResourceFormModal } from './ResourceFormModal';
 
 interface ResourceListPanelProps {
@@ -44,6 +49,8 @@ interface ResourceListPanelProps {
   loading: boolean;
   error: string | null;
   searchQuery?: string;
+  preferredExternalApp?: ExternalApp | null;
+  onOpenWithApp?: (resource: Resource) => void;
   onRefresh: () => void;
   onNotify: (kind: 'success' | 'error' | 'info', text: string) => void;
 }
@@ -71,6 +78,8 @@ export function ResourceListPanel({
   loading,
   error,
   searchQuery = '',
+  preferredExternalApp = null,
+  onOpenWithApp,
   onRefresh,
   onNotify,
 }: ResourceListPanelProps) {
@@ -85,6 +94,9 @@ export function ResourceListPanel({
   const [confirmUnlink, setConfirmUnlink] = useState<Resource | null>(null);
   const [unlinking, setUnlinking] = useState(false);
   const [convertingRelative, setConvertingRelative] = useState(false);
+  const [localOpenWithResource, setLocalOpenWithResource] = useState<Resource | null>(
+    null,
+  );
   const [gitStatuses, setGitStatuses] = useState<Record<string, GitRepoStatus>>({});
   const [gitLoadingIds, setGitLoadingIds] = useState<Record<string, boolean>>({});
 
@@ -437,6 +449,29 @@ export function ResourceListPanel({
                   {resource.type !== 'URL' && (
                     <button
                       type="button"
+                      onClick={() => {
+                        if (onOpenWithApp) {
+                          onOpenWithApp(resource);
+                        } else {
+                          setLocalOpenWithResource(resource);
+                        }
+                      }}
+                      title={
+                        preferredExternalApp
+                          ? `Mở bằng ứng dụng (${preferredExternalApp.name} / chọn app khác)`
+                          : 'Mở bằng ứng dụng khác'
+                      }
+                      aria-label={`Mở ${resource.name} bằng ứng dụng`}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-cozy-gold/45 bg-amber-50/75 px-2.5 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100 dark:border-cozy-gold/35 dark:bg-cozy-gold/15 dark:text-cozy-gold dark:hover:bg-cozy-gold/25"
+                    >
+                      <span>Mở bằng</span>
+                      <ExternalAppLogo app={preferredExternalApp} size="sm" />
+                    </button>
+                  )}
+
+                  {resource.type !== 'URL' && (
+                    <button
+                      type="button"
                       onClick={() => handleReveal(resource)}
                       title="Hiển thị trong File Explorer"
                       className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
@@ -534,6 +569,19 @@ export function ResourceListPanel({
         busy={unlinking}
         onConfirm={handleConfirmUnlink}
         onCancel={() => setConfirmUnlink(null)}
+      />
+
+      <OpenWithAppModal
+        open={Boolean(localOpenWithResource)}
+        project={
+          localOpenWithResource
+            ? (projectMap.get(localOpenWithResource.projectId) ?? null)
+            : null
+        }
+        resources={localOpenWithResource ? [localOpenWithResource] : []}
+        initialResourceId={localOpenWithResource?.id ?? null}
+        onClose={() => setLocalOpenWithResource(null)}
+        onNotify={onNotify}
       />
     </div>
   );

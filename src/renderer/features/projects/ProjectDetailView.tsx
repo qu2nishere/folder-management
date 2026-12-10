@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Calendar,
   Check,
+  ChevronDown,
   Copy,
   FolderOpen,
   Layers,
@@ -25,11 +26,18 @@ import { NoteListPanel } from '@renderer/features/notes/NoteListPanel';
 import { ResourceListPanel } from '@renderer/features/resources/ResourceListPanel';
 import { WorkspaceLauncherModal } from '@renderer/features/resources/WorkspaceLauncherModal';
 import { TaskListPanel } from '@renderer/features/tasks/TaskListPanel';
+import {
+  ExternalAppLogo,
+  OpenWithAppModal,
+  resolvePreferredExternalApp,
+  savePreferredExternalAppId,
+} from './OpenWithAppModal';
 import { dataClient, unwrapResult } from '@renderer/lib/dataClient';
 import { formatLocalDateTime } from '@renderer/lib/format';
 import { useI18n } from '@renderer/lib/i18n';
 import type {
   Category,
+  ExternalApp,
   GitRepoStatus,
   Milestone,
   Note,
@@ -102,6 +110,11 @@ export function ProjectDetailView({
   const { t, language } = useI18n();
   const [activeTab, setActiveTab] = useState<ProjectDetailTab>(initialTab);
   const [workspaceModalOpen, setWorkspaceModalOpen] = useState(false);
+  const [openWithModalOpen, setOpenWithModalOpen] = useState(false);
+  const [openWithResourceId, setOpenWithResourceId] = useState<string | null>(null);
+  const [externalApps, setExternalApps] = useState<ExternalApp[]>([]);
+  const [preferredAppId, setPreferredAppId] = useState<string | null>(null);
+  const [quickLaunchingApp, setQuickLaunchingApp] = useState(false);
   const [projectGitStatus, setProjectGitStatus] = useState<GitRepoStatus | null>(null);
   const [projectGitLoading, setProjectGitLoading] = useState(false);
 
@@ -149,6 +162,70 @@ export function ProjectDetailView({
   useEffect(() => {
     void loadProjectGitStatus();
   }, [loadProjectGitStatus]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadExternalApps() {
+      try {
+        const list = unwrapResult(await dataClient.externalApps.list());
+        if (!cancelled) {
+          setExternalApps(list);
+          const resolved = resolvePreferredExternalApp(list, project.id, true);
+          setPreferredAppId(resolved?.id ?? null);
+        }
+      } catch {
+        // Ignore silent app detection failure
+      }
+    }
+    void loadExternalApps();
+    return () => {
+      cancelled = true;
+    };
+  }, [project.id]);
+
+  const preferredApp =
+    externalApps.find((a) => a.id === preferredAppId && a.available) ??
+    resolvePreferredExternalApp(externalApps, project.id, true);
+
+  const hasLocalTarget = Boolean(
+    project.rootPath || resources.some((r) => r.type !== 'URL'),
+  );
+
+  async function handleQuickOpenWithApp() {
+    if (!project.rootPath || !preferredApp) {
+      setOpenWithResourceId(null);
+      setOpenWithModalOpen(true);
+      return;
+    }
+
+    setQuickLaunchingApp(true);
+    try {
+      const res = unwrapResult(
+        await dataClient.externalApps.open({
+          appId: preferredApp.id,
+          projectId: project.id,
+        }),
+      );
+      savePreferredExternalAppId(preferredApp.id, project.id);
+      onNotify(
+        'success',
+        language === 'en'
+          ? `Opened "${res.targetLabel}" with ${res.appName}`
+          : `Đã mở "${res.targetLabel}" bằng ${res.appName}`,
+      );
+    } catch (err) {
+      onNotify(
+        'error',
+        err instanceof Error
+          ? err.message
+          : language === 'en'
+            ? 'Could not launch application'
+            : 'Không thể mở bằng ứng dụng đã chọn',
+      );
+    } finally {
+      setQuickLaunchingApp(false);
+    }
+  }
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -343,6 +420,55 @@ export function ProjectDetailView({
               <span>{t('openRootFolder')}</span>
             </button>
 
+            <div
+              className={`inline-flex shrink-0 items-stretch divide-x divide-cozy-gold/45 overflow-hidden rounded-xl border border-cozy-gold/55 bg-amber-50/90 dark:divide-cozy-gold/35 dark:border-cozy-gold/40 dark:bg-cozy-gold/15 ${
+                !hasLocalTarget ? 'opacity-50' : ''
+              }`}
+            >
+              <button
+                type="button"
+                data-testid="open-with-quick-btn"
+                onClick={() => void handleQuickOpenWithApp()}
+                disabled={!hasLocalTarget || quickLaunchingApp}
+                title={
+                  !hasLocalTarget
+                    ? language === 'en'
+                      ? 'Link a root folder or local resource first'
+                      : 'Hãy gắn thư mục gốc hoặc tài nguyên cục bộ trước'
+                    : preferredApp
+                      ? `${t('openWithApp')}: ${preferredApp.name}`
+                      : t('openWithApp')
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 disabled:cursor-not-allowed dark:text-cozy-gold dark:hover:bg-cozy-gold/25"
+              >
+                <span>{language === 'en' ? 'Open with' : 'Mở bằng'}</span>
+                <ExternalAppLogo app={preferredApp} size="sm" />
+              </button>
+
+              <button
+                type="button"
+                data-testid="open-with-app-btn"
+                onClick={() => {
+                  setOpenWithResourceId(null);
+                  setOpenWithModalOpen(true);
+                }}
+                disabled={!hasLocalTarget}
+                title={
+                  language === 'en'
+                    ? 'Choose another app or file/folder'
+                    : 'Chọn ứng dụng hoặc tệp/thư mục khác'
+                }
+                aria-label={
+                  language === 'en'
+                    ? 'Choose application to open project'
+                    : 'Chọn ứng dụng để mở dự án'
+                }
+                className="inline-flex items-center justify-center px-2 py-2 text-amber-900 transition hover:bg-amber-100 disabled:cursor-not-allowed dark:text-cozy-gold dark:hover:bg-cozy-gold/25"
+              >
+                <ChevronDown className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={() => setWorkspaceModalOpen(true)}
@@ -509,6 +635,11 @@ export function ProjectDetailView({
           loading={resourcesLoading}
           error={resourcesError}
           searchQuery={searchQuery}
+          preferredExternalApp={preferredApp}
+          onOpenWithApp={(resource) => {
+            setOpenWithResourceId(resource.id);
+            setOpenWithModalOpen(true);
+          }}
           onRefresh={onRefreshResources}
           onNotify={onNotify}
         />
@@ -550,6 +681,24 @@ export function ProjectDetailView({
         resources={resources}
         onClose={() => setWorkspaceModalOpen(false)}
         onCompleted={() => onRefreshResources()}
+      />
+
+      <OpenWithAppModal
+        open={openWithModalOpen}
+        project={project}
+        resources={resources}
+        initialResourceId={openWithResourceId}
+        onAppsChanged={setExternalApps}
+        onAppUsed={(app) => {
+          if (app.supportsFolder) {
+            setPreferredAppId(app.id);
+          }
+        }}
+        onClose={() => {
+          setOpenWithModalOpen(false);
+          setOpenWithResourceId(null);
+        }}
+        onNotify={onNotify}
       />
     </div>
   );

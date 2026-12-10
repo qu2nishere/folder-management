@@ -109,6 +109,13 @@ export const dataClient: ProjectHubApi = {
     reorder: (input) => resolveTransport().dailyPlan.reorder(input),
     removeItem: (id) => resolveTransport().dailyPlan.removeItem(id),
   },
+  externalApps: {
+    list: () => resolveTransport().externalApps.list(),
+    create: (input) => resolveTransport().externalApps.create(input),
+    delete: (id) => resolveTransport().externalApps.delete(id),
+    pickExecutable: () => resolveTransport().externalApps.pickExecutable(),
+    open: (input) => resolveTransport().externalApps.open(input),
+  },
   app: {
     onQuickAccessOpen: (callback) => resolveTransport().app.onQuickAccessOpen(callback),
   },
