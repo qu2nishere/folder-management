@@ -2,6 +2,7 @@ export { BackupService } from './backup.service';
 export { CategoryService } from './category.service';
 export { DailyPlanService } from './dailyPlan.service';
 export { DashboardService } from './dashboard.service';
+export { ExternalAppService } from './externalApp.service';
 export { GitService } from './git.service';
 export { MilestoneService } from './milestone.service';
 export { NoteService } from './note.service';

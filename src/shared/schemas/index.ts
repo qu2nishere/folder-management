@@ -3,6 +3,7 @@ export * from './category.schema';
 export * from './common';
 export * from './dailyPlan.schema';
 export * from './dashboard.schema';
+export * from './externalApp.schema';
 export * from './git.schema';
 export * from './milestone.schema';
 export * from './note.schema';

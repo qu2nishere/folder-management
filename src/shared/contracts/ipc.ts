@@ -4,6 +4,7 @@ import type {
   CheckResourceInput,
   ConvertToRelativeInput,
   CreateCategoryInput,
+  CreateExternalAppInput,
   CreateMilestoneInput,
   CreateNoteInput,
   CreateProjectInput,
@@ -19,6 +20,7 @@ import type {
   MilestoneListFilterInput,
   NoteListFilterInput,
   OpenBatchResourcesInput,
+  OpenWithAppInput,
   PickResourceInput,
   ProjectListFilterInput,
   ResourceListFilterInput,
@@ -43,9 +45,12 @@ import type {
   DailyPlanItem,
   DailyPlanSummary,
   DashboardSummary,
+  ExternalApp,
   GitRepoStatus,
   Milestone,
   Note,
+  OpenWithAppResult,
+  PickExecutableResult,
   Project,
   Resource,
   ResourceAvailability,
@@ -128,6 +133,11 @@ export const IPC_CHANNELS = {
   DAILY_PLAN_UPDATE_ITEM: 'dailyPlan:updateItem',
   DAILY_PLAN_REORDER: 'dailyPlan:reorder',
   DAILY_PLAN_REMOVE_ITEM: 'dailyPlan:removeItem',
+  EXTERNAL_APPS_LIST: 'externalApps:list',
+  EXTERNAL_APPS_CREATE: 'externalApps:create',
+  EXTERNAL_APPS_DELETE: 'externalApps:delete',
+  EXTERNAL_APPS_PICK_EXECUTABLE: 'externalApps:pickExecutable',
+  EXTERNAL_APPS_OPEN: 'externalApps:open',
   APP_QUICK_ACCESS_TRIGGERED: 'app:quickAccessTriggered',
 } as const;
 
@@ -227,6 +237,13 @@ export interface ProjectHubApi {
     updateItem(input: DailyPlanUpdateItemInput): Promise<ApiResult<DailyPlanItem>>;
     reorder(input: DailyPlanReorderInput): Promise<ApiResult<DailyPlanSummary>>;
     removeItem(id: string): Promise<ApiResult<{ id: string }>>;
+  };
+  externalApps: {
+    list(): Promise<ApiResult<ExternalApp[]>>;
+    create(input: CreateExternalAppInput): Promise<ApiResult<ExternalApp>>;
+    delete(id: string): Promise<ApiResult<{ id: string }>>;
+    pickExecutable(): Promise<ApiResult<PickExecutableResult>>;
+    open(input: OpenWithAppInput): Promise<ApiResult<OpenWithAppResult>>;
   };
   app: {
     onQuickAccessOpen(callback: () => void): () => void;

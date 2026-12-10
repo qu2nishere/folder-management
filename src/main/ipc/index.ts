@@ -4,6 +4,7 @@ import type {
   CategoryService,
   DailyPlanService,
   DashboardService,
+  ExternalAppService,
   GitService,
   MilestoneService,
   NoteService,
@@ -17,6 +18,7 @@ import { registerBackupIpc } from './backup.ipc';
 import { registerCategoryIpc } from './categories.ipc';
 import { registerDailyPlanIpc } from './dailyPlan.ipc';
 import { registerDashboardIpc } from './dashboard.ipc';
+import { registerExternalAppsIpc } from './externalApps.ipc';
 import { registerGitIpc } from './git.ipc';
 import { registerMilestoneIpc } from './milestones.ipc';
 import { registerNoteIpc } from './notes.ipc';
@@ -39,6 +41,7 @@ export interface IpcServices {
   backupService: BackupService;
   gitService: GitService;
   dailyPlanService: DailyPlanService;
+  externalAppService: ExternalAppService;
 }
 
 export function registerAllIpcHandlers(
@@ -57,4 +60,5 @@ export function registerAllIpcHandlers(
   registerBackupIpc(services.backupService, senderConfig);
   registerGitIpc(services.gitService, senderConfig);
   registerDailyPlanIpc(services.dailyPlanService, senderConfig);
+  registerExternalAppsIpc(services.externalAppService, senderConfig);
 }

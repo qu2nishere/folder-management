@@ -3,6 +3,7 @@ import { app, BrowserWindow } from 'electron';
 import { createElectronBackupDialogAdapter } from '@main/adapters/backup';
 import { createElectronFilesystemAdapter } from '@main/adapters/filesystem';
 import { createSystemGitAdapter } from '@main/adapters/git';
+import { createElectronAppLauncherAdapter } from '@main/adapters/launcher';
 import { createElectronShellAdapter } from '@main/adapters/shell';
 import { createElectronShortcutAdapter } from '@main/adapters/shortcut';
 import { createMainWindow } from '@main/app/createMainWindow';
@@ -12,6 +13,7 @@ import { IPC_CHANNELS } from '@shared/contracts';
 import {
   CategoryRepository,
   DailyPlanRepository,
+  ExternalAppRepository,
   MilestoneRepository,
   NoteRepository,
   ProjectRepository,
@@ -25,6 +27,7 @@ import {
   CategoryService,
   DailyPlanService,
   DashboardService,
+  ExternalAppService,
   GitService,
   MilestoneService,
   NoteService,
@@ -78,9 +81,11 @@ function bootstrap(): void {
   const scheduleRepo = new ScheduleRepository(dbContext);
   const settingsRepo = new SettingsRepository(dbContext);
   const dailyPlanRepo = new DailyPlanRepository(dbContext);
+  const externalAppRepo = new ExternalAppRepository(dbContext);
 
   const fsAdapter = createElectronFilesystemAdapter(() => mainWindow);
   const shellAdapter = createElectronShellAdapter();
+  const launcherAdapter = createElectronAppLauncherAdapter(() => mainWindow);
   const backupDialogAdapter = createElectronBackupDialogAdapter(() => mainWindow);
   const shortcutAdapter = createElectronShortcutAdapter();
   const gitAdapter = createSystemGitAdapter();
@@ -133,6 +138,13 @@ function bootstrap(): void {
     gitAdapter,
   );
   const dailyPlanService = new DailyPlanService(dailyPlanRepo, taskRepo);
+  const externalAppService = new ExternalAppService(
+    externalAppRepo,
+    projectRepo,
+    resourceRepo,
+    fsAdapter,
+    launcherAdapter,
+  );
 
   registerAllIpcHandlers(
     {
@@ -148,6 +160,7 @@ function bootstrap(): void {
       backupService,
       gitService,
       dailyPlanService,
+      externalAppService,
     },
     senderConfig,
   );
