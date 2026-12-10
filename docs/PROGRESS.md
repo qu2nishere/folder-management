@@ -31,6 +31,24 @@
 
 ## Nhật ký phiên làm việc
 
+### 10/12/2026 (Phiên 12) — Mở thư mục / tệp dự án bằng ứng dụng tùy chọn (`Open with App`)
+- **Kế hoạch**: [docs/plan/2026-12-10/open-project-with-external-app.md](./plan/2026-12-10/open-project-with-external-app.md)
+- **Nhánh**: `feat/open-with-external-app`
+- **Đã làm**:
+  - Thêm migration `007_external_apps.sql` (bảng `external_apps` dùng `UUID` + `deleted_at` theo `DEC-008`), Zod schemas (`src/shared/schemas/externalApp.schema.ts`), và 5 kênh IPC mới (`externalApps:list`, `create`, `delete`, `pickExecutable`, `open`).
+  - Xây dựng `src/main/adapters/launcher/index.ts` tự động nhận diện các IDE/Editor/Terminal đã cài trên Windows (Antigravity, Antigravity IDE, VS Code, Cursor, Windsurf, Android Studio, IntelliJ IDEA, PyCharm, WebStorm, Rider, GoLand, Sublime Text, Notepad++, Windows Terminal, Blender, Notepad) và khởi chạy an toàn bằng `spawn(exePath, args, { shell: false, detached: true })` (chỉ chấp nhận `.exe`, không nội suy shell, tự truyền `-d <folder>` cho `wt.exe`).
+  - Xây dựng `ExternalAppRepository`, `ExternalAppService`, IPC handler, Preload API và `dataClient.externalApps`.
+  - Tạo hộp thoại `OpenWithAppModal.tsx` và nút tách **`Mở bằng <logo ứng dụng> | ▾`** trên header `ProjectDetailView.tsx` cùng nút **`Mở bằng <logo>`** trên từng dòng tài nguyên cục bộ trong `ResourceListPanel.tsx`; trích xuất trực tiếp icon `.exe` thật bằng Electron `app.getFileIcon`, lưu ứng dụng ưu tiên theo từng dự án để bấm 1 lần mở ngay, và hỗ trợ chuyển mục tiêu hoặc thêm/gỡ file `.exe` tùy chọn trong SQLite.
+  - Bổ sung đầy đủ Unit test (`tests/unit/external-apps.test.ts`), SQLite Integration test (`tests/integration/external-apps-sqlite.test.ts`) và Playwright Electron E2E test (`tests/e2e/open-with-app.e2e.mjs`).
+- **Test results**:
+  - `npm run typecheck`: **PASS** (0 errors)
+  - `npm run build`: **PASS**
+  - `npm run test:unit`: **PASS** (43/43 tests trên 8 files)
+  - `npm run test:integration`: **PASS** (15/15 tests trên 7 files)
+  - `npm run test:e2e`: **PASS** (8/8 Playwright Electron E2E suites)
+  - `impeccable detect src/renderer/`: **PASS** (0 anti-patterns)
+  - Lưu ý: smoke test mở ứng dụng thật (VS Code / Antigravity / Android Studio / Windows Terminal) trên desktop Windows để người dùng xác minh trực tiếp (E2E tự động chạy ở chế độ `PROJECT_HUB_E2E_MOCK_OS=1` sau khi qua đủ bước kiểm tra file `.exe` và đường dẫn thật).
+
 ### 09/12/2026 (Phiên 11) — Đóng gói lại bộ cài Windows `.exe` & Tích hợp tìm kiếm Taskbar Windows
 - **Nhánh**: `build/windows-exe-taskbar-search`
 - **Đã làm**:
