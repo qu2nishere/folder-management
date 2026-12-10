@@ -87,6 +87,7 @@ export const TRANSLATIONS = {
     // Project Detail & Description
     backToProjects: 'Quay lại danh sách dự án',
     openRootFolder: 'Mở thư mục gốc',
+    openWithApp: 'Mở bằng ứng dụng',
     openWorkspace: 'Mở không gian làm việc',
     pinned: 'Đã ghim',
     pin: 'Ghim',
@@ -271,6 +272,7 @@ export const TRANSLATIONS = {
     // Project Detail & Description
     backToProjects: 'Back to projects',
     openRootFolder: 'Open Root Folder',
+    openWithApp: 'Open with App',
     openWorkspace: 'Open Workspace',
     pinned: 'Pinned',
     pin: 'Pin',

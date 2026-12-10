@@ -320,4 +320,36 @@ export interface BackupImportResult {
   restoredAt: string | null;
 }
 
+export type ExternalAppSource = 'DETECTED' | 'CUSTOM';
+
+export type ExternalAppCategory = 'IDE' | 'EDITOR' | 'TERMINAL' | 'TOOL';
+
+export interface ExternalApp {
+  id: string;
+  name: string;
+  executablePath: string;
+  source: ExternalAppSource;
+  category: ExternalAppCategory;
+  supportsFolder: boolean;
+  supportsFile: boolean;
+  available: boolean;
+  iconDataUrl?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface PickExecutableResult {
+  canceled: boolean;
+  path: string | null;
+  suggestedName: string | null;
+}
+
+export interface OpenWithAppResult {
+  appId: string;
+  appName: string;
+  targetPath: string;
+  targetLabel: string;
+}
+
+
 

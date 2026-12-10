@@ -5,6 +5,7 @@ import { backupApi } from './api/backup';
 import { categoriesApi } from './api/categories';
 import { dailyPlanApi } from './api/dailyPlan';
 import { dashboardApi } from './api/dashboard';
+import { externalAppsApi } from './api/externalApps';
 import { gitApi } from './api/git';
 import { milestonesApi } from './api/milestones';
 import { notesApi } from './api/notes';
@@ -27,6 +28,7 @@ const api: ProjectHubApi = {
   backup: backupApi,
   git: gitApi,
   dailyPlan: dailyPlanApi,
+  externalApps: externalAppsApi,
   app: appEventsApi,
 };
 
