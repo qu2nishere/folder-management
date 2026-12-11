@@ -2,6 +2,7 @@
   "name": "project-hub",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Offline-first desktop application for personal project, task, and local resource management.",
   "type": "module",
   "main": "dist/main/index.cjs",
