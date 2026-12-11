@@ -9,10 +9,12 @@ async function run() {
   const dbPath = path.join(tmpRoot, 'openwith.sqlite');
   const userDataDir = path.join(tmpRoot, 'user-data');
   const projectDir = path.join(tmpRoot, 'my-sample-project');
+  const emptyResProjectDir = path.join(tmpRoot, 'hydra-game-project');
   const readmePath = path.join(projectDir, 'README.md');
   const fakeAppExe = path.join(tmpRoot, 'SuperEditor.exe');
 
   fs.mkdirSync(projectDir, { recursive: true });
+  fs.mkdirSync(emptyResProjectDir, { recursive: true });
   fs.writeFileSync(readmePath, '# Sample Project', 'utf-8');
   fs.writeFileSync(fakeAppExe, 'mock-exe', 'utf-8');
 
@@ -111,8 +113,75 @@ async function run() {
       .getByTestId('open-with-app-modal')
       .getByText('Super Editor')
       .waitFor({ timeout: 5000 });
+    await page.getByRole('dialog').getByRole('button', { name: 'Đóng hộp thoại' }).click();
+
+    // 5. TaskDetailModal: project with 0 resources exposes default root folder as attachable resource,
+    // supports "Mở bằng <logo>" right on attached task resources, and has inline Edit + Delete icon buttons.
+    await page.getByRole('button', { name: /^Dự án/i }).first().click();
+    await page.getByRole('button', { name: 'Tạo dự án' }).first().click();
+    const emptyProjDialog = page.getByRole('dialog');
+    await emptyProjDialog.getByLabel(/Tên dự án/i).fill('Ash and Abyss');
+    await emptyProjDialog.locator('#project-root-path').fill(emptyResProjectDir);
+    await emptyProjDialog.getByRole('button', { name: 'Tạo dự án' }).click();
+    await emptyProjDialog.waitFor({ state: 'detached', timeout: 5000 });
+
+    await page.getByRole('button', { name: /Ash and Abyss/i }).first().click();
+    await page.getByTestId('project-tab-tasks').click();
+    await page.getByRole('button', { name: 'Thêm công việc' }).first().click();
+    const taskDialog = page.getByRole('dialog');
+    await taskDialog.getByLabel(/Tiêu đề công việc/i).fill('Thiết kế lại bộ chiêu con Hydra');
+    await taskDialog.getByRole('button', { name: 'Tạo công việc' }).click();
+    await taskDialog.waitFor({ state: 'detached', timeout: 5000 });
+
+    await page.getByText('Thiết kế lại bộ chiêu con Hydra').first().click();
+    const detailDialog = page.getByRole('dialog');
+    await detailDialog.getByTestId('task-detail-edit-btn').waitFor({ timeout: 5000 });
+    await detailDialog.getByTestId('task-detail-delete-btn').waitFor({ timeout: 5000 });
+
+    // Select default root folder from the attach dropdown and attach it
+    const attachSelect = detailDialog.getByLabel('Chọn tài nguyên để gắn vào công việc');
+    await attachSelect.selectOption('__PROJECT_ROOT__');
+    await detailDialog.getByTestId('task-detail-attach-resource-btn').click();
+    await detailDialog.getByText('Thư mục gốc (Ash and Abyss)').waitFor({ timeout: 5000 });
+
+    // Launch the attached root folder with Super Editor right from TaskDetailModal
+    await detailDialog.locator('[data-testid^="task-resource-open-with-menu-"]').first().click();
+    const taskOpenWithModal = page.getByTestId('open-with-app-modal');
+    await taskOpenWithModal.waitFor({ timeout: 5000 });
+    await taskOpenWithModal.getByRole('button', { name: /Super Editor/i }).first().click();
+    await page
+      .getByText(/Đã mở "Thư mục gốc \(Ash and Abyss\)" bằng Super Editor/i)
+      .waitFor({ timeout: 5000 });
+
+    // Test 1-click quick launch on the task resource row
+    await detailDialog.locator('[data-testid^="task-resource-open-with-quick-"]').first().click();
+    await page
+      .getByText(/Đã mở "Thư mục gốc \(Ash and Abyss\)" bằng Super Editor/i)
+      .waitFor({ timeout: 5000 });
+
+    // Add & attach a 2nd resource directly from TaskDetailModal -> verify multiple linked resources
+    const hydraNotesPath = path.join(emptyResProjectDir, 'hydra-moveset.md');
+    fs.writeFileSync(hydraNotesPath, '# Hydra Moveset', 'utf-8');
+    await detailDialog.getByTestId('task-detail-new-resource-btn').click();
+    const newResDialog = page.getByRole('dialog').last();
+    await newResDialog.locator('#resource-type').selectOption('FILE');
+    await newResDialog.locator('#resource-name').fill('Hydra Moveset Doc');
+    await newResDialog.locator('#resource-target').fill(hydraNotesPath);
+    await newResDialog.getByRole('button', { name: 'Thêm tài nguyên' }).click();
+    await detailDialog.getByText('Hydra Moveset Doc').waitFor({ timeout: 5000 });
+    await detailDialog.getByText('Tài nguyên liên kết (2)').waitFor({ timeout: 5000 });
+
+    // Delete the task using the inline trash icon button
+    await detailDialog.getByTestId('task-detail-delete-btn').click();
+    await page.getByRole('button', { name: 'Xóa công việc', exact: true }).last().click();
+    await page.getByText('Đã xóa công việc').waitFor({ timeout: 5000 });
+    await detailDialog.waitFor({ state: 'detached', timeout: 5000 });
 
     assert.ok(fs.existsSync(fakeAppExe), 'Custom .exe file must remain untouched on disk');
+    assert.ok(
+      fs.existsSync(emptyResProjectDir),
+      'Default root folder must remain untouched on disk after deleting task',
+    );
     await app.close();
     app = null;
     console.log('E2E OPEN WITH EXTERNAL APP PASSED');
