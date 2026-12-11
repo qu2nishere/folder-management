@@ -22,6 +22,12 @@ import {
   type TaskStatus,
 } from '@shared/types';
 
+const PROJECT_ROOT_VIRTUAL_ID = '__PROJECT_ROOT__';
+
+function normalizePathKey(p: string): string {
+  return p.trim().replace(/[\\/]+$/, '').toLowerCase();
+}
+
 interface TaskFormModalProps {
   open: boolean;
   fixedProjectId?: string;
@@ -53,6 +59,10 @@ export function TaskFormModal({
   const [priority, setPriority] = useState<TaskPriority>('MEDIUM');
   const [dueDate, setDueDate] = useState('');
   const [selectedResourceIds, setSelectedResourceIds] = useState<string[]>([]);
+
+  const selectedProject = projectId
+    ? projects.find((p) => p.id === projectId) ?? null
+    : null;
 
   const [projectMilestones, setProjectMilestones] = useState<Milestone[]>([]);
   const [projectResources, setProjectResources] = useState<Resource[]>([]);
@@ -109,7 +119,10 @@ export function TaskFormModal({
         setProjectResources(rList);
         setMilestoneId((prev) => (mList.some((m) => m.id === prev) ? prev : ''));
         setSelectedResourceIds((prev) =>
-          prev.filter((rid) => rList.some((r) => r.id === rid)),
+          prev.filter(
+            (rid) =>
+              rid === PROJECT_ROOT_VIRTUAL_ID || rList.some((r) => r.id === rid),
+          ),
         );
       } catch {
         if (!cancelled) {
@@ -144,6 +157,30 @@ export function TaskFormModal({
       const normalizedCategoryId = categoryId || null;
       const normalizedDesc = description.trim() === '' ? null : description;
 
+      let finalResourceIds: string[] = [];
+      if (!editingTask && normalizedProjectId) {
+        finalResourceIds = selectedResourceIds.filter(
+          (id) => id !== PROJECT_ROOT_VIRTUAL_ID,
+        );
+        if (
+          selectedResourceIds.includes(PROJECT_ROOT_VIRTUAL_ID) &&
+          selectedProject?.rootPath
+        ) {
+          const createdRootRes = unwrapResult(
+            await dataClient.resources.create({
+              projectId: normalizedProjectId,
+              name:
+                language === 'en'
+                  ? `Root Folder (${selectedProject.name})`
+                  : `Thư mục gốc (${selectedProject.name})`,
+              type: 'FOLDER',
+              target: selectedProject.rootPath,
+            }),
+          );
+          finalResourceIds.push(createdRootRes.id);
+        }
+      }
+
       const saved = editingTask
         ? unwrapResult(
             await dataClient.tasks.update({
@@ -168,7 +205,7 @@ export function TaskFormModal({
               status,
               priority,
               dueDate: dueDate || null,
-              resourceIds: normalizedProjectId ? selectedResourceIds : [],
+              resourceIds: finalResourceIds,
             }),
           );
 
@@ -368,41 +405,74 @@ export function TaskFormModal({
           </select>
         </div>
 
-        {!editingTask && projectId && (
-          <div>
-            <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-cozy-forest dark:text-slate-200">
-              <Paperclip className="h-3.5 w-3.5 text-cozy-gold" />
-              <span>{t('taskAttachResourcesLabel')}</span>
-            </div>
-            {projectResources.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-cozy-sand px-3.5 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                {t('taskNoProjectResources')}
-              </p>
-            ) : (
-              <div className="max-h-36 space-y-1 overflow-y-auto rounded-xl border border-cozy-sand p-2.5 dark:border-slate-800">
-                {projectResources.map((r) => (
-                  <label
-                    key={r.id}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-xs hover:bg-cozy-cream dark:hover:bg-slate-800/60"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedResourceIds.includes(r.id)}
-                      onChange={() => toggleResource(r.id)}
-                      className="rounded border-slate-300 text-blue-600"
-                    />
-                    <span className="font-medium text-cozy-forest dark:text-cozy-cream">
-                      {r.name}
-                    </span>
-                    <span className="rounded bg-cozy-cream px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                      {getResourceTypeLabel(r.type, language)}
-                    </span>
-                  </label>
-                ))}
+        {!editingTask && projectId && (() => {
+          const rootKey = selectedProject?.rootPath
+            ? normalizePathKey(selectedProject.rootPath)
+            : null;
+          const hasRootResource = Boolean(
+            rootKey &&
+              projectResources.some(
+                (r) =>
+                  (r.type === 'FOLDER' || r.type === 'GIT_LOCAL') &&
+                  normalizePathKey(r.resolvedTarget ?? r.target) === rootKey,
+              ),
+          );
+          const canSelectRoot = Boolean(selectedProject?.rootPath && !hasRootResource);
+
+          return (
+            <div>
+              <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-cozy-forest dark:text-slate-200">
+                <Paperclip className="h-3.5 w-3.5 text-cozy-gold" />
+                <span>{t('taskAttachResourcesLabel')}</span>
               </div>
-            )}
-          </div>
-        )}
+              {projectResources.length === 0 && !canSelectRoot ? (
+                <p className="rounded-xl border border-dashed border-cozy-sand px-3.5 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                  {t('taskNoProjectResources')}
+                </p>
+              ) : (
+                <div className="max-h-40 space-y-1 overflow-y-auto rounded-xl border border-cozy-sand p-2.5 dark:border-slate-800">
+                  {canSelectRoot && selectedProject?.rootPath && (
+                    <label className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-xs hover:bg-cozy-cream dark:hover:bg-slate-800/60">
+                      <input
+                        type="checkbox"
+                        checked={selectedResourceIds.includes(PROJECT_ROOT_VIRTUAL_ID)}
+                        onChange={() => toggleResource(PROJECT_ROOT_VIRTUAL_ID)}
+                        className="rounded border-slate-300 text-blue-600"
+                      />
+                      <span className="font-medium text-cozy-forest dark:text-cozy-cream">
+                        {language === 'en'
+                          ? `Default Root Folder (${selectedProject.name})`
+                          : `Thư mục gốc mặc định (${selectedProject.name})`}
+                      </span>
+                      <span className="truncate font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                        {selectedProject.rootPath}
+                      </span>
+                    </label>
+                  )}
+                  {projectResources.map((r) => (
+                    <label
+                      key={r.id}
+                      className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-xs hover:bg-cozy-cream dark:hover:bg-slate-800/60"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedResourceIds.includes(r.id)}
+                        onChange={() => toggleResource(r.id)}
+                        className="rounded border-slate-300 text-blue-600"
+                      />
+                      <span className="font-medium text-cozy-forest dark:text-cozy-cream">
+                        {r.name}
+                      </span>
+                      <span className="rounded bg-cozy-cream px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                        {getResourceTypeLabel(r.type, language)}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         <div className="flex justify-end gap-2 border-t border-cozy-sand pt-4 dark:border-slate-800">
           <button

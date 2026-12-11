@@ -1,7 +1,7 @@
 # Project Hub — Tiến độ phát triển (PROGRESS)
 
 > Tài liệu tham chiếu: [PROJECT_HUB_PDD_v0.1.md](../PROJECT_HUB_PDD_v0.1.md)  
-> Cập nhật lần cuối: 09/12/2026
+> Cập nhật lần cuối: 11/12/2026
 
 ## Trạng thái tổng quan
 
@@ -30,6 +30,28 @@
 | **Phase 6 — Integrations** | Git read-only (branch/dirty), daily planning, relative path | Git read-only không commit/push; kế hoạch ngày chỉnh sửa được | **Hoàn thành** |
 
 ## Nhật ký phiên làm việc
+
+### 11/12/2026 (Phiên 13) — Cải tiến `TaskDetailModal`: Thư mục gốc mặc định, Mở bằng App & Header Actions
+- **Kế hoạch**: [docs/plan/2026-12-11/task-detail-root-resource-and-actions.md](./plan/2026-12-11/task-detail-root-resource-and-actions.md)
+- **Nhánh**: `feat/task-detail-root-resource-and-actions`
+- **Đã làm**:
+  - Mở rộng `src/renderer/components/ui/Modal.tsx` hỗ trợ `headerActions`, `headerSubtitle`, `titleClassName` và `disableEscape` để đặt cụm nút thao tác ngang hàng tiêu đề và kéo sát cụm badge ngay dưới tiêu đề modal.
+  - Cập nhật `src/renderer/features/tasks/TaskDetailModal.tsx`:
+    - Tăng cỡ chữ tiêu đề công việc (`text-xl font-bold leading-snug tracking-tight`) và đưa cụm badge (`Trạng thái`, `Độ ưu tiên`, `Dự án`, `Cột mốc`, `Danh mục`) lên sát ngay bên dưới tiêu đề trong header.
+    - Đưa nút **Chỉnh sửa** (chỉ hiển thị icon cây bút `Pencil`) lên ngang hàng với tiêu đề và bổ sung nút **Xóa công việc** (chỉ hiển thị icon thùng rác `Trash2`) ngay bên cạnh, kèm hộp thoại xác nhận `ConfirmDialog` đảm bảo `DATA-001`.
+    - Cho phép chọn `[Thư mục gốc mặc định]` (`project.rootPath`) như một tài nguyên để gắn vào công việc ngay cả khi dự án chưa đăng ký tài nguyên nào (tự động tạo tài nguyên loại `FOLDER` và gắn vào task).
+    - Hỗ trợ **liên kết nhiều tài nguyên** trực tiếp từ `TaskDetailModal`: thêm nút **`+ Thêm tài nguyên`** (mở `ResourceFormModal` và tự động gắn tài nguyên vừa tạo vào task) cùng chế độ **`Chọn nhiều`** (checkbox list gắn hàng loạt khi có từ 2 tài nguyên chưa gắn trở lên).
+    - Tích hợp cụm nút tách **`Mở bằng <logo ứng dụng> | ▾`** ngay trên từng dòng tài nguyên cục bộ gắn trong `TaskDetailModal` (nhớ ứng dụng ưu tiên theo dự án + mở `OpenWithAppModal` để đổi ứng dụng).
+  - Cập nhật `src/renderer/features/tasks/TaskFormModal.tsx` bổ sung tùy chọn checkbox `Thư mục gốc mặc định (<tên dự án>)` ngay khi tạo mới công việc trong dự án chưa có tài nguyên thư mục gốc.
+  - Mở rộng bộ kiểm thử Playwright Electron E2E (`tests/e2e/open-with-app.e2e.mjs`) xác minh toàn bộ luồng gắn thư mục gốc mặc định, mở tài nguyên task bằng ứng dụng ngoài, và xóa task từ nút thùng rác trên header mà không ảnh hưởng thư mục thật trên ổ đĩa.
+- **Test results**:
+  - `npm run typecheck`: **PASS** (0 errors)
+  - `npm run build`: **PASS**
+  - `npm run test:unit`: **PASS** (43/43 tests trên 8 files)
+  - `npm run test:integration`: **PASS** (15/15 tests trên 7 files)
+  - `npm run test:e2e`: **PASS** (8/8 Playwright Electron E2E suites)
+  - `impeccable detect src/renderer/`: **PASS** (0 anti-patterns)
+  - Đã xác minh trực quan ảnh chụp `TaskDetailModal` trước và sau khi gắn thư mục gốc mặc định.
 
 ### 10/12/2026 (Phiên 12) — Mở thư mục / tệp dự án bằng ứng dụng tùy chọn (`Open with App`)
 - **Kế hoạch**: [docs/plan/2026-12-10/open-project-with-external-app.md](./plan/2026-12-10/open-project-with-external-app.md)
